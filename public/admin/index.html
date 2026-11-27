@@ -50,6 +50,11 @@
       <p>Inside and outside jobs. Tick them off and say who's doing what — Ben, Jodie or both.</p>
       <span class="stat" id="cleanStat"></span>
     </a>
+    <a class="card" href="/admin/trips/">
+      <h2>Trip planning</h2>
+      <p>Checklists for trips away — what to book, who's sorting what, and the plan.</p>
+      <span class="stat" id="tripStat"></span>
+    </a>
     <a class="card" href="/admin/storage/">
       <h2>Room storage tracker</h2>
       <p>Temperature and humidity readings for the places food is kept, with trend charts and CSV export.</p>
@@ -119,6 +124,12 @@ getJson('/admin/api/cleaning').then(d => {
   const done = d.tasks.filter(t => t.doneOn).length;
   document.getElementById('cleanStat').textContent = !d.tasks.length ? 'No jobs on the list.'
     : done === d.tasks.length ? 'All done.' : done + ' of ' + d.tasks.length + ' done';
+});
+getJson('/admin/api/trips').then(d => {
+  if (!d || !Array.isArray(d.trips)) return;
+  const t = d.trips[0];
+  document.getElementById('tripStat').textContent = !t ? 'No trips yet.'
+    : t.title + (t.total ? ' · ' + t.done + ' of ' + t.total + ' done' : '') + (d.trips.length > 1 ? ' · +' + (d.trips.length - 1) + ' more' : '');
 });
 getJson('/api/storage-rooms').then(d => {
   if (Array.isArray(d)) document.getElementById('roomStat').textContent = d.length ? plural(d.length, 'room') : 'No rooms yet.';

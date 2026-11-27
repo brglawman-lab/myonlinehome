@@ -33,6 +33,7 @@ import { listGallery, galleryImage, uploadGalleryPhoto, removeGalleryPhoto, rest
 import { getBarStock, saveBarStock } from "./barstock.js";
 import { getBins, findAddresses, saveAddress } from "./bins.js";
 import { listCleaning, saveCleaning } from "./cleaning.js";
+import { listTrips, getTrip, saveTrip } from "./trips.js";
 import { shareRecipe } from "./recipe-share.js";
 
 /* The old /private/ pages moved to /admin/. The site map is /admin/sitemap/ (signed in only). */
@@ -204,6 +205,19 @@ async function route(request, env, ctx) {
       if (path === "/admin/api/cleaning") {
         if (method === "GET") return listCleaning(request, env);
         if (method === "POST") return saveCleaning(request, env);
+        return json({ error: `${method} not allowed here` }, 405);
+      }
+
+      // ---- trip planning (signed in only) ----
+      if (path === "/admin/api/trips") {
+        if (method === "GET") return listTrips(request, env);
+        return json({ error: `${method} not allowed here` }, 405);
+      }
+      if (path.startsWith("/admin/api/trips/")) {
+        let trip = "";
+        try { trip = decodeURIComponent(path.slice("/admin/api/trips/".length)); } catch { /* malformed: rejected below */ }
+        if (method === "GET") return getTrip(request, env, trip);
+        if (method === "POST") return saveTrip(request, env, trip);
         return json({ error: `${method} not allowed here` }, 405);
       }
 

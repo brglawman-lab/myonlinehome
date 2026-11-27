@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Trip planning — My Online Home</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+<style>
+  .sub { margin-bottom:1.25rem; }
+
+  /* ---- trip list ---- */
+  .trips { display:grid; gap:0.75rem; margin-bottom:1.5rem; }
+  a.trip { display:block; background:var(--warm-white); border:1px solid var(--border); border-radius:14px; padding:1rem 1.2rem;
+           text-decoration:none; color:inherit; transition:border-color .15s; }
+  a.trip:hover { border-color:var(--sage); }
+  a.trip h2 { font-family:'Playfair Display',Georgia,serif; font-size:1.2rem; color:var(--forest); }
+  a.trip span { font-size:0.85rem; color:var(--mid-grey); }
+  .new-trip { display:flex; gap:0.5rem; }
+  .new-trip input { flex:1; min-width:0; font:inherit; font-size:0.95rem; border:1px solid rgba(45,74,62,0.25); border-radius:999px;
+                    padding:0.5rem 0.9rem; background:#fff; }
+
+  /* ---- summary ---- */
+  .summary { padding:1.1rem 1.25rem; }
+  .summary-top { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; margin-bottom:0.55rem; }
+  .summary-count { font-family:'Playfair Display',Georgia,serif; font-size:1.25rem; color:var(--forest); }
+  .summary-note { font-size:0.85rem; color:var(--mid-grey); text-align:right; }
+  .bar { height:8px; border-radius:999px; background:rgba(45,74,62,0.1); overflow:hidden; }
+  .bar span { display:block; height:100%; background:var(--forest); transition:width .25s; }
+  .jump { display:flex; flex-wrap:wrap; gap:0.35rem 1.1rem; margin-top:0.7rem; font-size:0.85rem; }
+  .jump a { color:var(--forest); text-decoration:none; }
+  .jump a:hover { color:var(--rust); }
+  .jump small { color:var(--mid-grey); margin-left:4px; }
+
+  /* ---- sections ---- */
+  .section-head { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; margin:1.75rem 0 0.5rem; scroll-margin-top:1rem; }
+  .section-head h2 { font-family:'Playfair Display',Georgia,serif; font-size:1.3rem; color:var(--forest); }
+  .section-head span { font-size:0.82rem; color:var(--mid-grey); white-space:nowrap; }
+
+  /* ---- reference notes ---- */
+  details.info { background:#fff; border:1px solid var(--border); border-left:4px solid var(--sage); border-radius:14px;
+                 padding:0.8rem 1rem; margin-bottom:0.75rem; scroll-margin-top:1rem; }
+  details.info summary { cursor:pointer; font-weight:500; color:var(--forest); }
+  details.info .md { margin-top:0.55rem; font-size:0.92rem; }
+  .md p { margin:0 0 0.55rem; }
+  .md p:last-child, .md ul:last-child { margin-bottom:0; }
+  .md ul { margin:0 0 0.55rem 1.1rem; }
+  .md li { margin:0.15rem 0; }
+  .md a { color:var(--rust); overflow-wrap:anywhere; }
+  .md b { font-weight:500; color:var(--forest); }
+  details.info.flash, .job.flash { box-shadow:0 0 0 3px rgba(122,158,142,0.55); }
+
+  /* ---- to-dos ---- */
+  .jobs { list-style:none; background:var(--warm-white); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+  .job { padding:0.6rem 0.75rem; border-top:1px solid var(--border); scroll-margin-top:1rem; }
+  .job:first-child { border-top:none; }
+  .job-row { display:flex; align-items:center; gap:0.6rem; }
+  .tick { flex:1; min-width:0; display:flex; align-items:center; gap:0.7rem; cursor:pointer; padding:0.15rem 0; }
+  .tick input { position:absolute; opacity:0; width:1px; height:1px; }
+  .box { flex:none; width:26px; height:26px; border-radius:7px; border:2px solid rgba(45,74,62,0.35); background:#fff;
+         display:flex; align-items:center; justify-content:center; transition:background .15s, border-color .15s; }
+  .box svg { width:16px; height:16px; opacity:0; }
+  .tick input:checked + .box { background:var(--forest); border-color:var(--forest); }
+  .tick input:checked + .box svg { opacity:1; }
+  .tick input:focus-visible + .box { outline:2px solid var(--sage); outline-offset:2px; }
+  .job-label { font-size:1rem; line-height:1.35; overflow-wrap:anywhere; }
+  .job.done .job-label { color:var(--mid-grey); text-decoration:line-through; text-decoration-color:rgba(42,42,42,0.35); }
+  .job-note { margin:0.3rem 0 0.1rem 2.35rem; font-size:0.86rem; color:var(--mid-grey); }
+  .job.done .job-note { opacity:0.7; }
+  input.who { flex:none; width:6.5rem; font:inherit; font-size:0.82rem; border:1px solid var(--border); border-radius:999px;
+              padding:0.3rem 0.65rem; background:#fff; color:var(--forest); }
+  input.who:focus { outline:2px solid var(--sage); outline-offset:1px; }
+  input.who::placeholder { color:#aaa; }
+  .empty { padding:1rem 1.1rem; color:var(--mid-grey); font-style:italic; font-size:0.92rem; }
+
+  /* ---- editing ---- */
+  .edit-section { display:flex; align-items:center; gap:0.4rem; margin:1.75rem 0 0.5rem; }
+  .edit-section input { flex:1; min-width:0; font-family:'Playfair Display',Georgia,serif; font-size:1.15rem; color:var(--forest);
+                        border:1px solid rgba(45,74,62,0.25); border-radius:8px; padding:0.35rem 0.6rem; background:#fff; }
+  .edit-row { display:grid; grid-template-columns:1fr auto auto auto; gap:0.4rem; align-items:start; padding:0.6rem 0.75rem;
+              border-top:1px solid var(--border); }
+  .edit-row:first-child { border-top:none; }
+  .edit-row .fields { display:grid; gap:0.35rem; min-width:0; }
+  .edit-row .kind { font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--sage); font-weight:500; }
+  .edit-row input, .edit-row textarea, .title-edit { width:100%; font:inherit; font-size:0.93rem; border:1px solid rgba(45,74,62,0.25);
+              border-radius:8px; padding:0.4rem 0.6rem; background:#fff; color:var(--charcoal); }
+  .edit-row textarea { min-height:3.2rem; resize:vertical; font-size:0.86rem; }
+  .edit-row.is-info textarea { min-height:9rem; }
+  .edit-row input:focus, .edit-row textarea:focus, .edit-section input:focus, .title-edit:focus { outline:2px solid var(--sage); outline-offset:1px; }
+  .title-edit { font-family:'Playfair Display',Georgia,serif; font-size:1.5rem; color:var(--forest); margin-bottom:0.5rem; }
+  .icon-btn { flex:none; font:inherit; font-size:0.9rem; width:2.1rem; height:2.1rem; border-radius:8px; border:1px solid var(--border);
+              background:#fff; color:var(--forest); cursor:pointer; }
+  .icon-btn:disabled { opacity:0.35; cursor:default; }
+  .add-row { display:flex; gap:0.5rem; margin-top:0.6rem; }
+  .add-row input { flex:1; min-width:0; font:inherit; font-size:0.95rem; border:1px solid rgba(45,74,62,0.25); border-radius:999px;
+                   padding:0.5rem 0.9rem; background:#fff; }
+  .help { font-size:0.82rem; color:var(--mid-grey); margin:0.4rem 0 0; }
+  .help code { font-size:0.8rem; background:rgba(45,74,62,0.07); padding:0 0.25rem; border-radius:4px; }
+
+  /* ---- import ---- */
+  .import textarea { width:100%; min-height:10rem; font:0.82rem/1.45 ui-monospace,Menlo,Consolas,monospace; border:1px solid rgba(45,74,62,0.25);
+                     border-radius:8px; padding:0.6rem; background:#fff; margin:0.5rem 0 0.75rem; }
+  .import .preview { font-size:0.9rem; margin-bottom:0.75rem; }
+
+  .actions { display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.75rem; align-items:center; }
+  .actions .note { flex-basis:100%; font-size:0.82rem; margin-top:0.2rem; }
+
+  .sync { position:fixed; right:14px; bottom:14px; z-index:50; background:var(--warm-white); border:1px solid var(--border);
+          color:var(--forest); border-radius:999px; padding:0.4rem 0.9rem; font-size:0.82rem; box-shadow:0 2px 12px rgba(0,0,0,0.12); }
+  .sync.err { color:var(--danger); }
+
+  @media (max-width:480px) {
+    body { padding-left:0.9rem; padding-right:0.9rem; }
+    .job { padding-right:0.55rem; }
+    input.who { width:5.2rem; }
+    .job-note { margin-left:0; }
+    .edit-row { grid-template-columns:1fr auto auto; }
+    .edit-row [data-remove] { grid-column:1 / -1; justify-self:start; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="crumbs"><a href="/admin/">&larr; Admin</a><a href="/admin/trips/" id="allTrips">All trips</a></span>
+    <button class="link-btn" onclick="signOut()">Sign out</button>
+  </div>
+  <div id="app"></div>
+</div>
+<div class="sync" id="sync" hidden></div>
+
+<script src="/admin/admin.js"></script>
+<script>
+/* ===========================================================================
+ * Trip planning. /admin/trips/ lists the trips; /admin/trips/?t=<trip> opens
+ * one. A trip is a set of rows in D1 (src/trips.js): a title, sections, and
+ * in each section to-dos (tick, note, who) and reference notes.
+ *
+ * No trip's details are written in this file, because the repository is
+ * public. A starting list is brought in with the Import box, or a link ending
+ * #import=<base64url JSON>, in this shape:
+ *
+ *   {"title": "...", "sections": [
+ *     {"id": "car", "name": "Car hire", "items": [
+ *       {"id": "car-plan", "kind": "info", "label": "The plan", "note": "..."},
+ *       {"id": "book-car", "label": "Book the car", "note": "...", "who": "Ben"} ]} ]}
+ *
+ * Items whose id is already in the trip are skipped, so importing twice adds
+ * nothing. Notes take a little formatting: a blank line starts a new
+ * paragraph, "- " starts a bullet, **bold**, and [text](https://…) or
+ * [text](#item-id) for links (#item-id jumps to that item on the page).
+ *
+ * Sync is the cleaning list's: changes show at once, are kept in localStorage
+ * and sent in the background, retried when the connection returns; each
+ * carries its time and the newest wins.
+ * ======================================================================== */
+const params = new URLSearchParams(location.search);
+const TRIP = (params.get('t') || '').toLowerCase();
+const SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const API = '/admin/api/trips';
+const TICK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="#f5f0e8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+const app = document.getElementById('app');
+
+function readJson(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
+function writeJson(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+const newId = (p) => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const slugify = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+
+function ukToday() {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())) p[x.type] = x.value;
+  return p.year + '-' + p.month + '-' + p.day;
+}
+
+/* Notes: escape everything, then allow paragraphs, "- " bullets, **bold** and links. */
+function inline(s) {
+  return esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\(((?:https:\/\/|#)[^\s)]+)\)/g, (m, text, href) =>
+      href[0] === '#'
+        ? '<a href="#x-' + href.slice(1) + '" data-jump="' + href.slice(1) + '">' + text + '</a>'
+        : '<a href="' + href + '" target="_blank" rel="noopener">' + text + '</a>');
+}
+function md(text) {
+  if (!text) return '';
+  return String(text).replace(/\r/g, '').split(/\n{2,}/).map(block => {
+    const lines = block.split('\n').filter(l => l.trim());
+    if (!lines.length) return '';
+    if (lines.every(l => /^\s*-\s+/.test(l))) return '<ul>' + lines.map(l => '<li>' + inline(l.replace(/^\s*-\s+/, '')) + '</li>').join('') + '</ul>';
+    return '<p>' + lines.map(inline).join('<br>') + '</p>';
+  }).join('');
+}
+
+/* ===================== the list of trips ===================== */
+async function showTripList() {
+  document.title = 'Trip planning — My Online Home';
+  document.getElementById('allTrips').hidden = true;
+  app.innerHTML = '<h1>Trip planning</h1><p class="sub">Checklists for trips away — what to book, who’s doing what, and the plan.</p>'
+    + '<div class="trips" id="trips"><p class="note">Loading…</p></div>'
+    + '<form class="new-trip" id="newTrip"><input type="text" maxlength="80" placeholder="Name a new trip…" aria-label="New trip name"><button class="btn" type="submit">Start</button></form>';
+  try {
+    const data = await adminFetch(API, { cache: 'no-store' });
+    const trips = data.trips || [];
+    document.getElementById('trips').innerHTML = trips.length
+      ? trips.map(t => '<a class="trip" href="?t=' + encodeURIComponent(t.trip) + '"><h2>' + esc(t.title) + '</h2><span>'
+          + (t.total ? (t.done === t.total ? 'All ' + t.total + ' done' : t.done + ' of ' + t.total + ' done') : 'Nothing on the list yet') + '</span></a>').join('')
+      : '<p class="note">No trips yet. Name one below to start.</p>';
+  } catch (e) {
+    document.getElementById('trips').innerHTML = '<p class="note err">Couldn’t load the trips: ' + esc(e.message) + '</p>';
+  }
+  document.getElementById('newTrip').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = e.target.querySelector('input').value.trim();
+    const slug = slugify(title);
+    if (!title || !SLUG.test(slug)) { toast('Give the trip a name with some letters or numbers in it', true); return; }
+    try {
+      await adminFetch(API + '/' + slug, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify([{ id: 'title', kind: 'title', label: title, sort: 0, updatedAt: new Date().toISOString() }]) });
+      location.href = '?t=' + encodeURIComponent(slug);
+    } catch (err) { toast('Couldn’t start the trip: ' + err.message, true); }
+  });
+}
+
+/* ===================== one trip ===================== */
+const CACHE_KEY = 'trips.' + TRIP + '.items.v1';
+const PENDING_KEY = 'trips.' + TRIP + '.pending.v1';
+let items = readJson(CACHE_KEY, []);
+let pending = readJson(PENDING_KEY, {});
+let editing = false;
+let importText = null;          // JSON waiting to be imported, shown in the import panel
+let syncFailed = false;
+
+const live = () => items.filter(i => !i.deleted);
+const bySort = (a, b) => (a.sort - b.sort) || a.label.localeCompare(b.label);
+const titleRow = () => live().find(i => i.kind === 'title');
+const sections = () => live().filter(i => i.kind === 'section').sort(bySort);
+const inSection = (sid, kind) => live().filter(i => i.kind === kind && i.section === sid).sort(bySort);
+const orphans = () => { const ids = new Set(sections().map(s => s.id)); return live().filter(i => (i.kind === 'task' || i.kind === 'info') && !ids.has(i.section)).sort(bySort); };
+const tasks = () => live().filter(i => i.kind === 'task');
+
+function merge(serverItems) {
+  const byId = new Map(serverItems.map(i => [i.id, i]));
+  for (const id in pending) byId.set(id, pending[id]);
+  items = Array.from(byId.values());
+  writeJson(CACHE_KEY, items);
+}
+
+function change(id, patch, quiet) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  Object.assign(it, patch, { updatedAt: new Date().toISOString() });
+  pending[id] = Object.assign({}, it);
+  writeJson(PENDING_KEY, pending);
+  writeJson(CACHE_KEY, items);
+  if (!quiet) render();
+  flush();
+}
+function add(row) { items.push(row); change(row.id, {}); }
+
+let flushing = false, retryTimer = null;
+async function flush() {
+  if (flushing) return;
+  const rows = Object.values(pending);
+  if (!rows.length) { syncFailed = false; renderSync(); return; }
+  flushing = true;
+  renderSync();
+  try {
+    const data = await adminFetch(API + '/' + TRIP, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rows.slice(0, 300)) });
+    for (const r of rows.slice(0, 300)) if (pending[r.id] && pending[r.id].updatedAt === r.updatedAt) delete pending[r.id];
+    writeJson(PENDING_KEY, pending);
+    syncFailed = false;
+    if (!editing && !typing()) { merge(data.items || []); render(); }
+  } catch (e) {
+    syncFailed = true;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(flush, 20000);
+  } finally {
+    flushing = false;
+    renderSync();
+    if (!syncFailed && Object.keys(pending).length) flush();
+  }
+}
+
+/* Don't redraw under someone typing in a Who box. */
+const typing = () => { const a = document.activeElement; return !!(a && app.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'checkbox'); };
+
+async function refresh() {
+  if (editing || flushing || typing()) return;
+  try {
+    const data = await adminFetch(API + '/' + TRIP, { cache: 'no-store' });
+    merge(data.items || []);
+    render();
+  } catch (e) { /* stay on the cached copy */ }
+  if (Object.keys(pending).length) flush();
+}
+
+/* ---------- drawing ---------- */
+const doneCount = (list) => list.filter(t => t.doneOn).length;
+
+function render() {
+  const title = titleRow() ? titleRow().label : TRIP;
+  document.title = title + ' — My Online Home';
+  let html = editing
+    ? '<input class="title-edit" id="titleEdit" maxlength="160" value="' + esc(title) + '" aria-label="Trip name">'
+    : '<h1>' + esc(title) + '</h1>';
+  if (importText != null) html += importHtml();
+  if (!editing) html += summaryHtml();
+  html += editing ? editHtml() : listHtml();
+  html += actionsHtml();
+  app.innerHTML = html;
+}
+
+function summaryHtml() {
+  const all = tasks();
+  if (!all.length) return '';
+  const done = doneCount(all);
+  const secs = sections().map(s => { const t = inSection(s.id, 'task'); return t.length ? '<a href="#x-' + esc(s.id) + '">' + esc(s.label) + '<small>' + doneCount(t) + '/' + t.length + '</small></a>' : ''; }).join('');
+  return '<div class="panel summary"><div class="summary-top"><span class="summary-count">' + done + ' of ' + all.length + ' done</span>'
+    + '<span class="summary-note">' + (done === all.length ? 'All done.' : (all.length - done) + ' to go') + '</span></div>'
+    + '<div class="bar" role="img" aria-label="' + done + ' of ' + all.length + ' done"><span style="width:' + (done / all.length * 100) + '%"></span></div>'
+    + '<div class="jump">' + secs + '</div></div>';
+}
+
+function infoHtml(i) {
+  return '<details class="info" id="x-' + esc(i.id) + '" open><summary>' + esc(i.label) + '</summary><div class="md">' + md(i.note) + '</div></details>';
+}
+function taskHtml(t) {
+  const done = !!t.doneOn;
+  return '<li class="job' + (done ? ' done' : '') + '" id="x-' + esc(t.id) + '" data-id="' + esc(t.id) + '"><div class="job-row">'
+    + '<label class="tick"><input type="checkbox"' + (done ? ' checked' : '') + '><span class="box">' + TICK_SVG + '</span>'
+    + '<span class="job-label">' + esc(t.label) + '</span></label>'
+    + '<input class="who" type="text" maxlength="40" placeholder="Who?" value="' + esc(t.who || '') + '" aria-label="Who is doing: ' + esc(t.label) + '"></div>'
+    + (t.note ? '<div class="job-note md">' + md(t.note) + '</div>' : '') + '</li>';
+}
+function sectionBlock(id, name, infos, todos) {
+  if (!infos.length && !todos.length) return '';
+  return '<div class="section-head" id="x-' + esc(id) + '"><h2>' + esc(name) + '</h2>' + (todos.length ? '<span>' + doneCount(todos) + '/' + todos.length + ' done</span>' : '') + '</div>'
+    + infos.map(infoHtml).join('')
+    + (todos.length ? '<ul class="jobs">' + todos.map(taskHtml).join('') + '</ul>' : '');
+}
+function listHtml() {
+  let html = sections().map(s => sectionBlock(s.id, s.label, inSection(s.id, 'info'), inSection(s.id, 'task'))).join('');
+  const lost = orphans();
+  if (lost.length) html += sectionBlock('other', 'Other', lost.filter(i => i.kind === 'info'), lost.filter(i => i.kind === 'task'));
+  return html || '<div class="jobs" style="margin-top:1rem"><p class="empty">Nothing on this trip yet. Use “Edit the list” to add sections and to-dos, or “Import” to bring in a list.</p></div>';
+}
+
+function editHtml() {
+  const secs = sections();
+  let html = secs.map((s, si) => {
+    const rows = live().filter(i => (i.kind === 'task' || i.kind === 'info') && i.section === s.id).sort(bySort);
+    return '<div class="edit-section" data-id="' + esc(s.id) + '">'
+      + '<input type="text" maxlength="160" value="' + esc(s.label) + '" aria-label="Section name">'
+      + '<button type="button" class="icon-btn" data-move="-1" aria-label="Move section up"' + (si === 0 ? ' disabled' : '') + '>&uarr;</button>'
+      + '<button type="button" class="icon-btn" data-move="1" aria-label="Move section down"' + (si === secs.length - 1 ? ' disabled' : '') + '>&darr;</button>'
+      + '<button type="button" class="btn danger small" data-remove>Remove</button></div>'
+      + '<div class="jobs">' + (rows.map((r, i) => editRow(r, i, rows.length)).join('') || '<p class="empty">Nothing in this section.</p>') + '</div>'
+      + '<form class="add-row" data-section="' + esc(s.id) + '" data-kind="task"><input type="text" maxlength="160" placeholder="Add a to-do to ' + esc(s.label) + '…" aria-label="New to-do in ' + esc(s.label) + '"><button class="btn" type="submit">Add</button></form>'
+      + '<form class="add-row" data-section="' + esc(s.id) + '" data-kind="info"><input type="text" maxlength="160" placeholder="Add a notes block (heading)…" aria-label="New notes block in ' + esc(s.label) + '"><button class="btn secondary" type="submit">Add notes</button></form>';
+  }).join('');
+  const lost = orphans();
+  if (lost.length) html += '<div class="section-head"><h2>Other</h2></div><div class="jobs">' + lost.map((r, i) => editRow(r, i, lost.length)).join('') + '</div>';
+  html += '<form class="add-row" data-kind="section" style="margin-top:1.75rem"><input type="text" maxlength="160" placeholder="Add a section…" aria-label="New section"><button class="btn" type="submit">Add section</button></form>'
+    + '<p class="help">Notes: a blank line starts a new paragraph, <code>- </code> starts a bullet, <code>**bold**</code>, and <code>[text](https://…)</code> makes a link.</p>';
+  return html;
+}
+function editRow(r, i, n) {
+  const info = r.kind === 'info';
+  return '<div class="edit-row' + (info ? ' is-info' : '') + '" data-id="' + esc(r.id) + '"><div class="fields">'
+    + '<span class="kind">' + (info ? 'Notes' : 'To-do') + '</span>'
+    + '<input type="text" data-field="label" maxlength="160" value="' + esc(r.label) + '" aria-label="' + (info ? 'Heading' : 'To-do') + '">'
+    + '<textarea data-field="note" maxlength="2000" placeholder="' + (info ? 'The notes…' : 'Details (optional)') + '" aria-label="Details">' + esc(r.note || '') + '</textarea></div>'
+    + '<button type="button" class="icon-btn" data-move="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>'
+    + '<button type="button" class="icon-btn" data-move="1" aria-label="Move down"' + (i === n - 1 ? ' disabled' : '') + '>&darr;</button>'
+    + '<button type="button" class="btn danger small" data-remove>Remove</button></div>';
+}
+
+function actionsHtml() {
+  if (editing) return '<div class="actions"><button type="button" class="btn" id="doneEditing">Done</button></div>';
+  const anyDone = tasks().some(t => t.doneOn);
+  return '<div class="actions"><button type="button" class="btn secondary" id="startEditing">Edit the list</button>'
+    + '<button type="button" class="btn secondary" id="openImport">Import</button>'
+    + (anyDone ? '<button type="button" class="btn danger" id="untickAll">Untick everything</button>' : '')
+    + '<p class="note">Type a name in “Who?” to say who’s sorting it.</p></div>';
+}
+
+/* ---------- import ---------- */
+function parseImport(text) {
+  const data = JSON.parse(text);
+  if (!data || !Array.isArray(data.sections)) throw new Error('Expected {"title": …, "sections": [ … ]}');
+  const have = new Set(items.map(i => i.id));
+  const rows = [];
+  const now = new Date().toISOString();
+  if (data.title && !titleRow() && !have.has('title')) rows.push({ id: 'title', kind: 'title', label: String(data.title), sort: 0 });
+  let base = sections().reduce((m, s) => Math.max(m, s.sort), 0);
+  for (const s of data.sections) {
+    const sid = String(s.id || slugify(s.name || '') || newId('s'));
+    if (!have.has(sid)) { base += 1000; rows.push({ id: sid, kind: 'section', label: String(s.name || sid), sort: base }); have.add(sid); }
+    const secSort = (rows.find(r => r.id === sid) || items.find(i => i.id === sid) || { sort: base }).sort;
+    const existing = live().filter(i => i.section === sid).reduce((m, i) => Math.max(m, i.sort), secSort);
+    (s.items || []).forEach((it, k) => {
+      const id = String(it.id || newId(it.kind === 'info' ? 'n' : 't'));
+      if (have.has(id)) return;
+      have.add(id);
+      rows.push({ id, kind: it.kind === 'info' ? 'info' : 'task', section: sid, label: String(it.label || ''), note: it.note ? String(it.note) : null,
+                  who: it.who ? String(it.who) : null, doneOn: null, sort: existing + (k + 1) * 10 });
+    });
+  }
+  for (const r of rows) {
+    r.updatedAt = now;
+    if (!r.label.trim()) throw new Error('Every item needs a label');
+    if (!/^[a-z0-9][a-z0-9-]{0,59}$/.test(r.id)) throw new Error('Item ids can only use a–z, 0–9 and hyphens: ' + r.id);
+  }
+  return rows;
+}
+function importHtml() {
+  let preview = '';
+  try {
+    if (importText.trim()) {
+      const rows = parseImport(importText);
+      const secs = rows.filter(r => r.kind === 'section').length;
+      const n = rows.filter(r => r.kind === 'task' || r.kind === 'info').length;
+      preview = rows.length ? 'Adds ' + (secs ? secs + ' section' + (secs === 1 ? '' : 's') + ' and ' : '') + n + ' item' + (n === 1 ? '' : 's') + '. Anything already here is left alone.'
+                            : 'Everything in this list is already here — nothing to add.';
+    }
+  } catch (e) { preview = '<span class="err">' + esc(e.message) + '</span>'; }
+  return '<div class="panel import"><h2 class="h">Import a list</h2>'
+    + '<textarea id="importBox" spellcheck="false" placeholder="Paste a list here…">' + esc(importText) + '</textarea>'
+    + '<p class="preview" id="importPreview">' + preview + '</p>'
+    + '<button type="button" class="btn" id="doImport">Add to this trip</button> <button type="button" class="btn secondary" id="cancelImport">Cancel</button></div>';
+}
+function decodeImportHash() {
+  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
+  if (!m) return null;
+  try {
+    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+    return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+  } catch (e) { return ''; }
+}
+
+function renderSync() {
+  const el = document.getElementById('sync');
+  const n = Object.keys(pending).length;
+  if (!n) { el.hidden = true; return; }
+  el.hidden = false;
+  el.className = 'sync' + (syncFailed ? ' err' : '');
+  el.textContent = syncFailed ? (navigator.onLine === false ? 'Offline — will save when you’re back' : 'Not saved yet — retrying') : 'Saving…';
+}
+
+/* ---------- interaction ---------- */
+function moveWithin(list, id, dir, base) {
+  const i = list.findIndex(x => x.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  list.forEach((x, k) => { x._sort = base + (k + 1) * 10; });
+  [list[i]._sort, list[j]._sort] = [list[j]._sort, list[i]._sort];
+  for (const x of list) { const s = x._sort; delete x._sort; if (x.sort !== s) change(x.id, { sort: s }); }
+}
+
+function startTrip() {
+  app.addEventListener('change', (e) => {
+    const job = e.target.closest('.job');
+    if (job && e.target.type === 'checkbox') { change(job.dataset.id, { doneOn: e.target.checked ? ukToday() : null }); return; }
+    if (job && e.target.classList.contains('who')) { change(job.dataset.id, { who: e.target.value.trim() || null }, true); return; }
+    if (e.target.id === 'titleEdit') {
+      const label = e.target.value.trim();
+      if (!label) return;
+      if (titleRow()) change(titleRow().id, { label }, true); else add({ id: 'title', kind: 'title', label, sort: 0 });
+      return;
+    }
+    const sec = e.target.closest('.edit-section');
+    if (sec && e.target.tagName === 'INPUT') { const v = e.target.value.trim(); if (v) change(sec.dataset.id, { label: v }, true); return; }
+    const row = e.target.closest('.edit-row');
+    if (row && e.target.dataset.field === 'label') { const v = e.target.value.trim(); if (v) change(row.dataset.id, { label: v }, true); else e.target.value = (items.find(x => x.id === row.dataset.id) || {}).label || ''; return; }
+    if (row && e.target.dataset.field === 'note') { change(row.dataset.id, { note: e.target.value.trim() || null }, true); }
+  });
+
+  app.addEventListener('input', (e) => {
+    if (e.target.id !== 'importBox') return;
+    importText = e.target.value;
+    const p = document.getElementById('importPreview');
+    try { const rows = importText.trim() ? parseImport(importText) : []; p.textContent = importText.trim() ? 'Adds ' + rows.length + ' rows.' : ''; }
+    catch (err) { p.innerHTML = '<span class="err">' + esc(err.message) + '</span>'; }
+  });
+
+  app.addEventListener('click', (e) => {
+    const jump = e.target.closest('a[data-jump]');
+    if (jump) {
+      const el = document.getElementById('x-' + jump.dataset.jump);
+      if (el) { e.preventDefault(); if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+      return;
+    }
+    if (e.target.id === 'startEditing') { importText = null; editing = true; render(); return; }
+    if (e.target.id === 'doneEditing') { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); editing = false; render(); refresh(); return; }
+    if (e.target.id === 'openImport') { importText = ''; render(); const b = document.getElementById('importBox'); if (b) b.focus(); return; }
+    if (e.target.id === 'cancelImport') { importText = null; history.replaceState(null, '', location.pathname + location.search); render(); return; }
+    if (e.target.id === 'doImport') {
+      let rows;
+      try { rows = parseImport(importText || ''); } catch (err) { toast(err.message, true); return; }
+      for (const r of rows) { items.push(r); pending[r.id] = Object.assign({}, r); }
+      writeJson(PENDING_KEY, pending); writeJson(CACHE_KEY, items);
+      importText = null;
+      history.replaceState(null, '', location.pathname + location.search);
+      render(); flush();
+      toast(rows.length ? 'Added ' + rows.length + ' rows' : 'Nothing new to add');
+      return;
+    }
+    if (e.target.id === 'untickAll') { confirmClick(e.target, 'Untick all?', () => { for (const t of tasks()) if (t.doneOn) change(t.id, { doneOn: null }); }); return; }
+
+    const sec = e.target.closest('.edit-section');
+    if (sec) {
+      const mv = e.target.closest('[data-move]');
+      if (mv) { moveWithin(sections(), sec.dataset.id, Number(mv.dataset.move), 0); return; }
+      const rm = e.target.closest('[data-remove]');
+      if (rm) confirmClick(rm, 'Remove section?', () => {
+        for (const i of live()) if (i.section === sec.dataset.id) change(i.id, { deleted: true }, true);
+        change(sec.dataset.id, { deleted: true });
+      });
+      return;
+    }
+    const row = e.target.closest('.edit-row');
+    if (!row) return;
+    const me = items.find(i => i.id === row.dataset.id);
+    const mv = e.target.closest('[data-move]');
+    if (mv && me) {
+      const secRow = sections().find(s => s.id === me.section);
+      const list = live().filter(i => (i.kind === 'task' || i.kind === 'info') && i.section === me.section).sort(bySort);
+      moveWithin(list, me.id, Number(mv.dataset.move), secRow ? secRow.sort : 0);
+      return;
+    }
+    const rm = e.target.closest('[data-remove]');
+    if (rm) confirmClick(rm, 'Remove?', () => change(row.dataset.id, { deleted: true }));
+  });
+
+  app.addEventListener('submit', (e) => {
+    const form = e.target.closest('form.add-row');
+    if (!form) return;
+    e.preventDefault();
+    const label = form.querySelector('input').value.trim();
+    if (!label) return;
+    const kind = form.dataset.kind;
+    if (kind === 'section') {
+      const top = sections().reduce((m, s) => Math.max(m, s.sort), 0);
+      add({ id: slugify(label) && !items.some(i => i.id === slugify(label)) ? slugify(label) : newId('s'), kind: 'section', label, sort: top + 1000 });
+    } else {
+      const sid = form.dataset.section;
+      const secRow = sections().find(s => s.id === sid);
+      const top = live().filter(i => i.section === sid).reduce((m, i) => Math.max(m, i.sort), secRow ? secRow.sort : 0);
+      add({ id: newId(kind === 'info' ? 'n' : 't'), kind, section: sid, label, note: null, who: null, doneOn: null, sort: top + 10 });
+    }
+    const again = document.querySelector('form.add-row[data-kind="' + kind + '"]' + (form.dataset.section ? '[data-section="' + form.dataset.section + '"]' : '') + ' input');
+    if (again) again.focus();
+  });
+
+  window.addEventListener('online', flush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 30000);
+
+  const fromLink = decodeImportHash();
+  if (fromLink != null) importText = fromLink;
+  render();
+  renderSync();
+  refresh().then(() => {
+    // A link straight to an item (…?t=trip#x-item) once the list is drawn.
+    const m = location.hash.match(/^#x-([a-z0-9-]+)$/);
+    const el = m && document.getElementById('x-' + m[1]);
+    if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({ block: 'start' }); }
+  });
+}
+
+if (!TRIP) showTripList();
+else if (!SLUG.test(TRIP)) app.innerHTML = '<h1>Trip planning</h1><p class="note err">That isn’t a trip address. <a href="/admin/trips/">See all trips</a>.</p>';
+else startTrip();
+</script>
+</body>
+</html>

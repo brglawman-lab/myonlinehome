@@ -194,3 +194,23 @@ CREATE TABLE IF NOT EXISTS bar_stock (
   have        INTEGER NOT NULL DEFAULT 0,
   updated_at  TEXT NOT NULL
 );
+
+-- Trip planning at /admin/trips/ (src/trips.js). Also created by the Worker
+-- on first use. kind: 'title' (one per trip), 'section', 'task' or 'info'.
+-- section: the id of the section row a task or info block sits in. who: free
+-- text. done_on: the UK date a task was ticked. Soft deletes. No trip's
+-- details are kept in the repository — only here.
+CREATE TABLE IF NOT EXISTS trip_items (
+  trip        TEXT NOT NULL,
+  id          TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  section     TEXT,
+  label       TEXT NOT NULL,
+  note        TEXT,
+  who         TEXT,
+  done_on     TEXT,
+  sort        INTEGER NOT NULL DEFAULT 0,
+  updated_at  TEXT NOT NULL,
+  deleted_at  TEXT,
+  PRIMARY KEY (trip, id)
+);

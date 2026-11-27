@@ -31,6 +31,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/admin/` | The owner's area, behind the sign-in: **Photos** (`/admin/photos/` — upload to and remove from the gallery), **Recipes** (`/admin/recipes/` — delete here; add and edit open the recipe book's own form), the **Shopping list** (`/admin/shopping/`), the **Cleaning list** (`/admin/cleaning/`), the **Room storage tracker** (`/admin/storage/`), **Messages** (`/admin/messages/`) and **The Cookbook** (`/admin/cookbook/`). The old `/private/` addresses redirect here | authored here |
 | `/privacy/` | Privacy notice. Update it if the site starts collecting anything new or loads a new third-party service | authored here |
 | `/admin/dashboard/` | Dashboard — what's on, what's fresh, bin day, the cleaning list and the storage watch. Behind the sign-in; it was public at `/dashboard/` until November 2026, which now redirects here (`/food/` does too) | authored here |
+| `/admin/trips/` | Trip planning — checklists for trips away. `/admin/trips/` lists them; `/admin/trips/?t=<trip>` opens one: sections, to-dos (tick, note, "Who?") and reference notes. Everything is in D1 (`trip_items`); no trip's details are in this repository. Behind the sign-in | authored here |
 | `/admin/minigolf/` | Mini golf scorecard — players and number of holes are editable (defaults: Ben and Constance, 6 holes); strokes per hole, running totals, leader, result, last 10 games. Kept in the browser's localStorage (`minigolf.v1`) — no database. Behind the sign-in | authored here |
 | `/admin/cookbook/` | The Cookbook — the recipe book typeset as a page-turning book, built live from `/recipes/`. Work in progress: behind the sign-in and not linked from any public page (reach it from `/admin/`) | authored here |
 | `/admin/benicity/` | Benicity Cloake — the testing kitchen: each dish researched (how other cooks do it), then a recipe builder with effort presets; "Add to the recipe book" writes the chosen version to the database. Behind the sign-in; it was public at `/recipes/benicity/` until October 2026, which now redirects here. Add a dish by appending to `DISHES` | authored here |
@@ -66,6 +67,9 @@ Static site served by Cloudflare Pages, connected to this repo. Every push to
     POST /admin/api/bar-stock            signed in — {set: {itemId: true|false}}
     GET  /admin/api/cleaning             signed in — {tasks}: the cleaning list
     POST /admin/api/cleaning             signed in — save jobs (newest change wins)
+    GET  /admin/api/trips                signed in — {trips}: each trip's title and progress
+    GET  /admin/api/trips/:trip          signed in — {items}: one trip
+    POST /admin/api/trips/:trip          signed in — save items (newest change wins)
     POST /api/signin                     public (10 wrong attempts/hour per connection)
     POST /api/signout                    public
     POST /api/contact                    public (honeypot, timing check, 5/hour per connection)
@@ -185,6 +189,21 @@ list: local copy, queued changes, newest change wins. The starting jobs are
 use — adding a line there adds that job to the live list on the next deploy,
 and a job removed on the page stays removed (deletes are soft). The
 dashboard's "At home" section and the `/admin/` card show progress.
+
+**Trip planning.** `/admin/trips/` (`src/trips.js`, D1 `trip_items`, keyed by
+trip and id). A trip is rows of four kinds: one `title`, `section` headings,
+and in each section `task` rows (label, note, free-text `who`, `doneOn`) and
+`info` rows (a heading and a block of notes, shown open above the to-dos).
+Notes take light formatting — blank line for a paragraph, `- ` bullets,
+`**bold**`, `[text](https://…)` links, and `[text](#item-id)` to jump to an
+item on the page; a link to `?t=<trip>#x-<item-id>` opens at that item.
+**The repository is public, so trip details never go in it** — dates away
+from home, names and plans live only in D1. A trip's starting list comes in
+through the page's Import box, or a link ending `#import=<base64url JSON>`
+(the fragment never reaches the server); the format is documented at the top
+of the page's script, and items already in the trip are skipped. Sync is the
+cleaning list's: local copy, queued changes, newest change wins, soft
+deletes. The `/admin/` card shows the latest trip's progress.
 
 **Shopping list.** `/admin/shopping/` (`src/shopping.js`) is a list shared
 between phones. It keeps a copy in localStorage and queues changes made with
