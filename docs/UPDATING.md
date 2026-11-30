@@ -22,7 +22,8 @@ Everything now lives in one repository, **`brglawman-lab/myonlinehome`**:
 
     public/recipes/index.html     Recipe Book (the page)
     public/recipes/recipes.json   Recipe Book (the recipes)
-    public/wyfood/index.html      WY Farmer's Markets — markets and festivals
+    public/markets/index.html     UK Food Markets — markets and festivals
+    public/markets/uk-markets.json  UK Food Markets — the UK-wide market list
     src/                          the API
     db/                           database schema and setup notes
 

@@ -197,7 +197,7 @@ const EVENT_TYPE_LABEL = { 'farmers-market': 'Market', 'food-festival': 'Food fe
 /* ---- data loaders ---- */
 async function loadMarkets() {
   try {
-    const res = await fetch('/wyfood/', { cache: 'no-cache' });
+    const res = await fetch('/markets/', { cache: 'no-cache' });
     if (!res.ok) return null;
     const html = await res.text();
     return extractArray(html, 'const MARKETS = [');
@@ -237,7 +237,7 @@ function widget(label, title, bodyHtml, footHtml) {
 
 function marketsWidget(markets) {
   if (!markets) {
-    return widget('This weekend', "Markets &amp; festivals", '<p class="widget-muted">Could not reach the Farmer\'s Markets guide.</p>', '<a href="/wyfood/">Open WY Farmer\'s Markets</a>');
+    return widget('This weekend', "Markets &amp; festivals", '<p class="widget-muted">Could not reach the UK Food Markets guide.</p>', '<a href="/markets/">Open UK Food Markets</a>');
   }
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const day = today.getDay();
@@ -259,7 +259,7 @@ function marketsWidget(markets) {
     ? rows.map((r) => '<div class="event-row"><span>' + escapeHtml(r.m.name) + '<span class="tag-chip">' + escapeHtml(EVENT_TYPE_LABEL[r.m.eventType] || r.m.eventType) + '</span></span><span class="day">' + r.day + '</span></div>').join('')
     : '<p class="widget-muted">Nothing on this weekend.</p>';
 
-  return widget('This weekend', satLabel + ' &ndash; ' + sunLabel, body, '<a href="/wyfood/">Open WY Farmer\'s Markets</a>');
+  return widget('This weekend', satLabel + ' &ndash; ' + sunLabel, body, '<a href="/markets/">Open UK Food Markets</a>');
 }
 
 function festivalsWidget(markets) {
@@ -282,7 +282,7 @@ function festivalsWidget(markets) {
     ? upcoming.map((e) => '<div class="event-row"><span>' + escapeHtml(e.m.name) + '</span><span class="day">' + e.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span></div>').join('')
     : '<p class="widget-muted">Nothing in the next few months.</p>';
 
-  return widget('Coming up', 'Food &amp; drink festivals', body, '<a href="/wyfood/">See the full calendar</a>');
+  return widget('Coming up', 'Food &amp; drink festivals', body, '<a href="/markets/">See the full calendar</a>');
 }
 
 function seasonWidget(items, month, monthName, hashTarget, label) {

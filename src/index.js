@@ -45,6 +45,8 @@ const MOVED = {
   "/recipes/benicity": "/admin/benicity/", // moved behind the sign-in, October 2026
   "/dashboard": "/admin/dashboard/",       // moved behind the sign-in, November 2026
   "/recipes/jodie": "/admin/jodie/",       // moved behind the sign-in, November 2026
+  "/wyfood": "/markets/",                  // WY Farmer's Markets became UK Food Markets, November 2026
+  "/wyfood/index.html": "/markets/",
 };
 
 const signInRedirect = (url) =>

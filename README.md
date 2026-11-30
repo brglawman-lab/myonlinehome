@@ -44,7 +44,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/recipes/storage/` | Food Storage — how to store each ingredient once opened. (The room temperature/humidity tracker moved to `/admin/storage/`) | authored here |
 | `/recipes/cocktail-menu/` | Cocktail Menu — the guest-facing menu to send visitors. Reads `/api/bar-stock` and crosses out any drink the bar can't make, saying what's missing. Drinks and what each needs are in `public/assets/bar-data.js` | authored here |
 | `/recipes/bar-stock/` | Bar Stock — what's in, synced through `/api/bar-stock` (D1 `bar_stock`). Anyone can view it; ticking needs the sign-in. "Add missing to shopping list" sends unticked items to `/admin/shopping/`. The item list is in `public/assets/bar-data.js` | authored here |
-| `/wyfood/` | WY Farmer's Markets — farmers markets and food festivals within about an hour of north Leeds (default radius 35 miles). Each entry in `MARKETS` keeps one `datesYYYY` array per year; the page merges them, so adding a year needs no code change. Last swept October 2026 | from `Desktop\Claude\Farmers Market` |
+| `/markets/` | UK Food Markets (was WY Farmer's Markets at `/wyfood/`, which now redirects here) — farmers markets across the UK, plus food festivals around West Yorkshire; default radius 35 miles. Two data sources: `MARKETS` in the page is the hand-checked West Yorkshire list (each entry keeps one `datesYYYY` array per year; swept October 2026, and the dashboard reads it straight from the page), and `public/markets/uk-markets.json` is 305 markets across England, Scotland, Wales and Northern Ireland, collected from regional directories with Firecrawl in November 2026. Those carry a `rule` (weekday, which week of the month, months active) instead of dates, and the page works the dates out; 45 have no reliable schedule and appear only under All markets | from `Desktop\Claude\Farmers Market`; UK list collected here |
 | `/gallery/` | Wildlife Photography — portfolio gallery. Photos committed in `PHOTOS`, plus any uploaded or removed at `/admin/photos/` | authored here |
 | `/assets/` | Photographs (Ben's own) and site favicon | — |
 
@@ -157,7 +157,7 @@ in — a smaller Dashboard link to `/admin/dashboard/`. The recipe nav likewise
 shows its Jodie and Dashboard buttons only to a signed-in browser (items
 marked `signedIn: true` in `recipe-nav.js`). `/admin/dashboard/` is a
 read-only dashboard: it scrapes
-`/recipes/` and `/wyfood/` the same way the Meal Builder and Food Storage
+`/recipes/` and `/markets/` the same way the Meal Builder and Food Storage
 pages do (fetch the page, lift a named array out of its `<script>`), reads
 and shows what's relevant right now —
 markets this weekend, upcoming festivals, what's in season and what's worth
@@ -165,7 +165,7 @@ foraging. An "At home" section below has **Bin day** and the **Storage
 watch** (room conditions). Bin day comes from Leeds City Council's own
 bin-day API via `src/bins.js` — the address is picked once on the widget and
 kept in D1 (`site_settings`), never in this public repository — plus buttons into the recipe book, Meal Builder, What does Jodie want to eat?, Food
-Storage and WY Farmer's Markets. `/photos/` carries the wildlife photography
+Storage and UK Food Markets. `/photos/` carries the wildlife photography
 link that used to live on the home page. The recipe
 book supports `#recipe-<id>` and `#seasonal`/`#foraging`/`#drinks` in its URL
 so the dashboard's widgets can link straight into the right recipe or tab.

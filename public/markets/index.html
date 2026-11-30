@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WY Farmer's Markets — Markets and food events around West Yorkshire</title>
+<title>UK Food Markets — Farmers markets near you, anywhere in the UK</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 
 
@@ -423,6 +423,8 @@ header .header-blurb {
     position: relative;
   }
   .cal-dot:hover { transform: scale(1.4); }
+  .cal-more { font-size: 0.58rem; line-height: 8px; color: var(--mid-grey); }
+  .undated-tag { font-size: 0.7rem; color: var(--earth); font-style: italic; }
   .cal-legend {
     margin-top: 1rem;
     padding: 0.8rem 1rem;
@@ -597,11 +599,10 @@ transition:background .15s ease,color .15s ease}
 
 <header>
 
-  <h1 class="site-logo-text">WY&nbsp;Farmer's&nbsp;Markets</h1>
+  <h1 class="site-logo-text">UK&nbsp;Food&nbsp;Markets</h1>
 
   <p class="header-blurb">
-    Farmers markets and food events around West Yorkshire.
-  
+    Farmers markets across the UK, and food festivals around West Yorkshire.
   </p>
 
 </header>
@@ -620,7 +621,7 @@ transition:background .15s ease,color .15s ease}
   <div class="location-hint" id="location-hint">Tip: enter your postcode above to see events near you.</div>
 </div>
 
-<!-- OUT-OF-WY NOTICE (shown only when user is outside West Yorkshire) -->
+<!-- COVERAGE NOTICE (shown only when nothing on the list is within the radius) -->
 <div class="scope-notice" id="scope-notice" style="display:none"></div>
 
 <!-- WEEKEND BANNER (populated by buildWeekendBanner) -->
@@ -630,6 +631,7 @@ transition:background .15s ease,color .15s ease}
 <div class="tabs">
   <button class="tab-btn active" onclick="showTab('upcoming')">Upcoming</button>
   <button class="tab-btn" onclick="showTab('calendar')">Calendar</button>
+  <button class="tab-btn" onclick="showTab('all')">All markets</button>
   <button class="tab-btn" onclick="showTab('markets')">Festivals</button>
   <button class="tab-btn" onclick="showTab('about')">About</button>
   <button class="tab-btn" onclick="showTab('contact')">Contact</button>
@@ -640,7 +642,7 @@ transition:background .15s ease,color .15s ease}
 <!-- ======= UPCOMING ======= -->
 <div id="tab-upcoming" class="tab-panel active">
   <div class="data-note">
-    <strong>Data confidence:</strong> All dates sourced from official organiser websites. Always tap "Check dates" before travelling — schedules can change.
+    <strong>Data confidence:</strong> West Yorkshire dates are checked against organisers' own websites. Elsewhere in the UK, dates are worked out from each market's usual pattern (say, "2nd Saturday"), so always tap "Check dates" before travelling.
   </div>
   <div id="upcoming-list"></div>
 </div>
@@ -656,17 +658,24 @@ transition:background .15s ease,color .15s ease}
   <div class="cal-legend" id="cal-legend"></div>
 </div>
 
+<!-- ======= ALL MARKETS ======= -->
+<div id="tab-all" class="tab-panel">
+  <div class="data-note" id="all-note"></div>
+  <div id="all-list"></div>
+</div>
+
 <!-- ======= FESTIVALS ======= -->
 <div id="tab-markets" class="tab-panel">
+  <div class="data-note">Food and drink festivals are listed for West Yorkshire and nearby only, for now.</div>
   <div id="markets-list"></div>
 </div>
 
 <!-- ======= ABOUT ======= -->
 <div id="tab-about" class="tab-panel">
   <div class="prose-panel">
-    <h2>About WY Farmer's Markets</h2>
-    <p>A source-verified guide to farmers markets and food events within reach of West Yorkshire. Built so you can answer "is there a market this weekend?" in two taps, without trawling half a dozen organiser websites.</p>
-    <p>Schedules still change, though. Always confirm before travelling — every market has a "Check dates" button that links straight to the organiser's site.</p>
+    <h2>About UK Food Markets</h2>
+    <p>A guide to farmers markets across the UK, built so you can answer "is there a market this weekend?" in two taps, without trawling half a dozen organiser websites. It started as a West Yorkshire guide, and those markets, along with the region's food festivals, are still checked by hand against each organiser's own site.</p>
+    <p>The rest of the UK comes from regional directories, council pages and market groups, collected in November 2026. For those markets the page works out dates from the usual pattern ("2nd Saturday", "every Friday"), and a few are listed without dates because their source didn't give a reliable schedule. Schedules change, so always confirm before travelling. Every market has a "Check dates" button that links to the organiser or the source it came from.</p>
     <p>This is a personal project, not an official directory. Spotted something wrong, or know a market or festival that should be on here? Drop a line via Contact.</p>
     <p style="font-size:0.78rem;color:var(--mid-grey)">A note on privacy: when you enter a postcode, it's looked up via <a href="https://postcodes.io" target="_blank" rel="noopener">postcodes.io</a>, a free public-data service. The site itself has no analytics or tracking.</p>
   </div>
@@ -1404,6 +1413,98 @@ MARKETS.forEach(m => {
 });
 
 // =============================================
+// UK-WIDE MARKETS — /markets/uk-markets.json, collected with Firecrawl from
+// regional directories (November 2026). Each market carries a pattern
+// ("rule") instead of a list of dates; the dates are worked out below for the
+// months either side of today. Loaded after first paint, then every view is
+// rebuilt. MARKETS above stays the hand-checked West Yorkshire list, which
+// the signed-in dashboard also reads straight out of this page.
+// =============================================
+const UK_PALETTE = ['#2d4a3e', '#5c8a6e', '#8b6f47', '#c4622d', '#b08a3a', '#4f6d7a', '#a05a3c', '#6b7f4f'];
+let ukLoaded = false;
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function safeUrl(u) {
+  return /^https?:\/\//i.test(u || '') ? escHtml(u) : '';
+}
+
+// Dates (YYYY-MM-DD) matching a rule, from one month back to fifteen ahead.
+// rule.days: getDay() numbers. rule.weeks: occurrence in the month (1-5, -1 =
+// last), absent = every week. rule.months: 1-12, absent = all year.
+function datesFromRule(rule, today) {
+  const out = [];
+  if (!rule || !Array.isArray(rule.days)) return out;
+  const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  for (let i = 0; i < 17; i++) {
+    const y = start.getFullYear(), mo = start.getMonth() + i;
+    const first = new Date(y, mo, 1);
+    const month = first.getMonth() + 1;
+    if (rule.months && !rule.months.includes(month)) continue;
+    const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    rule.days.forEach(dow => {
+      const hits = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (new Date(first.getFullYear(), first.getMonth(), d).getDay() === dow) hits.push(d);
+      }
+      const picked = rule.weeks
+        ? rule.weeks.map(w => (w === -1 ? hits[hits.length - 1] : hits[w - 1])).filter(Boolean)
+        : hits;
+      picked.forEach(d => out.push(fmtISODate(new Date(first.getFullYear(), first.getMonth(), d))));
+    });
+  }
+  return [...new Set(out)].sort();
+}
+
+function ukToMarket(u, today) {
+  const src = (u.sources || []).map(k => UK_SOURCES[k]).filter(Boolean);
+  const place = [u.address, u.town, u.postcode].filter(Boolean);
+  const location = place.filter((p, i) => !place.slice(0, i).some(q => q.includes(p))).join(', ') || u.town || '';
+  let hash = 0;
+  for (const c of u.id) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+  const notes = [
+    u.rule ? 'Dates worked out from the usual pattern — confirm with the organiser.' : 'No reliable schedule in our source — check with the organiser.',
+    u.seasonal ? 'Season: ' + u.seasonal + '.' : ''
+  ].filter(Boolean).join(' ');
+  return {
+    id: u.id,
+    name: escHtml(u.name),
+    color: UK_PALETTE[hash % UK_PALETTE.length],
+    eventType: 'farmers-market',
+    cost: '',
+    coords: { lat: u.lat, lng: u.lng },
+    recurrence: escHtml(u.schedule || 'Dates not confirmed'),
+    times: escHtml(u.times || 'Times not listed'),
+    location: escHtml(location),
+    mapQuery: [u.name, u.address, u.town, u.postcode].filter(Boolean).join(' '),
+    source: escHtml(src.map(s => s.label).filter((l, i, a) => a.indexOf(l) === i).join('; ')),
+    sourceUrl: safeUrl(u.website) || safeUrl(src[0] && src[0].url) || '#',
+    notes: escHtml(notes),
+    national: true,
+    undated: !u.rule,
+    dates: datesFromRule(u.rule, today)
+  };
+}
+
+let UK_SOURCES = {};
+async function loadUkMarkets() {
+  try {
+    const r = await fetch('/markets/uk-markets.json');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    UK_SOURCES = data.sources || {};
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    (data.markets || []).forEach(u => MARKETS.push(ukToMarket(u, today)));
+  } catch (e) {
+    console.warn('UK markets list did not load; showing West Yorkshire only.', e);
+  }
+  ukLoaded = true;
+  rebuildAllViews();
+}
+
+// =============================================
 // SHARED HELPERS
 // =============================================
 function fmtISODate(d) {
@@ -1426,6 +1527,8 @@ function haversineMiles(a, b) {
 // =============================================
 // USER LOCATION + SCOPE
 // =============================================
+// The localStorage keys keep their old wyfood: names so a postcode saved on
+// the old /wyfood/ page still applies here (same origin).
 const WEST_YORKS_DISTRICTS = ['Leeds', 'Bradford', 'Wakefield', 'Kirklees', 'Calderdale'];
 // A district, not a full postcode: this file is public, so it must not point
 // at anyone's front door.
@@ -1535,8 +1638,9 @@ function syncLocationUI() {
   document.getElementById('postcode-input').value = userLocation.postcode || '';
   document.getElementById('radius-input').value = userRadius;
   const notice = document.getElementById('scope-notice');
-  if (!userLocation.inWestYorks) {
-    notice.innerHTML = `<strong>Heads up:</strong> WY Farmer's Markets currently covers West Yorkshire and the surrounding area. We'll keep showing what we have, but coverage is best for users based around West Yorks. Expanding soon.`;
+  const nearby = marketsInRange().filter(m => m.eventType === 'farmers-market').length;
+  if (ukLoaded && nearby === 0) {
+    notice.innerHTML = `<strong>Nothing on our list within ${userRadius} miles.</strong> Try a bigger radius. Coverage outside West Yorkshire has gaps, so if you know a market we're missing, tell us via Contact.`;
     notice.style.display = 'block';
   } else {
     notice.style.display = 'none';
@@ -1548,9 +1652,11 @@ function syncLocationUI() {
 }
 
 function rebuildAllViews() {
+  syncLocationUI();
   buildWeekendBanner();
   buildUpcoming();
   buildCalendar();
+  buildAllMarkets();
   buildMarkets();
 }
 
@@ -1633,11 +1739,16 @@ function buildWeekendBanner() {
 
   function renderDayGroup(label, events) {
     if (events.length === 0) return '';
-    const eventsHtml = events.map(m => `
+    // Nearest six only: a London postcode has a dozen or more each weekend day,
+    // which pushed the tabs off the first screen.
+    const shown = [...events].sort((a, b) => a.distanceMi - b.distanceMi).slice(0, 6);
+    const eventsHtml = shown.map(m => `
       <div class="weekend-event">
         <strong>${m.name}</strong>
         <span>${m.times} \u00b7 ${fmtDistance(m.distanceMi)}</span>
-      </div>`).join('');
+      </div>`).join('') + (events.length > shown.length
+        ? `<div class="weekend-event"><span style="opacity:0.85">and ${events.length - shown.length} more \u2014 see Upcoming</span></div>`
+        : '');
     return `<div class="weekend-day-group">
       <div class="weekend-day-label">${label}</div>
       <div class="weekend-events">${eventsHtml}</div>
@@ -1666,7 +1777,7 @@ function buildUpcoming() {
   const today = new Date();
   today.setHours(0,0,0,0);
   const cutoff = new Date(today);
-  cutoff.setMonth(cutoff.getMonth() + 4);
+  cutoff.setDate(cutoff.getDate() + 56);
 
   let events = [];
   marketsInRange().forEach(m => {
@@ -1718,7 +1829,8 @@ function buildUpcoming() {
     html += `</div>`;
   });
 
-  document.getElementById('upcoming-list').innerHTML = html;
+  document.getElementById('upcoming-list').innerHTML = html ||
+    `<div class="data-note">No markets with dates in the next eight weeks within ${userRadius} miles. See the All markets tab, or try a bigger radius.</div>`;
 }
 
 // =============================================
@@ -1763,9 +1875,10 @@ function buildCalendar() {
       <div class="cal-day-num">${day}</div>
       <div class="cal-dots">`;
     if (dateMap[day]) {
-      dateMap[day].forEach(m => {
+      dateMap[day].slice(0, 5).forEach(m => {
         html += `<div class="cal-dot" style="background:${m.color}"></div>`;
       });
+      if (dateMap[day].length > 5) html += `<span class="cal-more">+${dateMap[day].length - 5}</span>`;
     }
     html += `</div></div>`;
   }
@@ -1881,6 +1994,55 @@ function buildMarkets() {
   document.getElementById('markets-list').innerHTML = html;
 }
 
+// =============================================
+// ALL MARKETS VIEW — every farmers market in range, nearest first, including
+// the ones listed without dates
+// =============================================
+function buildAllMarkets() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayKey = fmtISODate(today);
+  const list = marketsInRange()
+    .filter(m => m.eventType === 'farmers-market')
+    .sort((a, b) => a.distanceMi - b.distanceMi);
+
+  const undated = list.filter(m => m.undated).length;
+  document.getElementById('all-note').innerHTML = list.length
+    ? `${list.length} market${list.length === 1 ? '' : 's'} within ${userRadius} miles, nearest first.` +
+      (undated ? ` ${undated} ${undated === 1 ? 'has' : 'have'} no confirmed schedule yet, so ${undated === 1 ? 'it doesn\u2019t' : 'they don\u2019t'} appear in Upcoming or the Calendar.` : '')
+    : `No markets on our list within ${userRadius} miles. Try a bigger radius.`;
+
+  let html = '';
+  list.forEach(m => {
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.mapQuery)}`;
+    const nextKey = m.dates.find(d => d >= todayKey);
+    const nextStr = nextKey
+      ? 'Next: ' + new Date(nextKey + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+      : '<span class="undated-tag">Dates not confirmed</span>';
+    html += `
+      <div class="market-card" id="mc-${m.id}">
+        <div class="market-card-header" onclick="toggleCard('${m.id}')">
+          <div class="market-dot-large" style="background:${m.color}"></div>
+          <div style="flex:1">
+            <div class="market-card-title">${m.name}</div>
+            <div class="market-card-when">${nextStr} \u00b7 ${fmtDistance(m.distanceMi)}</div>
+          </div>
+          <div class="market-chevron">\u25bc</div>
+        </div>
+        <div class="market-card-body">
+          <div class="market-detail-row"><span class="market-detail-label">When</span><span class="market-detail-val">${m.recurrence} \u00b7 ${m.times}</span></div>
+          <div class="market-detail-row"><span class="market-detail-label">Where</span><span class="market-detail-val">${m.location}</span></div>
+          ${m.notes ? `<div class="market-detail-row"><span class="market-detail-label">Note</span><span class="market-detail-val">${m.notes}</span></div>` : ''}
+          <div class="market-detail-row"><span class="market-detail-label">Source</span><span class="market-detail-val">${m.source}</span></div>
+          <div class="market-card-actions">
+            <a class="btn-medium btn-confirm" href="${m.sourceUrl}" target="_blank" rel="noopener">Check dates \u2197</a>
+            <a class="btn-medium btn-map" href="${mapsUrl}" target="_blank" rel="noopener">Directions \u2197</a>
+          </div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('all-list').innerHTML = html;
+}
+
 function toggleCard(id) {
   document.getElementById('mc-'+id).classList.toggle('expanded');
 }
@@ -1898,12 +2060,9 @@ function showTab(name) {
 // =============================================
 // INIT
 // =============================================
-syncLocationUI();
 wireLocationControls();
-buildWeekendBanner();
-buildUpcoming();
-buildCalendar();
-buildMarkets();
+rebuildAllViews();
+loadUkMarkets();
 </script>
 </body>
 </html>
