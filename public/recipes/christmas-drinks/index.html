@@ -240,7 +240,7 @@ transition:background .15s ease,color .15s ease}
   <div class="lights" aria-hidden="true" id="lights"></div>
   <p class="kicker">Batch cocktails for a Christmas weekend</p>
   <h1>The Christmas <em>Bar</em></h1>
-  <p>Seven drinks you make before anyone arrives. Take the quiz to pick the line-up, and the page works out what to stock, what to prep, and what to pour each night.</p>
+  <p>Mulled cider on arrival, margaritas by the jug, a gingerbread espresso martini and Penicillins to order. Swap drinks in or out, or take the quiz again, and the page works out what to stock, what to prep and what to pour each night.</p>
   <div class="glasses" id="heroGlasses" aria-hidden="true"></div>
   <svg class="holly l" viewBox="0 0 120 80" aria-hidden="true"><path d="M10 60c10-6 18-22 20-34 6 6 16 6 22 2-2 12 4 24 14 28-12 4-18 14-18 24-8-6-20-6-28-2 2-10-2-16-10-18z" fill="#2F6B3D" stroke="#163A20" stroke-width="2"/><path d="M48 54c10-8 16-24 16-36 8 6 18 4 24-2 0 12 8 22 18 24-12 6-16 16-14 26-8-4-20-2-26 4 0-10-6-16-18-16z" fill="#3E8250" stroke="#163A20" stroke-width="2"/><circle cx="46" cy="58" r="7" fill="#C3283F"/><circle cx="56" cy="64" r="7" fill="#A4243B"/><circle cx="40" cy="67" r="6.5" fill="#D23A50"/></svg>
   <svg class="holly r" viewBox="0 0 120 80" aria-hidden="true"><path d="M10 60c10-6 18-22 20-34 6 6 16 6 22 2-2 12 4 24 14 28-12 4-18 14-18 24-8-6-20-6-28-2 2-10-2-16-10-18z" fill="#2F6B3D" stroke="#163A20" stroke-width="2"/><path d="M48 54c10-8 16-24 16-36 8 6 18 4 24-2 0 12 8 22 18 24-12 6-16 16-14 26-8-4-20-2-26 4 0-10-6-16-18-16z" fill="#3E8250" stroke="#163A20" stroke-width="2"/><circle cx="46" cy="58" r="7" fill="#C3283F"/><circle cx="56" cy="64" r="7" fill="#A4243B"/><circle cx="40" cy="67" r="6.5" fill="#D23A50"/></svg>
@@ -305,6 +305,7 @@ transition:background .15s ease,color .15s ease}
     <div class="row-btns">
       <button class="btn red" type="button" id="lockIn">Lock it in</button>
       <button class="btn ghost" type="button" id="retake">Retake the quiz</button>
+      <a class="btn ghost" href="/recipes/winter-solstice/">Open the guest menu</a>
     </div>
   </section>
 
@@ -383,6 +384,8 @@ transition:background .15s ease,color .15s ease}
  * ======================================================================== */
 
 const ART = {
+  margarita: () => `<svg viewBox="0 0 120 140" role="img" aria-label="Margarita with a clementine-salt rim"><path d="M14 34h92c0 18-16 30-34 32l-6 1v52" fill="none" stroke="#C9BBA6" stroke-width="2"/><path d="M14 34h92c0 18-16 30-34 32H48C30 64 14 52 14 34z" fill="#fff" fill-opacity=".55" stroke="#C9BBA6" stroke-width="2"/><path d="M19 40h82c-3 12-15 20-30 21H49c-15-1-27-9-30-21z" fill="#DCEBA8"/><path d="M60 67v54" stroke="#C9BBA6" stroke-width="3"/><ellipse cx="60" cy="124" rx="22" ry="5" fill="#fff" fill-opacity=".6" stroke="#C9BBA6" stroke-width="2"/><path d="M14 34h92" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g fill="#F08A24"><circle cx="24" cy="33" r="1.4"/><circle cx="40" cy="34" r="1.2"/><circle cx="58" cy="33" r="1.4"/><circle cx="76" cy="34" r="1.2"/><circle cx="94" cy="33" r="1.4"/></g><circle cx="96" cy="30" r="13" fill="#B6D96B" stroke="#6E9A2E" stroke-width="2"/><path d="M96 17v26M83 30h26M86.8 20.8l18.4 18.4M105.2 20.8l-18.4 18.4" stroke="#EAF5C8" stroke-width="1"/><path d="M30 44L18 6" stroke="#4E6B3A" stroke-width="2.5" stroke-linecap="round"/><g stroke="#5E8A45" stroke-width="2.5" stroke-linecap="round"><path d="M27 34l-7 2M25 28l7-3M23 22l-7 1M21 16l7-3M19 10l-6 0"/></g></svg>`,
+  penicillin: () => `<svg viewBox="0 0 120 140" role="img" aria-label="Penicillin in a rocks glass"><g fill="none" stroke="#C9BBA6" stroke-width="2.5" stroke-linecap="round" opacity=".8"><path d="M52 44c-5-6 5-9 0-16"/><path d="M66 40c-5-6 5-9 0-16"/></g><path d="M24 58h72l-5 70a6 6 0 0 1-6 6H35a6 6 0 0 1-6-6z" fill="#fff" fill-opacity=".55" stroke="#C9BBA6" stroke-width="2"/><path d="M27 74h66l-3.8 52a5 5 0 0 1-5 5H35.8a5 5 0 0 1-5-5z" fill="#E7B54A"/><path d="M27.3 74h65.4l-.5 7H27.8z" fill="#9A6A2A" fill-opacity=".75"/><rect x="40" y="70" width="38" height="38" rx="5" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-opacity=".6" transform="rotate(-8 59 89)"/><rect x="74" y="50" width="12" height="12" rx="2" fill="#E9C46A" stroke="#B88A2E" stroke-width="1.5" transform="rotate(20 80 56)"/><path d="M71 66l16-14" stroke="#7A5A2A" stroke-width="2" stroke-linecap="round"/></svg>`,
   paloma: (s = 1) => `<svg viewBox="0 0 120 140" role="img" aria-label="Paloma in a tall glass"><defs><linearGradient id="gPal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC1C8"/><stop offset="1" stop-color="#F07A8A"/></linearGradient></defs><path d="M40 22h44l-4 108a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6z" fill="#FFFFFF" fill-opacity=".55" stroke="#C9BBA6" stroke-width="2"/><path d="M42.6 46h38.8l-3.2 82a5 5 0 0 1-5 5H50.8a5 5 0 0 1-5-5z" fill="url(#gPal)"/><rect x="50" y="70" width="18" height="18" rx="3" fill="#fff" fill-opacity=".45" transform="rotate(12 59 79)"/><rect x="58" y="96" width="16" height="16" rx="3" fill="#fff" fill-opacity=".4" transform="rotate(-10 66 104)"/><circle cx="54" cy="112" r="2" fill="#fff" fill-opacity=".8"/><circle cx="66" cy="60" r="1.6" fill="#fff" fill-opacity=".8"/><circle cx="60" cy="122" r="1.4" fill="#fff" fill-opacity=".8"/><path d="M74 6l-6 70" stroke="#2F6B3D" stroke-width="4" stroke-linecap="round"/><path d="M70 30a22 22 0 0 0 30 18z" fill="#F7A9B3" stroke="#E0697B" stroke-width="2"/><path d="M73 32a18 18 0 0 0 23 13" fill="none" stroke="#FFE3E7" stroke-width="2"/></svg>`,
   negroni: () => `<svg viewBox="0 0 120 140" role="img" aria-label="Negroni in a rocks glass"><path d="M24 58h72l-5 70a6 6 0 0 1-6 6H35a6 6 0 0 1-6-6z" fill="#fff" fill-opacity=".55" stroke="#C9BBA6" stroke-width="2"/><path d="M27 74h66l-3.8 52a5 5 0 0 1-5 5H35.8a5 5 0 0 1-5-5z" fill="#C2182F"/><rect x="40" y="66" width="38" height="38" rx="5" fill="#fff" fill-opacity=".38" stroke="#fff" stroke-opacity=".6" transform="rotate(-8 59 85)"/><path d="M28 74h64" stroke="#E8455A" stroke-width="2"/><path d="M76 50c10-4 18 2 16 10s-12 8-14 2" fill="none" stroke="#F08A24" stroke-width="5" stroke-linecap="round"/><path d="M76 50c10-4 18 2 16 10s-12 8-14 2" fill="none" stroke="#FFC277" stroke-width="1.5" stroke-linecap="round"/></svg>`,
   espresso: () => `<svg viewBox="0 0 120 140" role="img" aria-label="Espresso martini in a coupe"><path d="M16 30h88L60 82z" fill="#fff" fill-opacity=".55" stroke="#C9BBA6" stroke-width="2"/><path d="M24 38h72L60 76z" fill="#3A2216"/><path d="M24 38h72l-5 5H29z" fill="#E9D3B4"/><path d="M60 82v40" stroke="#C9BBA6" stroke-width="3"/><ellipse cx="60" cy="126" rx="22" ry="5" fill="#fff" fill-opacity=".6" stroke="#C9BBA6" stroke-width="2"/><g fill="#5B3420"><ellipse cx="52" cy="37" rx="4" ry="2.6" transform="rotate(-20 52 37)"/><ellipse cx="60" cy="35.5" rx="4" ry="2.6"/><ellipse cx="68" cy="37" rx="4" ry="2.6" transform="rotate(20 68 37)"/></g><path d="M50 37.5h4M58 35.5h4M66 37.5h4" stroke="#E9D3B4" stroke-width=".8"/></svg>`,
@@ -393,7 +396,73 @@ const ART = {
 };
 
 const DRINKS = [
-  { id: 'paloma', letter: 'A', name: 'Paloma', role: 'With dinner', tint: '#FBE1E4',
+  { id: 'cider', name: 'Mulled Cider', role: 'On arrival', tint: '#F6E0C8',
+    tag: 'Warm mugs as the coats come off',
+    blurb: 'Dry cider, a splash of spiced rum, clementines and spices, kept warm in the slow cooker so people help themselves. Anyone who wants it gets a shot of whisky in their mug.',
+    serves: 9, keeps: 'Same evening', ahead: '2 hours before', work: 'Ladle', where: 'Slow cooker',
+    ingredients: [
+      { key: 'cider', item: 'dry cider', n: 2000, unit: 'ml', kind: 'bar', bottle: 500 },
+      { key: 'spiced-rum', item: 'spiced rum or brandy', n: 200, unit: 'ml', kind: 'bar', bottle: 700 },
+      { key: 'clementines', item: 'clementines', one: 'clementine', n: 2, unit: '', kind: 'fresh' },
+      { key: 'cloves', item: 'cloves', one: 'clove', n: 6, unit: '', kind: 'cupboard' },
+      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 2, unit: '', kind: 'cupboard' },
+      { key: 'star-anise', item: 'star anise', one: 'star anise', n: 4, unit: '', kind: 'cupboard' },
+      { key: 'ginger', item: 'fresh ginger', n: 30, unit: 'g', kind: 'fresh' },
+      { key: 'brown-sugar', item: 'light brown sugar', n: 50, unit: 'g', kind: 'cupboard' },
+      { key: 'scotch', item: 'Scotch whisky', n: 100, unit: 'ml', kind: 'bar', stock: 'scotch', bottle: 700, note: 'optional, 25ml per mug' },
+    ],
+    steps: ['Stud the clementines with the cloves and slice the ginger.', 'Put everything except the whisky in the Possiblecooker on slow cook, low, for 1½–2 hours, then switch to keep-warm.', 'Do not let it boil, or the alcohol cooks off and the spices turn bitter.'],
+    serve: 'Ladle into mugs. For anyone who wants it, add 25ml whisky to the mug: an unpeated Speyside such as Glen Moray 12, or a bourbon. Keep the smoky Islay for the Penicillins.',
+    score: 3 },
+  { id: 'margarita', name: 'Clementine-Salt Margarita', role: 'With dinner', tint: '#E3EFD6',
+    tag: 'The house favourite, by the jug',
+    blurb: 'The usual margarita, mixed by the jug. The festive part is the glass: a rim of flaky salt mixed with clementine zest, and a sprig of rosemary from the garden.',
+    serves: 10, keeps: 'Same day', ahead: 'Morning of serving', work: 'Rim the glass, pour', where: 'Fridge, in a jug',
+    ingredients: [
+      { key: 'tequila', item: 'blanco tequila', n: 500, unit: 'ml', kind: 'bar', stock: 'tequila', bottle: 700 },
+      { key: 'cointreau', item: 'Cointreau', n: 250, unit: 'ml', kind: 'bar', stock: 'cointreau', bottle: 700 },
+      { key: 'limes', item: 'limes', one: 'lime', n: 10, unit: '', kind: 'fresh', note: 'for 250ml juice, plus wedges for the rims' },
+      { key: 'agave', item: 'agave syrup', n: 50, unit: 'ml', kind: 'cupboard' },
+      { key: 'water', item: 'cold water', n: 150, unit: 'ml', kind: 'tap' },
+      { key: 'salt-rim', item: 'flaky sea salt', n: 30, unit: 'g', kind: 'cupboard', stock: 'salt', note: 'for the rims' },
+      { key: 'clementines', item: 'clementines', one: 'clementine', n: 2, unit: '', kind: 'fresh', note: 'zest for the salt' },
+      { key: 'rosemary', item: 'rosemary sprigs', one: 'rosemary sprig', n: 10, unit: '', kind: 'cupboard', note: 'from the garden' },
+    ],
+    steps: ['Make the clementine salt: mix the salt with the finely grated zest of the clementines and spread it on a plate to dry for an hour. It keeps a few days in a jar.', 'Juice the limes.', 'Mix the tequila, Cointreau, lime juice, agave syrup and water in a jug and keep it in the fridge.'],
+    serve: 'Run a lime wedge round the rim of a glass and dip it in the clementine salt. Fill with ice, pour about 120ml from the jug and add a rosemary sprig.',
+    score: 2 },
+  { id: 'espresso', name: 'Gingerbread Espresso Martini', role: 'After dinner', tint: '#EADBCB',
+    tag: 'Christmas in a coupe',
+    blurb: 'Vodka, coffee liqueur and cold espresso, sweetened with a home-made gingerbread syrup and finished with fresh nutmeg. The only batch that needs shaking, at about 15 seconds a drink.',
+    serves: 10, keeps: '4 days', ahead: '4 days before', work: 'Shake each drink', where: 'Fridge',
+    ingredients: [
+      { key: 'vodka', item: 'vodka', n: 400, unit: 'ml', kind: 'bar', stock: 'vodka', bottle: 700 },
+      { key: 'coffee-liqueur', item: 'coffee liqueur', n: 250, unit: 'ml', kind: 'bar', stock: 'coffee-liqueur', bottle: 700 },
+      { key: 'coffee', item: 'espresso or cold-brew concentrate', n: 300, unit: 'ml', kind: 'cupboard', stock: 'coffee' },
+      { key: 'dark-brown-sugar', item: 'dark brown sugar', n: 60, unit: 'g', kind: 'cupboard' },
+      { key: 'ginger', item: 'fresh ginger', n: 20, unit: 'g', kind: 'fresh' },
+      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 1, unit: '', kind: 'cupboard' },
+      { key: 'cloves', item: 'cloves', one: 'clove', n: 3, unit: '', kind: 'cupboard' },
+      { key: 'nutmeg', item: 'whole nutmeg', one: 'whole nutmeg', n: 1, unit: '', kind: 'cupboard', stock: 'nutmeg', fixed: true, note: 'grated into the syrup and over each drink' },
+    ],
+    steps: ['Make the gingerbread syrup: simmer the sugar with 60ml water, the sliced ginger, cinnamon, cloves and a few gratings of nutmeg for 5 minutes. Leave it to steep for 20 minutes, then strain and cool.', 'Brew the espresso and let it cool.', 'Mix the vodka, coffee liqueur, espresso and 60ml of the syrup, and keep it in the fridge.'],
+    serve: 'Shake 100ml hard with ice, strain into a coupe and grate a little nutmeg over the foam.',
+    score: 3 },
+  { id: 'penicillin', name: 'Penicillin', role: 'On request', tint: '#F5E3B8', toOrder: true,
+    tag: 'Shaken to order for the whisky drinkers',
+    blurb: 'Scotch shaken with lemon and a honey-ginger syrup, with a float of smoky Islay malt on top. The syrup is made ahead, so each one takes a minute.',
+    serves: 6, keeps: 'Syrup keeps 2–3 weeks', ahead: 'Syrup 2 days before', work: 'Shake each drink', where: 'Syrup in the fridge',
+    ingredients: [
+      { key: 'scotch', item: 'Scotch whisky', n: 300, unit: 'ml', kind: 'bar', stock: 'scotch', bottle: 700, note: 'a blend or Glen Moray 12' },
+      { key: 'islay', item: 'Islay single malt', n: 45, unit: 'ml', kind: 'bar', stock: 'islay', bottle: 700, note: 'for the float' },
+      { key: 'lemons', item: 'lemons', one: 'lemon', n: 4, unit: '', kind: 'fresh', note: 'for 120ml juice' },
+      { key: 'honey', item: 'honey', n: 120, unit: 'g', kind: 'cupboard', stock: 'honey' },
+      { key: 'ginger', item: 'fresh ginger', n: 60, unit: 'g', kind: 'fresh' },
+    ],
+    steps: ['Make the honey-ginger syrup: simmer the honey, 100ml water and the sliced ginger for 10 minutes. Cool, strain and keep it in the fridge.', 'For each drink, shake 50ml Scotch, 20ml lemon juice and 20ml honey-ginger syrup hard with ice.'],
+    serve: 'Strain over a large ice cube in a rocks glass, then pour 7.5ml Islay malt slowly over the back of a spoon so it floats on top.',
+    score: 1 },
+  { id: 'paloma', name: 'Paloma', role: 'With dinner', tint: '#FBE1E4',
     tag: 'The margarita’s winter cousin',
     blurb: 'Tequila, fresh pink grapefruit and lime, topped with soda. Same salty-citrus hit as a margarita, using fruit that is at its best in December.',
     serves: 10, keeps: '48 hours', ahead: 'Morning of serving', work: 'Pour, top with soda', where: 'Fridge',
@@ -407,8 +476,8 @@ const DRINKS = [
     ],
     steps: ['Juice the grapefruits and limes.', 'Mix the tequila, juices, agave syrup and salt, and keep it in the fridge.'],
     serve: 'Pour 110ml over ice in a tall glass and top with about 60ml soda.',
-    score: 3 },
-  { id: 'negroni', letter: 'B', name: 'Freezer Negroni', role: 'Before dinner', tint: '#F8DADD',
+    score: 2 },
+  { id: 'negroni', name: 'Freezer Negroni', role: 'Before dinner', tint: '#F8DADD',
     tag: 'Bottled, frozen, poured',
     blurb: 'Gin, Campari and sweet vermouth with water added for dilution, so it pours straight from the freezer at the right strength. It does not freeze.',
     serves: 10, keeps: 'Weeks', ahead: 'Any time now', work: 'Pour', where: 'Freezer, 1 litre bottle',
@@ -422,38 +491,7 @@ const DRINKS = [
     steps: ['Mix the gin, Campari, vermouth and water.', 'Bottle it and put it in the freezer.'],
     serve: 'Pour 105ml over one large ice cube and add a strip of clementine peel. For whisky drinkers, make it with bourbon instead of gin: that is a Boulevardier.',
     score: 3 },
-  { id: 'espresso', letter: 'C', name: 'Espresso Martini', role: 'After dinner', tint: '#EADBCB',
-    tag: 'Cinnamon, coffee and a proper foam',
-    blurb: 'Vodka, coffee liqueur and cold espresso, sweetened with a cinnamon syrup. The only batch that needs shaking, at about 15 seconds a drink.',
-    serves: 10, keeps: '4 days', ahead: '4 days before', work: 'Shake each drink', where: 'Fridge',
-    ingredients: [
-      { key: 'vodka', item: 'vodka', n: 400, unit: 'ml', kind: 'bar', stock: 'vodka', bottle: 700 },
-      { key: 'coffee-liqueur', item: 'coffee liqueur', n: 250, unit: 'ml', kind: 'bar', stock: 'coffee-liqueur', bottle: 700 },
-      { key: 'coffee', item: 'espresso or cold-brew concentrate', n: 300, unit: 'ml', kind: 'cupboard', stock: 'coffee' },
-      { key: 'caster-sugar', item: 'caster sugar', n: 50, unit: 'g', kind: 'cupboard', stock: 'caster-sugar' },
-      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 1, unit: '', kind: 'cupboard' },
-    ],
-    steps: ['Simmer the sugar with 50ml water and the cinnamon stick for 5 minutes, then cool. This is the cinnamon syrup.', 'Brew the espresso and let it cool.', 'Mix the vodka, coffee liqueur, espresso and 50ml of the syrup, and keep it in the fridge.'],
-    serve: 'Shake 100ml hard with ice and strain into a coupe.',
-    score: 3 },
-  { id: 'cider', letter: 'D', name: 'Mulled Cider', role: 'On arrival', tint: '#F6E0C8',
-    tag: 'Warm mugs as the coats come off',
-    blurb: 'Dry cider, a splash of spiced rum, clementines and spices, kept warm in the slow cooker so people help themselves.',
-    serves: 9, servesText: '8–10 mugs', keeps: 'Same evening', ahead: '2 hours before', work: 'Ladle', where: 'Slow cooker',
-    ingredients: [
-      { key: 'cider', item: 'dry cider', n: 2000, unit: 'ml', kind: 'bar', bottle: 500 },
-      { key: 'spiced-rum', item: 'spiced rum or brandy', n: 200, unit: 'ml', kind: 'bar', bottle: 700 },
-      { key: 'clementines', item: 'clementines', one: 'clementine', n: 2, unit: '', kind: 'fresh' },
-      { key: 'cloves', item: 'cloves', one: 'clove', n: 6, unit: '', kind: 'cupboard' },
-      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 2, unit: '', kind: 'cupboard' },
-      { key: 'star-anise', item: 'star anise', one: 'star anise', n: 4, unit: '', kind: 'cupboard' },
-      { key: 'ginger', item: 'fresh ginger', n: 30, unit: 'g', kind: 'fresh' },
-      { key: 'brown-sugar', item: 'light brown sugar', n: 50, unit: 'g', kind: 'cupboard' },
-    ],
-    steps: ['Stud the clementines with the cloves and slice the ginger.', 'Put everything in the Possiblecooker on slow cook, low, for 1½–2 hours, then switch to keep-warm.', 'Do not let it boil, or the alcohol cooks off and the spices turn bitter.'],
-    serve: 'Ladle into mugs.',
-    score: 3 },
-  { id: 'punch', letter: 'E', name: 'Clarified Milk Punch', role: 'Any time', tint: '#FBF0C8',
+  { id: 'punch', name: 'Clarified Milk Punch', role: 'Any time', tint: '#FBF0C8',
     tag: 'The technique project',
     blurb: 'A traditional English Christmas punch: brandy, rum, tea, citrus and spice, clarified through milk until it is completely clear. All the work is done the weekend before.',
     serves: 12, keeps: 'Months', ahead: 'Any time now', work: 'Pour', where: 'Fridge',
@@ -472,7 +510,7 @@ const DRINKS = [
     steps: ['Steep the lemon zest and spices in the brandy and rum for 24 hours, then strain.', 'Dissolve the sugar in 300ml hot strong tea and let it cool.', 'Combine the spirits, tea and lemon juice. Pour this mixture into the milk, not the other way round, and leave it 30 minutes to curdle.', 'Strain through a coffee filter, pouring the first cloudy part back through until it runs clear. Bottle and refrigerate.'],
     serve: 'Pour 90ml over ice.',
     score: 1 },
-  { id: 'sloe', letter: 'F', name: 'Sloe Gin Royale', role: 'Fizz on arrival', tint: '#EFD8E4',
+  { id: 'sloe', name: 'Sloe Gin Royale', role: 'Fizz on arrival', tint: '#EFD8E4',
     tag: 'Zero prep, all sparkle',
     blurb: 'Sloe gin topped with cold prosecco. Nothing to batch: just keep the bottles in the fridge. A good backup for any night.',
     serves: 12, keeps: 'Not applicable', ahead: 'No prep', work: 'Pour two bottles', where: 'Fridge for the prosecco',
@@ -483,7 +521,7 @@ const DRINKS = [
     steps: ['Chill the prosecco and the sloe gin.'],
     serve: 'Pour 25ml sloe gin into a flute and top with about 100ml prosecco.',
     score: 1.5 },
-  { id: 'cordial', letter: 'G', name: 'Clementine & Ginger Cordial', role: 'Alcohol-free', tint: '#FDE5C6',
+  { id: 'cordial', name: 'Clementine & Ginger Cordial', role: 'Alcohol-free', tint: '#FDE5C6',
     tag: 'Festive, and nobody misses the booze',
     blurb: 'A spiced clementine and ginger cordial topped with soda, for anyone not drinking. It also makes a good mixer with gin or rum.',
     serves: 11, keeps: '5 days', ahead: '5 days before', work: 'Pour, top with soda', where: 'Fridge',
@@ -502,18 +540,22 @@ const DRINKS = [
 ];
 const D = Object.fromEntries(DRINKS.map(d => [d.id, d]));
 /* Ice: about 1kg per batch of anything served cold, plus 1kg spare. */
-const ICE_PER_BATCH = { paloma: 1, negroni: 0.5, espresso: 1, punch: 0.5, cordial: 1 };
+const ICE_PER_BATCH = { margarita: 1.5, penicillin: 1, paloma: 1, negroni: 0.5, espresso: 1, punch: 0.5, cordial: 1 };
+
+/* The line-up Ben settled on. Applied once to each browser (S.final records it);
+ * the quiz and the swap buttons still work afterwards. */
+const FINAL = { id: 'final-1', picks: ['cider', 'margarita', 'espresso', 'penicillin'] };
 
 const QUESTIONS = [
   { id: 'effort', q: 'When the doorbell goes, where do you want to be?', hint: 'Be honest. Nobody is judging.', a: [
-    { id: 'sofa', ico: '🛋️', t: 'On the sofa', d: 'Pour and relax. No bar duty at all.', s: { negroni: 2, sloe: 2, cider: 1, punch: 1, espresso: -1 } },
+    { id: 'sofa', ico: '🛋️', t: 'On the sofa', d: 'Pour and relax. No bar duty at all.', s: { negroni: 2, sloe: 2, cider: 1, punch: 1, margarita: 1, espresso: -1 } },
     { id: 'some', ico: '🍸', t: 'A little shaking is fine', d: 'A bit of theatre after dinner.', s: { espresso: 1 } },
-    { id: 'show', ico: '🎩', t: 'Showing off', d: 'Bring on the technique.', s: { espresso: 2, punch: 2 } } ] },
+    { id: 'show', ico: '🎩', t: 'Showing off', d: 'Bring on the technique.', s: { espresso: 2, punch: 2, penicillin: 1 } } ] },
   { id: 'flavour', q: 'Pick a Christmas flavour', hint: 'The one that sounds best right now.', a: [
     { id: 'bitter', ico: '🍊', t: 'Bitter orange', d: 'Campari, peel, aperitivo hour.', s: { negroni: 3, punch: 1 } },
-    { id: 'citrus', ico: '🍋', t: 'Bright citrus', d: 'Sharp, fresh and a bit salty.', s: { paloma: 3, sloe: 1 } },
+    { id: 'citrus', ico: '🍋', t: 'Bright citrus', d: 'Sharp, fresh and a bit salty.', s: { paloma: 3, margarita: 2, sloe: 1 } },
     { id: 'coffee', ico: '☕', t: 'Coffee', d: 'Dark, sweet and wide awake.', s: { espresso: 3 } },
-    { id: 'spice', ico: '🔥', t: 'Warm spice', d: 'Cinnamon, clove, star anise.', s: { cider: 3, punch: 2 } } ] },
+    { id: 'spice', ico: '🔥', t: 'Warm spice', d: 'Cinnamon, clove, star anise.', s: { cider: 3, punch: 2, penicillin: 1 } } ] },
   { id: 'campari', q: 'Campari: friend or foe?', hint: 'It decides whether the Negroni makes the cut.', a: [
     { id: 'love', ico: '❤️', t: 'Friend', d: 'The more bitter the better.', s: { negroni: 2 } },
     { id: 'maybe', ico: '🤷', t: 'Depends who’s pouring', d: 'One is fine.', s: {} },
@@ -523,8 +565,8 @@ const QUESTIONS = [
     { id: 'fizz', ico: '🥂', t: 'Something fizzy', d: 'Pop a cork, it’s Christmas.', s: { sloe: 3 } },
     { id: 'cocktail', ico: '🍹', t: 'Straight to cocktails', d: 'No messing about.', s: { negroni: 1, paloma: 1 } } ] },
   { id: 'crowd', q: 'Who are we pouring for?', hint: 'Think of the guest who’s hardest to please.', a: [
-    { id: 'marg', ico: '🌵', t: 'Margarita fans', d: 'Bright, easy, crowd-pleasing.', s: { paloma: 3, espresso: 1 } },
-    { id: 'sippers', ico: '🥃', t: 'Spirit sippers', d: 'Short, strong and stirred.', s: { negroni: 2, punch: 1 } },
+    { id: 'marg', ico: '🌵', t: 'Margarita fans', d: 'Bright, easy, crowd-pleasing.', s: { margarita: 3, paloma: 2, espresso: 1 } },
+    { id: 'sippers', ico: '🥃', t: 'Spirit sippers', d: 'Short, strong and stirred.', s: { negroni: 2, penicillin: 3, punch: 1 } },
     { id: 'mixed', ico: '🎄', t: 'A bit of everyone', d: 'Something for all tastes.', s: { cider: 1, sloe: 1 } } ] },
   { id: 'sober', q: 'Is anyone not drinking alcohol?', hint: 'Driving, expecting, or just not fancying it.', a: [
     { id: 'yes', ico: '🧃', t: 'Yes', d: 'Add something good for them too.', s: {} },
@@ -539,6 +581,7 @@ const QUESTIONS = [
 ];
 
 const VERDICTS = {
+  final: ['The Winter Solstice Bar', 'Mulled cider on arrival, margaritas by the jug with dinner, a gingerbread espresso martini to finish, and Penicillins shaken to order for the whisky drinkers.'],
   bitter: ['The Aperitivo Society', 'Bitter, boozy and very civilised. Your bar is built around a freezer-cold Negroni.'],
   citrus: ['Sunshine in December', 'Bright citrus to cut through all the rich food, led by a Paloma instead of the usual margarita.'],
   coffee: ['The Night Owls’ Bar', 'Built for long evenings, with an espresso martini to keep everyone going after dinner.'],
@@ -574,7 +617,7 @@ const unb64url = (s) => { const b = s.replace(/-/g, '+').replace(/_/g, '/'); con
   let bulbs = '';
   for (let i = 0; i < 26; i++) { const x = 20 + i * 40; const y = 12 + Math.sin(i * 0.9) * 6 + 10; bulbs += `<g class="bulb"><rect x="${x - 2}" y="${y - 9}" width="4" height="5" fill="#2A2A2A"/><ellipse cx="${x}" cy="${y + 2}" rx="5" ry="8" fill="${colours[i % colours.length]}"/></g>`; }
   $('lights').innerHTML = `<svg viewBox="0 0 1060 44" preserveAspectRatio="xMidYMin slice"><path d="M0 14 ${Array.from({ length: 27 }, (_, i) => `Q${i * 40} ${22 + Math.sin(i * 0.9) * 6} ${20 + i * 40} ${12 + Math.sin(i * 0.9) * 6}`).join(' ')}" fill="none" stroke="#0E2614" stroke-width="2"/>${bulbs}</svg>`;
-  $('heroGlasses').innerHTML = ['cider', 'negroni', 'paloma', 'espresso', 'sloe', 'punch', 'cordial'].map(id => ART[id]()).join('');
+  $('heroGlasses').innerHTML = ['cider', 'margarita', 'espresso', 'penicillin', 'negroni', 'sloe', 'cordial'].map(id => ART[id]()).join('');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const snow = $('snow'); let h = '';
     for (let i = 0; i < 28; i++) h += `<span class="flake" style="left:${Math.random() * 100}%;font-size:${8 + Math.random() * 14}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:${-Math.random() * 20}s;--drift:${(Math.random() * 80 - 40).toFixed(0)}px">❄</span>`;
@@ -688,7 +731,10 @@ function finishQuiz() {
 /* ---------- batches ---------- */
 function defaultMult(id) {
   const d = D[id];
-  const want = id === 'cordial' ? Math.max(4, S.nights * 3) : S.drinkers * 2;   // about two each across the weekend
+  const want = id === 'cordial' ? Math.max(4, S.nights * 3)
+    : id === 'penicillin' ? 6                                        // made to order: stock for six
+    : id === 'margarita' ? S.drinkers * 2 * Math.max(1, nightsIn().length)  // jugs every night in
+    : S.drinkers * 2;                                                // about two each across the weekend
   return Math.min(4, Math.max(0.5, Math.round(want / d.serves * 2) / 2));
 }
 const mult = (id) => S.mult[id] || defaultMult(id);
@@ -744,7 +790,7 @@ function cardHtml(d, on) {
     + d.ingredients.map(i => `<li>${esc(amountText(i, m))}${i.unit === '' || i.unit === 'pinch' ? '' : ' ' + esc(i.item)}${i.note ? ' <span style="color:var(--muted)">(' + esc(i.note) + ')</span>' : ''}</li>`).join('')
     + `</ul><h5>Method</h5><ol>${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><h5>To serve</h5><p>${esc(d.serve)}</p></div>`;
   return `<article class="card${on ? '' : ' off'}" data-id="${d.id}" style="--tint:${d.tint}">
-    <div class="art">${ART[d.id]()}<span class="role">${esc(d.role)}</span><span class="letter">${d.letter}</span></div>
+    <div class="art">${ART[d.id]()}<span class="role">${esc(d.role)}</span></div>
     <div class="body"><h4>${esc(d.name)}</h4><p class="tag">${esc(d.tag)}</p><p class="blurb">${esc(d.blurb)}</p>
       <div class="facts"><span>Make: ${esc(d.ahead)}</span><span>Keeps: ${esc(d.keeps)}</span><span>${esc(d.work)}</span></div>
       ${on ? `<div class="batch"><span>${serves} ${d.id === 'cider' ? 'mugs' : 'serves'}</span><span class="stepper"><button type="button" data-m="${d.id}" data-d="-0.5" aria-label="Smaller batch">−</button><output>${m === 1 ? '1 batch' : m + ' batches'}</output><button type="button" data-m="${d.id}" data-d="0.5" aria-label="Bigger batch">+</button></span></div>` : ''}
@@ -858,19 +904,22 @@ function palomaNight() {
 function prepTasks() {
   const p = new Set(S.picks), t = [];
   const add = (id, offset, text, note) => t.push({ id, offset, text, note });
-  add('freezer', -10, 'Check there’s room in the freezer and fridge', (p.has('negroni') ? 'A 1 litre bottle for the Negroni, ' : '') + 'and space for the ice.');
+  add('freezer', -10, 'Check there’s room in the freezer and fridge', p.has('negroni') ? 'A 1 litre bottle for the Negroni, and space for the ice.' : 'Space for the batches and the ice.');
   if (p.has('punch')) {
     add('punch-steep', -8, 'Steep the lemon zest and spices in the brandy and rum', 'They need 24 hours.');
     add('punch-make', -7, 'Make and clarify the milk punch', 'Strain the spirits, make the tea, curdle, filter, bottle and refrigerate. Mostly waiting.');
   }
   add('buy-spirits', -7, 'Buy the bottles', 'Everything under “To buy” that keeps: spirits, liqueurs and mixers.');
   if (p.has('negroni')) add('negroni', -7, 'Mix, bottle and freeze the Negroni', 'Any day before this is fine too; it keeps for weeks.');
-  if (p.has('espresso')) add('cinnamon', -2, 'Make the cinnamon syrup', 'Keeps 2 weeks in the fridge.');
+  if (p.has('espresso')) add('gingerbread', -2, 'Make the gingerbread syrup', 'Keeps 2 weeks in the fridge. It needs fresh ginger, so pick some up with the bottles.');
+  if (p.has('penicillin')) add('honey-ginger', -2, 'Make the honey-ginger syrup for the Penicillins', 'Keeps 2\u20133 weeks in the fridge. Also needs fresh ginger.');
   add('buy-fresh', -1, 'Buy the fresh things and the ice', 'Citrus, ginger' + (p.has('cider') ? ', cider' : '') + (p.has('punch') ? ', milk' : '') + ' and ice.');
+  if (p.has('margarita')) add('clementine-salt', -1, 'Make the clementine salt for the margarita rims', 'Salt and finely grated clementine zest, dried on a plate for an hour. Pick the rosemary on the day.');
   if (p.has('espresso')) add('espresso', -1, 'Brew the espresso and mix the espresso martini batch', 'Refrigerate. It keeps 4 days.');
   if (p.has('cordial')) add('cordial', -1, 'Make the clementine and ginger cordial', 'Keeps 5 days in the fridge.');
   if (p.has('sloe')) add('sloe', -1, 'Put the prosecco and sloe gin in the fridge');
   if (p.has('cider')) add('cider', 0, 'Start the mulled cider 2 hours before guests arrive', 'Slow cook on low, then keep-warm. Don’t let it boil.');
+  if (p.has('margarita')) nightsIn().forEach((n, k) => add('margarita-' + n, n - 1, k ? 'Juice the limes and mix tonight\u2019s margarita jug' : 'Juice the limes and mix the first margarita jug', 'Fresh lime is best on the day it\u2019s squeezed.'));
   if (p.has('paloma')) { const n = palomaNight(); if (n) add('paloma', n - 1, 'Juice the grapefruit and limes, and mix the Paloma', 'In the morning, so the juice is fresh for that evening.'); }
   return t.sort((a, b) => a.offset - b.offset);
 }
@@ -930,14 +979,16 @@ function nightPlan() {
       out.push({ n: i, title: 'Night ' + i + ' · dinner out', when: d ? fmt(d) : '', out: true, rows });
       continue;
     }
-    if (i === 1) { if (p.has('cider')) r('cider', 'On arrival', 'Ladle from the slow cooker'); if (p.has('sloe')) r('sloe', p.has('cider') ? 'Or, for fizz' : 'On arrival', 'Top with cold prosecco'); }
+    if (i === 1) { if (p.has('cider')) r('cider', 'On arrival', 'Whisky in the mug for anyone who wants it'); if (p.has('sloe')) r('sloe', p.has('cider') ? 'Or, for fizz' : 'On arrival', 'Top with cold prosecco'); }
     else if (p.has('sloe') && !p.has('negroni') && !p.has('punch')) r('sloe', 'Before dinner', 'Top with cold prosecco');
     if (p.has('negroni') && p.has('punch')) r(i % 2 ? 'negroni' : 'punch', 'Before dinner', i % 2 ? 'Pour over a big cube' : 'Pour over ice');
     else if (p.has('negroni')) r('negroni', 'Before dinner', 'Pour over a big cube');
     else if (p.has('punch')) r('punch', 'Before dinner', 'Pour over ice');
-    if (p.has('paloma') && i === pn) r('paloma', 'With dinner', 'Top with soda');
+    if (p.has('margarita')) r('margarita', 'With dinner', 'Clementine-salt rim, rosemary sprig');
+    if (p.has('paloma') && i === pn) r('paloma', p.has('margarita') ? 'Or' : 'With dinner', 'Top with soda');
     if (p.has('espresso')) r('espresso', 'After dinner', 'Shake hard, strain');
     else if (p.has('punch') && p.has('negroni') && i % 2) r('punch', 'Nightcap', 'Over ice');
+    if (p.has('penicillin')) r('penicillin', 'On request', 'Shake to order, Islay float');
     if (p.has('cordial')) r('cordial', 'Alcohol-free', 'Any time, topped with soda');
     out.push({ n: i, title: 'Night ' + i + (i === 1 ? ' · arrival' : ''), when: d ? fmt(d) : '', out: false, rows });
   }
@@ -997,6 +1048,9 @@ function drawAll() { drawResults(); drawStock(); drawPrep(); drawNights(); markS
 
 /* ---------- start ---------- */
 const shared = loadSharedPlan();
+if (!shared && S.final !== FINAL.id) {
+  S.picks = FINAL.picks.slice(); S.mult = {}; S.answers = { flavour: 'final' }; S.locked = new Date().toISOString(); S.final = FINAL.id; save();
+}
 drawSetup();
 drawAll();
 if (shared) { toast('Opened a shared plan'); setTimeout(() => $('results').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
