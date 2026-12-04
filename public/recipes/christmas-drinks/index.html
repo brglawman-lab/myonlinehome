@@ -433,33 +433,34 @@ const DRINKS = [
     score: 2 },
   { id: 'espresso', name: 'Gingerbread Espresso Martini', role: 'After dinner', tint: '#EADBCB',
     tag: 'Christmas in a coupe',
-    blurb: 'Vodka, coffee liqueur and cold espresso, sweetened with a home-made gingerbread syrup and finished with fresh nutmeg. The only batch that needs shaking, at about 15 seconds a drink.',
+    blurb: 'Vodka, coffee liqueur and cold espresso, sweetened with the same honey-ginger syrup as the Penicillins, with a cinnamon stick in the bottle and fresh nutmeg on top. The only batch that needs shaking, at about 15 seconds a drink.',
     serves: 10, keeps: '4 days', ahead: '4 days before', work: 'Shake each drink', where: 'Fridge',
     ingredients: [
       { key: 'vodka', item: 'vodka', n: 400, unit: 'ml', kind: 'bar', stock: 'vodka', bottle: 700 },
       { key: 'coffee-liqueur', item: 'coffee liqueur', n: 250, unit: 'ml', kind: 'bar', stock: 'coffee-liqueur', bottle: 700 },
       { key: 'coffee', item: 'espresso or cold-brew concentrate', n: 300, unit: 'ml', kind: 'cupboard', stock: 'coffee' },
-      { key: 'dark-brown-sugar', item: 'dark brown sugar', n: 60, unit: 'g', kind: 'cupboard' },
-      { key: 'ginger', item: 'fresh ginger', n: 20, unit: 'g', kind: 'fresh' },
-      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 1, unit: '', kind: 'cupboard' },
-      { key: 'cloves', item: 'cloves', one: 'clove', n: 3, unit: '', kind: 'cupboard' },
-      { key: 'nutmeg', item: 'whole nutmeg', one: 'whole nutmeg', n: 1, unit: '', kind: 'cupboard', stock: 'nutmeg', fixed: true, note: 'grated into the syrup and over each drink' },
+      { key: 'hg-syrup', item: 'honey-ginger syrup', n: 60, unit: 'ml', kind: 'made', note: 'from the Penicillin batch' },
+      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 1, unit: '', kind: 'cupboard', note: 'in the bottle' },
+      { key: 'nutmeg', item: 'whole nutmeg', one: 'whole nutmeg', n: 1, unit: '', kind: 'cupboard', stock: 'nutmeg', fixed: true, note: 'grated over each drink' },
+      /* the shared syrup, so it is still bought if the Penicillin is taken off */
+      { key: 'honey', item: 'honey', n: 300, unit: 'g', kind: 'cupboard', stock: 'honey', fixed: true, syrup: true, hidden: true },
+      { key: 'ginger', item: 'fresh ginger', n: 150, unit: 'g', kind: 'fresh', fixed: true, syrup: true, hidden: true },
     ],
-    steps: ['Make the gingerbread syrup: simmer the sugar with 60ml water, the sliced ginger, cinnamon, cloves and a few gratings of nutmeg for 5 minutes. Leave it to steep for 20 minutes, then strain and cool.', 'Brew the espresso and let it cool.', 'Mix the vodka, coffee liqueur, espresso and 60ml of the syrup, and keep it in the fridge.'],
+    steps: ['Make the honey-ginger syrup (see the Penicillin) if it isn\u2019t made already.', 'Brew the espresso and let it cool.', 'Mix the vodka, coffee liqueur, espresso and 60ml of the honey-ginger syrup. Drop in the cinnamon stick and keep it in the fridge.'],
     serve: 'Shake 100ml hard with ice, strain into a coupe and grate a little nutmeg over the foam.',
     score: 3 },
   { id: 'penicillin', name: 'Penicillin', role: 'On request', tint: '#F5E3B8', toOrder: true,
     tag: 'Shaken to order for the whisky drinkers',
-    blurb: 'Scotch shaken with lemon and a honey-ginger syrup, with a float of smoky Islay malt on top. The syrup is made ahead, so each one takes a minute.',
+    blurb: 'Scotch shaken with lemon and a honey-ginger syrup, with a float of smoky Islay malt on top. One big batch of syrup, made ahead, also sweetens the espresso martinis.',
     serves: 6, keeps: 'Syrup keeps 2–3 weeks', ahead: 'Syrup 2 days before', work: 'Shake each drink', where: 'Syrup in the fridge',
     ingredients: [
       { key: 'scotch', item: 'Scotch whisky', n: 300, unit: 'ml', kind: 'bar', stock: 'scotch', bottle: 700, note: 'a blend or Glen Moray 12' },
       { key: 'islay', item: 'Islay single malt', n: 45, unit: 'ml', kind: 'bar', stock: 'islay', bottle: 700, note: 'for the float' },
       { key: 'lemons', item: 'lemons', one: 'lemon', n: 4, unit: '', kind: 'fresh', note: 'for 120ml juice' },
-      { key: 'honey', item: 'honey', n: 120, unit: 'g', kind: 'cupboard', stock: 'honey' },
-      { key: 'ginger', item: 'fresh ginger', n: 60, unit: 'g', kind: 'fresh' },
+      { key: 'honey', item: 'honey', n: 300, unit: 'g', kind: 'cupboard', stock: 'honey', fixed: true, syrup: true, note: 'for the syrup' },
+      { key: 'ginger', item: 'fresh ginger', n: 150, unit: 'g', kind: 'fresh', fixed: true, syrup: true, note: 'for the syrup' },
     ],
-    steps: ['Make the honey-ginger syrup: simmer the honey, 100ml water and the sliced ginger for 10 minutes. Cool, strain and keep it in the fridge.', 'For each drink, shake 50ml Scotch, 20ml lemon juice and 20ml honey-ginger syrup hard with ice.'],
+    steps: ['Make the honey-ginger syrup: simmer the honey, 250ml water and the sliced ginger for 10 minutes, then leave it to steep for 20 minutes. Strain, bottle and keep it in the fridge. It makes about 450ml: enough for about 20 Penicillins, or the espresso martini batch and still plenty of Penicillins.', 'For each drink, shake 50ml Scotch, 20ml lemon juice and 20ml honey-ginger syrup hard with ice.'],
     serve: 'Strain over a large ice cube in a rocks glass, then pour 7.5ml Islay malt slowly over the back of a spoon so it floats on top.',
     score: 1 },
   { id: 'paloma', name: 'Paloma', role: 'With dinner', tint: '#FBE1E4',
@@ -581,7 +582,7 @@ const QUESTIONS = [
 ];
 
 const VERDICTS = {
-  final: ['The Winter Solstice Bar', 'Mulled cider on arrival, margaritas by the jug with dinner, a gingerbread espresso martini to finish, and Penicillins shaken to order for the whisky drinkers.'],
+  final: ['The Winter Solstice Bar', 'Mulled cider on arrival, margaritas by the jug with dinner, a gingerbread espresso martini to finish, and Penicillins shaken to order for the whisky drinkers. One honey-ginger syrup does both.'],
   bitter: ['The Aperitivo Society', 'Bitter, boozy and very civilised. Your bar is built around a freezer-cold Negroni.'],
   citrus: ['Sunshine in December', 'Bright citrus to cut through all the rich food, led by a Paloma instead of the usual margarita.'],
   coffee: ['The Night Owls’ Bar', 'Built for long evenings, with an espresso martini to keep everyone going after dinner.'],
@@ -757,13 +758,15 @@ function totals() {
   for (const id of S.picks) {
     const d = D[id], m = mult(id);
     for (const ing of d.ingredients) {
-      if (ing.kind === 'tap') continue;
-      const add = ing.fixed ? ing.n : ing.n * m;
-      const cur = map.get(ing.key);
-      if (cur) { cur.total = ing.fixed ? Math.max(cur.total, add) : cur.total + add; cur.for.add(d.name); }
-      else map.set(ing.key, { ...ing, total: add, for: new Set([d.name]) });
+      if (ing.kind === 'tap' || ing.kind === 'made') continue;
+      const cur = map.get(ing.key) || { ...ing, scaled: 0, fixedMax: 0, for: new Set() };
+      if (ing.fixed) cur.fixedMax = Math.max(cur.fixedMax, ing.n); else cur.scaled += ing.n * m;
+      cur.for.add(ing.syrup ? 'Honey-ginger syrup' : d.name);
+      if (!ing.note) delete cur.note;
+      map.set(ing.key, cur);
     }
   }
+  for (const it of map.values()) it.total = it.scaled + it.fixedMax;
   const ice = S.picks.reduce((s, id) => s + (ICE_PER_BATCH[id] || 0) * mult(id), 0);
   if (ice) map.set('ice', { key: 'ice', item: 'ice', n: 0, unit: 'kg', kind: 'fresh', total: Math.ceil(ice + 1), for: new Set(['everything served cold']) });
   return [...map.values()].map(it => {
@@ -787,7 +790,7 @@ function cardHtml(d, on) {
   const m = mult(d.id);
   const serves = Math.round(d.serves * m);
   const recipe = `<div class="recipe" id="rc-${d.id}" hidden><h5>For ${m === 1 ? 'one batch' : (m + ' batches')} · about ${serves} ${d.id === 'cider' ? 'mugs' : 'drinks'}</h5><ul>`
-    + d.ingredients.map(i => `<li>${esc(amountText(i, m))}${i.unit === '' || i.unit === 'pinch' ? '' : ' ' + esc(i.item)}${i.note ? ' <span style="color:var(--muted)">(' + esc(i.note) + ')</span>' : ''}</li>`).join('')
+    + d.ingredients.filter(i => !i.hidden).map(i => `<li>${esc(amountText(i, m))}${i.unit === '' || i.unit === 'pinch' ? '' : ' ' + esc(i.item)}${i.note ? ' <span style="color:var(--muted)">(' + esc(i.note) + ')</span>' : ''}</li>`).join('')
     + `</ul><h5>Method</h5><ol>${d.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><h5>To serve</h5><p>${esc(d.serve)}</p></div>`;
   return `<article class="card${on ? '' : ' off'}" data-id="${d.id}" style="--tint:${d.tint}">
     <div class="art">${ART[d.id]()}<span class="role">${esc(d.role)}</span></div>
@@ -911,11 +914,10 @@ function prepTasks() {
   }
   add('buy-spirits', -7, 'Buy the bottles', 'Everything under “To buy” that keeps: spirits, liqueurs and mixers.');
   if (p.has('negroni')) add('negroni', -7, 'Mix, bottle and freeze the Negroni', 'Any day before this is fine too; it keeps for weeks.');
-  if (p.has('espresso')) add('gingerbread', -2, 'Make the gingerbread syrup', 'Keeps 2 weeks in the fridge. It needs fresh ginger, so pick some up with the bottles.');
-  if (p.has('penicillin')) add('honey-ginger', -2, 'Make the honey-ginger syrup for the Penicillins', 'Keeps 2\u20133 weeks in the fridge. Also needs fresh ginger.');
+  if (p.has('penicillin') || p.has('espresso')) add('honey-ginger', -2, 'Make the honey-ginger syrup', 'About 450ml, for the ' + [p.has('penicillin') && 'Penicillins', p.has('espresso') && 'espresso martinis'].filter(Boolean).join(' and ') + '. Keeps 2\u20133 weeks in the fridge. Needs 150g fresh ginger, so pick it up with the bottles.');
   add('buy-fresh', -1, 'Buy the fresh things and the ice', 'Citrus, ginger' + (p.has('cider') ? ', cider' : '') + (p.has('punch') ? ', milk' : '') + ' and ice.');
   if (p.has('margarita')) add('clementine-salt', -1, 'Make the clementine salt for the margarita rims', 'Salt and finely grated clementine zest, dried on a plate for an hour. Pick the rosemary on the day.');
-  if (p.has('espresso')) add('espresso', -1, 'Brew the espresso and mix the espresso martini batch', 'Refrigerate. It keeps 4 days.');
+  if (p.has('espresso')) add('espresso', -1, 'Brew the espresso and mix the espresso martini batch', 'With 60ml of the honey-ginger syrup and a cinnamon stick. Refrigerate; it keeps 4 days.');
   if (p.has('cordial')) add('cordial', -1, 'Make the clementine and ginger cordial', 'Keeps 5 days in the fridge.');
   if (p.has('sloe')) add('sloe', -1, 'Put the prosecco and sloe gin in the fridge');
   if (p.has('cider')) add('cider', 0, 'Start the mulled cider 2 hours before guests arrive', 'Slow cook on low, then keep-warm. Don’t let it boil.');
