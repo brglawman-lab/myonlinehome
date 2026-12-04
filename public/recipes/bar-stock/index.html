@@ -73,6 +73,15 @@
   .uses { font-size: 13px; color: var(--text-muted); }
   .row input:checked + .txt .name { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
   .hide-done li.done, .hide-done section.all-done { display: none; }
+  /* Winter Solstice section: its own ticks (ids "ws-<ingredient>"), kept apart from the bar's counts. */
+  .solstice { margin-bottom: 2.5rem; }
+  .solstice .sec-head { border-bottom-color: #0E1A2B; }
+  .solstice h2 { font-style: italic; }
+  .row.ws { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .qty { font-weight: 700; font-size: 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .qty small { display: block; font-weight: 400; font-size: 12px; color: var(--text-muted); }
+  .inbar { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); background: var(--accent-light); border-radius: 3px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+  .ws-controls { margin-top: 12px; }
   .empty { text-align: center; padding: 2.5rem 1rem; font-family: 'Playfair Display', serif; font-style: italic; font-size: 20px; color: var(--text-muted); }
 
   @media (max-width: 640px) {
@@ -129,11 +138,22 @@ transition:background .15s ease,color .15s ease}
     <p class="note" id="readonlyNote" hidden>View only. <a href="/signin/?next=/recipes/bar-stock/">Sign in</a> to tick items.</p>
   </div>
 
+  <section class="solstice" id="solstice" hidden>
+    <div class="sec-head"><h2>Winter Solstice <span class="n" id="wsN"></span></h2><p class="sec-note" id="wsNote"></p></div>
+    <ul id="wsList"></ul>
+    <div class="controls ws-controls">
+      <button class="btn owner-only" id="wsShop" type="button">Add what's left to shopping list</button>
+      <button class="btn secondary owner-only" id="wsClear" type="button">Clear these ticks</button>
+      <span class="msg" id="wsMsg" role="status"></span>
+    </div>
+  </section>
+
   <div id="list" class="readonly"></div>
   <p class="empty" id="empty" hidden>Fully stocked. Time to make a drink.</p>
 </main>
 
 <script src="/assets/bar-data.js"></script>
+<script src="/assets/winter-solstice-drinks.js"></script>
 <script>
 /* Bar stock checklist. The items come from /assets/bar-data.js (shared with
  * the cocktail menu); what's ticked lives in the database via /api/bar-stock,
@@ -187,7 +207,76 @@ function render() {
   const can = DRINKS.filter(d => missing(d, have).length === 0).length;
   document.getElementById("summary").innerHTML = 'The <a href="/recipes/cocktail-menu/">menu</a> can offer <strong>' + can + '</strong> of ' + DRINKS.length + ' drinks.';
   document.getElementById("empty").hidden = !(main.classList.contains("hide-done") && done === total);
+  renderSolstice();
 }
+
+/* ---- Winter Solstice: what the guest menu's batches need ----------------
+ * The list and quantities come from /assets/winter-solstice-drinks.js
+ * (XMAS.stockList(), sized by XMAS.BATCHES). Each line is ticked separately
+ * from the bar list above, as "ws-<ingredient>" in /api/bar-stock, because
+ * having a bottle in the bar isn't the same as having enough of it. */
+const WS = window.XMAS ? window.XMAS.stockList() : [];
+const wsId = (it) => 'ws-' + it.key;
+const half = (n) => n === 1.5 ? '1\u00bd' : n === 2.5 ? '2\u00bd' : n === 0.5 ? '\u00bd' : String(n);
+if (WS.length) {
+  document.getElementById('solstice').hidden = false;
+  const X = window.XMAS, names = Object.fromEntries(X.DRINKS.map(d => [d.id, d.menuName || d.name]));
+  document.getElementById('wsNote').innerHTML = 'For the <a href="/recipes/winter-solstice/">Winter Solstice menu</a>: '
+    + X.FINAL.picks.map(id => half(X.BATCHES[id] || 1) + ' \u00d7 ' + escapeHtml(names[id])).join(', ')
+    + '. Ticked separately from the bar list below, so tick a bottle here once you know there\u2019s enough.';
+  const ul = document.getElementById('wsList');
+  WS.forEach(it => {
+    const li = document.createElement('li');
+    li.innerHTML = '<label class="row ws" for="i-' + wsId(it) + '"><input type="checkbox" id="i-' + wsId(it) + '" data-ws="' + wsId(it) + '" disabled>'
+      + '<span class="txt"><span class="name">' + escapeHtml(it.label) + '<span class="inbar" hidden>In the bar</span></span>'
+      + '<span class="uses">' + escapeHtml(it.for.join(', ')) + '</span></span>'
+      + '<span class="qty">' + escapeHtml(it.qty) + (it.sub ? '<small>' + escapeHtml(it.sub) + '</small>' : '') + '</span></label>';
+    li.querySelector('input').addEventListener('change', (e) => toggle(wsId(it), e.target.checked));
+    ul.appendChild(li);
+  });
+}
+function renderSolstice() {
+  if (!WS.length) return;
+  let d = 0;
+  WS.forEach(it => {
+    const box = document.getElementById('i-' + wsId(it));
+    box.checked = have.has(wsId(it));
+    box.disabled = !signedIn;
+    box.closest('li').classList.toggle('done', box.checked);
+    box.closest('li').querySelector('.inbar').hidden = !(it.stock && have.has(it.stock)) || box.checked;
+    if (box.checked) d++;
+  });
+  document.getElementById('wsN').textContent = d + ' / ' + WS.length;
+  document.getElementById('solstice').classList.toggle('all-done', d === WS.length);
+}
+document.getElementById('wsShop').addEventListener('click', async () => {
+  const msgEl = document.getElementById('wsMsg');
+  const want = WS.filter(it => !have.has(wsId(it)));
+  if (!want.length) { msgEl.textContent = 'Nothing left to buy.'; return; }
+  const btn = document.getElementById('wsShop'); btn.disabled = true; msgEl.textContent = 'Adding\u2026';
+  try {
+    const res = await fetch('/admin/api/shopping/add', {
+      method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ source: 'recipe', items: want.map(it => ({ name: it.label, qty: it.sub ? it.qty + ' (' + it.sub + ')' : it.qty, recipe: 'Winter Solstice' })) }),
+    });
+    if (res.status === 401) { msgEl.innerHTML = 'You\u2019ve been signed out. <a href="/signin/?next=/recipes/bar-stock/">Sign in</a>'; return; }
+    const r = await res.json();
+    if (!res.ok) throw new Error(r.error || 'HTTP ' + res.status);
+    const bits = [];
+    if (r.added && r.added.length) bits.push('Added ' + r.added.length);
+    if (r.merged && r.merged.length) bits.push(r.merged.length + ' already on the list');
+    msgEl.innerHTML = escapeHtml(bits.join(' \u00b7 ') || 'Done') + ' \u00b7 <a href="/admin/shopping/">Open the list</a>';
+  } catch (e) {
+    msgEl.textContent = 'Couldn\u2019t add: ' + (navigator.onLine ? e.message : 'no connection');
+  } finally { btn.disabled = false; }
+});
+document.getElementById('wsClear').addEventListener('click', async () => {
+  const msgEl = document.getElementById('wsMsg');
+  const set = {}; WS.forEach(it => { set[wsId(it)] = false; });
+  msgEl.textContent = 'Clearing\u2026';
+  try { const r = await save(set); have = new Set(r.have); render(); msgEl.textContent = 'Cleared'; }
+  catch (e) { msgEl.textContent = 'Couldn\u2019t clear: ' + e.message; }
+});
 
 async function load() {
   const res = await fetch('/api/bar-stock', { cache: 'no-store' });

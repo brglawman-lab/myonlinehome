@@ -8,6 +8,9 @@
  * fields (kind, stock, bottle, key and so on) were used by the retired
  * Christmas Bar planner and are harmless.
  *
+ * Used by /recipes/winter-solstice/ (the menu), the Drinks tab of /recipes/
+ * (the recipes) and /recipes/bar-stock/ (the Winter Solstice stock list).
+ *
  * Usage: <script src="/assets/winter-solstice-drinks.js"></script> -> window.XMAS
  */
 (function () {
@@ -90,5 +93,47 @@
 
   const FINAL = { picks: ['cider', 'margarita', 'espresso', 'penicillin'] };
 
-  window.XMAS = { DRINKS, FINAL };
+  /* How many batches of each to make for the weekend (6 people: cider on the
+   * arrival night, margarita jugs on two nights in). The bar stock page's
+   * Winter Solstice section totals the ingredients from these. */
+  const BATCHES = { cider: 1.5, margarita: 2.5, espresso: 1, penicillin: 1 };
+  const ICE_KG = { margarita: 1.5, espresso: 1, penicillin: 1 };   // per batch, plus 1kg spare
+
+  /* Everything needed for the batches above, merged across drinks:
+   * [{key, label, qty, sub, kind, stock, for: [menu names]}]. Scaled amounts
+   * add up; `fixed` ones (a syrup batch, a nutmeg) count once. */
+  function stockList() {
+    const byId = Object.fromEntries(DRINKS.map(d => [d.id, d]));
+    const map = new Map();
+    for (const id of FINAL.picks) {
+      const d = byId[id], m = BATCHES[id] || 1;
+      if (!d) continue;
+      for (const ing of d.ingredients) {
+        if (ing.kind === 'tap' || ing.kind === 'made') continue;
+        const cur = map.get(ing.key) || { key: ing.key, item: ing.item, one: ing.one, unit: ing.unit, kind: ing.kind, stock: ing.stock, bottle: ing.bottle, scaled: 0, fixedMax: 0, for: [] };
+        if (ing.fixed) cur.fixedMax = Math.max(cur.fixedMax, ing.n); else cur.scaled += ing.n * m;
+        const who = d.menuName || d.name;
+        if (!cur.for.includes(who)) cur.for.push(who);
+        map.set(ing.key, cur);
+      }
+    }
+    const ice = FINAL.picks.reduce((t, id) => t + (ICE_KG[id] || 0) * (BATCHES[id] || 1), 0);
+    if (ice) map.set('ice', { key: 'ice', item: 'ice', unit: 'kg', kind: 'fresh', scaled: Math.ceil(ice + 1), fixedMax: 0, for: ['everything served cold'] });
+    const size = (ml) => ml === 1000 ? '1 litre' : ml === 500 ? '500ml' : (ml / 10) + 'cl';
+    const order = { bar: 0, fresh: 1, cupboard: 2 };
+    return [...map.values()].map(it => {
+      const total = it.scaled + it.fixedMax;
+      let qty, sub = '', label = it.item;
+      if (it.unit === 'kg') { qty = total + 'kg'; sub = Math.ceil(total / 2) + ' \u00d7 2kg bags'; }
+      else if (it.unit === 'pinch') qty = 'a pinch';
+      else if (it.unit === 'ml' || it.unit === 'g') {
+        const r = it.unit === 'g' ? Math.ceil(total / 5) * 5 : Math.round(total / 5) * 5;
+        qty = it.unit === 'ml' && r >= 1000 ? (r / 1000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' litres' : r + it.unit;
+        if (it.bottle) { const b = Math.ceil(r / it.bottle); sub = b + ' \u00d7 ' + size(it.bottle) + ' bottle' + (b === 1 ? '' : 's'); }
+      } else { const c = Math.ceil(total); qty = String(c); if (c === 1 && it.one) label = it.one; }
+      return { key: it.key, label, qty, sub, kind: it.kind, stock: it.stock || null, for: it.for };
+    }).sort((a, b) => (a.key === 'ice') - (b.key === 'ice') || order[a.kind] - order[b.kind] || a.label.localeCompare(b.label));
+  }
+
+  window.XMAS = { DRINKS, FINAL, BATCHES, stockList };
 })();
