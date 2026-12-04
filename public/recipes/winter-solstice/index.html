@@ -57,7 +57,7 @@ const { DRINKS, FINAL } = window.XMAS;
 const D = Object.fromEntries(DRINKS.map(d => [d.id, d]));
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 document.getElementById('list').innerHTML = FINAL.picks.map(id => D[id]).filter(Boolean).map(d =>
-  '<li><p class="dn">' + esc(d.menuName || d.name) + '</p>' + (d.taste ? '<p class="dt">' + esc(d.taste) + '</p>' : '') + '<p class="ds">' + esc(d.spec || '') + '</p></li>').join('');
+  '<li><p class="dn">' + esc(d.name) + '</p>' + (d.taste ? '<p class="dt">' + esc(d.taste) + '</p>' : '') + '<p class="ds">' + esc(d.spec || '') + '</p></li>').join('');
 </script>
 </body>
 </html>

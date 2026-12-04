@@ -3,8 +3,8 @@
  *
  * Each recipe makes one batch of `serves`. An ingredient is an amount `n` in
  * `unit` 'ml' or 'g', a count when unit is '' (`one` is the singular), or
- * 'pinch'. On the menu each drink shows `menuName` (or `name`), the `taste`
- * line and `spec`, its ingredients; the recipe book shows `name` and `spec`. The other
+ * 'pinch'. Every page shows `name`; the menu adds the `taste` line, and
+ * `spec` is the ingredient line on the menu and in the recipe book. The other
  * fields (kind, stock, bottle, key and so on) were used by the retired
  * Christmas Bar planner and are harmless.
  *
@@ -18,7 +18,6 @@
   { id: 'cider', name: 'Mulled Cider', role: 'On arrival', tint: '#F6E0C8',
     tag: 'Warm mugs as the coats come off',
     blurb: 'Dry cider, a splash of spiced rum, clementines and spices, kept warm in the slow cooker so people help themselves.',
-    menuName: 'Mulled Cider',
     taste: 'Warm apple, clementine and sweet spice',
     spec: 'dry cider \u00b7 spiced rum \u00b7 clementine \u00b7 cinnamon \u00b7 clove \u00b7 star anise',
     serves: 9, keeps: 'Same evening', ahead: '2 hours before', work: 'Ladle', where: 'Slow cooker',
@@ -35,9 +34,8 @@
     steps: ['Stud the clementines with the cloves and slice the ginger.', 'Put everything in the Possiblecooker on slow cook, low, for 1½–2 hours, then switch to keep-warm.', 'Do not let it boil, or the alcohol cooks off and the spices turn bitter.'],
     serve: 'Ladle into mugs.',
     score: 3 },
-  { id: 'margarita', name: 'Clementine-Salt Margarita', role: 'With dinner', tint: '#E3EFD6',
+  { id: 'margarita', name: 'Midwinter Margarita', role: 'With dinner', tint: '#E3EFD6',
     tag: 'The house favourite, by the jug',
-    menuName: 'Midwinter Margarita',
     taste: 'Sharp lime and tequila, with a salted clementine rim',
     spec: 'blanco tequila \u00b7 Cointreau \u00b7 fresh lime \u00b7 clementine salt \u00b7 garden rosemary',
     blurb: 'The usual margarita, mixed by the jug. The festive part is the glass: a rim of flaky salt mixed with clementine zest, and a sprig of rosemary from the garden.',
@@ -55,9 +53,8 @@
     steps: ['Make the clementine salt: mix the salt with the finely grated zest of the clementines and spread it on a plate to dry for an hour. It keeps a few days in a jar.', 'Juice the limes.', 'Mix the tequila, Cointreau, lime juice, agave syrup and water in a jug and keep it in the fridge.'],
     serve: 'Run a lime wedge round the rim of a glass and dip it in the clementine salt. Fill with ice, pour about 120ml from the jug and add a rosemary sprig.',
     score: 2 },
-  { id: 'espresso', name: 'Christmas Espresso Martini', role: 'After dinner', tint: '#EADBCB',
+  { id: 'espresso', name: 'Christmesso', role: 'After dinner', tint: '#EADBCB',
     tag: 'Fresh nutmeg on a proper foam',
-    menuName: 'Christmesso',
     taste: 'Rich coffee, lightly sweet, finished with fresh nutmeg',
     spec: 'vodka \u00b7 coffee liqueur \u00b7 espresso \u00b7 nutmeg',
     blurb: 'Vodka, coffee liqueur and cold espresso with a little sugar syrup, finished with freshly grated nutmeg. The only batch that needs shaking, at about 15 seconds a drink.',
@@ -74,7 +71,6 @@
     score: 3 },
   { id: 'penicillin', name: 'Penicillin', role: 'On request', tint: '#F5E3B8', toOrder: true,
     tag: 'Shaken to order for the whisky drinkers',
-    menuName: 'Penicillin',
     taste: 'Honey, lemon and fresh ginger, with a hint of peat smoke',
     spec: 'blended Scotch \u00b7 lemon \u00b7 house honey-ginger \u00b7 Islay malt',
     blurb: 'Scotch shaken with lemon and a honey-ginger syrup, with a float of smoky Islay malt on top. The syrup is made ahead in a big batch, so each drink takes a minute.',
@@ -112,7 +108,7 @@
         if (ing.kind === 'tap' || ing.kind === 'made') continue;
         const cur = map.get(ing.key) || { key: ing.key, item: ing.item, one: ing.one, unit: ing.unit, kind: ing.kind, stock: ing.stock, bottle: ing.bottle, scaled: 0, fixedMax: 0, for: [] };
         if (ing.fixed) cur.fixedMax = Math.max(cur.fixedMax, ing.n); else cur.scaled += ing.n * m;
-        const who = d.menuName || d.name;
+        const who = d.name;
         if (!cur.for.includes(who)) cur.for.push(who);
         map.set(ing.key, cur);
       }

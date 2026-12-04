@@ -220,7 +220,7 @@ const wsId = (it) => 'ws-' + it.key;
 const half = (n) => n === 1.5 ? '1\u00bd' : n === 2.5 ? '2\u00bd' : n === 0.5 ? '\u00bd' : String(n);
 if (WS.length) {
   document.getElementById('solstice').hidden = false;
-  const X = window.XMAS, names = Object.fromEntries(X.DRINKS.map(d => [d.id, d.menuName || d.name]));
+  const X = window.XMAS, names = Object.fromEntries(X.DRINKS.map(d => [d.id, d.name]));
   document.getElementById('wsNote').innerHTML = 'For the <a href="/recipes/winter-solstice/">Winter Solstice menu</a>: '
     + X.FINAL.picks.map(id => half(X.BATCHES[id] || 1) + ' \u00d7 ' + escapeHtml(names[id])).join(', ')
     + '. Ticked separately from the bar list below, so tick a bottle here once you know there\u2019s enough.';
