@@ -293,6 +293,7 @@ transition:background .15s ease,color .15s ease}
 
 <nav class="recipe-nav" id="recipeNav" data-current="recipes"></nav>
 <script src="/assets/recipe-nav.js"></script>
+<script src="/assets/winter-solstice-drinks.js"></script>
 
 <nav class="section-nav" id="sectionNavWrap">
   <div class="section-nav-inner" id="sectionNav"></div>
@@ -880,9 +881,9 @@ function render() {
   }
   if (currentPage === 'drinks') {
     const soft = softDrinksShown(q);
-    grid.innerHTML = renderCocktailSection(q) + renderSoftDrinksSection(soft);
+    grid.innerHTML = renderSolsticeSection(q) + renderCocktailSection(q) + renderSoftDrinksSection(soft);
     empty.style.display = 'none';
-    const shown = drinks.filter(d => spiritMatches(d) && drinkQueryMatches(d, q)).length;
+    const shown = drinks.filter(d => !isSolstice(d) && spiritMatches(d) && drinkQueryMatches(d, q)).length;
     document.getElementById('countBar').textContent = shown + ' cocktail' + (shown !== 1 ? 's' : '')
       + (soft.length ? ' · ' + soft.length + ' soft drink' + (soft.length !== 1 ? 's' : '') : '');
     return;
@@ -1427,6 +1428,34 @@ const drinks = [
   { name:"Sarti Spritz", spirit:"Sarti Rosa", spirits:["other"], ingredients:["90ml prosecco","60ml Sarti Rosa","30ml soda water","ice cubes"], method:"Fill a large wine glass with ice. Add the prosecco first, then the Sarti Rosa, then the soda. Give it one gentle stir — more than that and you lose the bubbles.", garnish:"Slice of lime", notes:"3:2:1 ratio (prosecco:Sarti Rosa:soda). Sarti Rosa is an Italian aperitif with Sicilian blood orange, mango, and passion fruit. Find it at Waitrose and Ocado.", rating:null }
 ];
 
+/* Winter Solstice: the batch cocktails behind the guest menu at
+ * /recipes/winter-solstice/ (which shows names and ingredients only). They come
+ * from /assets/winter-solstice-drinks.js, are added to `drinks` so the cocktail
+ * modal can open them, and are shown in their own section above Cocktails. */
+const SOLSTICE_SPIRITS = { cider: ['other'], margarita: ['tequila'], espresso: ['vodka'], penicillin: ['other'] };
+const SOLSTICE_LABEL = { cider: 'Batch \u00b7 warm', margarita: 'Batch \u00b7 jug', espresso: 'Batch \u00b7 shaken', penicillin: 'Made to order' };
+(function addSolstice() {
+  const X = window.XMAS;
+  if (!X) return;
+  const byId = Object.fromEntries(X.DRINKS.map(d => [d.id, d]));
+  const amt = (i) => {
+    if (i.unit === 'pinch') return 'Pinch of ' + i.item;
+    if (i.unit === '') return i.n + ' ' + (i.n === 1 && i.one ? i.one : i.item);
+    if (i.unit === 'ml' && i.n >= 1000) return (i.n / 1000) + ' litres ' + i.item;
+    return i.n + i.unit + ' ' + i.item;
+  };
+  X.FINAL.picks.map(id => byId[id]).filter(Boolean).forEach(d => drinks.push({
+    name: d.name, spirit: SOLSTICE_LABEL[d.id] || 'Winter Solstice', spirits: SOLSTICE_SPIRITS[d.id] || ['other'],
+    ingredients: d.ingredients.filter(i => !i.hidden).map(i => amt(i) + (i.note ? ' (' + i.note + ')' : '')),
+    method: d.steps.concat('To serve: ' + d.serve),
+    garnish: null,
+    notes: 'Makes about ' + d.serves + ' ' + (d.id === 'cider' ? 'mugs' : 'drinks') + (d.toOrder ? ' (the syrup is made ahead; each drink is shaken to order)' : ' (one batch)') + '.',
+    rating: null, group: 'solstice', preview: d.spec,
+  }));
+})();
+const isSolstice = (d) => d.group === 'solstice';
+
+
 let currentSpirit = 'all';
 const cocktailExpanded = new Set();
 
@@ -1449,6 +1478,7 @@ function setSpirit(spirit, btn) {
 }
 
 function getCocktailPreview(d) {
+  if (d.preview) return d.preview;
   return d.ingredients.slice(0, 3).map(i =>
     i.replace(/^\d+[\w.–\-\/]*\s*(ml|tsp|tbsp|parts?|oz|dash(?:es)?|g|cup|tins?|handful|pinch|squeeze)\s*/i, '')
      .replace(/^\d+\s*/, '').trim()
@@ -1508,7 +1538,7 @@ function renderCocktailSection(q) {
     { id:'vodka', label:'Vodka' }, { id:'tequila', label:'Tequila' }, { id:'rum', label:'Rum' },
     { id:'mezcal', label:'Mezcal' }, { id:'other', label:'Other' }
   ];
-  const filtered = drinks.filter(d => spiritMatches(d) && drinkQueryMatches(d, q));
+  const filtered = drinks.filter(d => !isSolstice(d) && spiritMatches(d) && drinkQueryMatches(d, q));
   filtered.sort((a, b) => a.name.localeCompare(b.name));
   const spiritButtons = SPIRITS.map(s =>
     '<button class="spirit-btn' + (currentSpirit === s.id ? ' active' : '') + '" onclick="setSpirit(\'' + s.id + '\', this)">' + s.label + '</button>'
@@ -1516,10 +1546,21 @@ function renderCocktailSection(q) {
   const rows = filtered.map(d => renderCocktailRow(d, drinks.indexOf(d))).join('');
   const emptyMsg = filtered.length === 0 ? '<div style="text-align:center;padding:3rem 1rem;color:var(--text-muted);font-style:italic;">No cocktails found.</div>' : '';
   return '<div class="section-block">'
-    + '<div class="section-header"><h2>Cocktails</h2><span class="section-count">' + filtered.length + ' of ' + drinks.length + '</span></div>'
+    + '<div class="section-header"><h2>Cocktails</h2><span class="section-count">' + filtered.length + ' of ' + drinks.filter(d => !isSolstice(d)).length + '</span></div>'
     + '<div class="spirit-filter">' + spiritButtons + '</div>'
     + '<div class="recipe-list">' + rows + '</div>'
     + emptyMsg + '</div>';
+}
+
+/* Winter Solstice section: the menu's drinks in menu order, above Cocktails.
+ * Follows the spirit filter and the search like the cocktails do. */
+function renderSolsticeSection(q) {
+  const list = drinks.filter(d => isSolstice(d) && spiritMatches(d) && drinkQueryMatches(d, q));
+  if (!list.length) return '';
+  return '<div class="section-block" id="sec-winter-solstice">'
+    + '<div class="section-header"><h2>Winter Solstice</h2><span class="section-count"><a href="/recipes/winter-solstice/" style="color:inherit">Guest menu \u2192</a></span></div>'
+    + '<div class="recipe-list">' + list.map(d => renderCocktailRow(d, drinks.indexOf(d))).join('') + '</div>'
+    + '</div>';
 }
 
 /* Soft drinks are ordinary recipes (from recipes.json and the database), so
@@ -1559,7 +1600,7 @@ function openCocktailDetail(idx, fromHistory) {
     + (d.rating ? '<div class="modal-meta">★ ' + escapeHtml(d.rating) + '</div>' : '')
     + '<div class="print-recipe-body">'
     + '<div><p class="section-label">Ingredients</p><ul class="ingredient-list">' + ingHtml + '</ul></div>'
-    + '<div><p class="section-label">Method</p><ol class="steps"><li>' + escapeHtml(d.method) + '</li></ol>'
+    + '<div><p class="section-label">Method</p><ol class="steps">' + (Array.isArray(d.method) ? d.method : [d.method]).map(st => '<li>' + escapeHtml(st) + '</li>').join('') + '</ol>'
     + garnishHtml + '</div>'
     + '</div>'
     + notesHtml + ratingHtml

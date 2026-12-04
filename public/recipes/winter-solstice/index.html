@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  /* Guest menu for the Christmas weekend. Deliberately plain: a title, then
-   * each drink's name and ingredient line. The small icon on each row opens
-   * that drink's full recipe (#<drink id>) on this same page.
+  /* Guest menu. Deliberately plain: a title, then each drink's name and
+   * ingredient line, with no recipes, so it can be sent to guests. The full
+   * recipes are in the recipe book's Drinks tab, under Winter Solstice.
    * The drinks and the line-up are in /assets/winter-solstice-drinks.js. */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -25,29 +25,11 @@
   .wrap { max-width: 640px; margin: 0 auto; padding: max(64px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
   h1 { font-family: var(--display); font-style: italic; font-weight: 400; font-size: clamp(40px, 10vw, 64px); line-height: 1.05; text-align: center; margin-bottom: 28px; text-wrap: balance; }
   #list { list-style: none; border-top: 1px solid var(--line); }
-  #list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  #list li { padding: 18px 0; border-bottom: 1px solid var(--rule); }
   .dn { font-family: var(--display); font-size: 25px; font-weight: 500; line-height: 1.15; }
   .ds { font-size: 14px; color: var(--muted); margin-top: 3px; }
-  .rx { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--brass); opacity: .5; text-decoration: none; transition: opacity .15s, background .15s; }
-  .rx:hover, .rx:focus-visible { opacity: 1; background: rgba(201,164,92,0.12); }
-  .rx:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-  .rx svg { width: 18px; height: 18px; }
-
-  .back { display: inline-block; color: var(--brass); text-decoration: none; font-size: 14px; letter-spacing: .04em; margin-bottom: 18px; }
-  .back:hover { text-decoration: underline; }
-  .recipe h1 { margin-bottom: 6px; }
-  .makes { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 26px; }
-  .recipe h2 { font-size: 12px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--brass); display: flex; align-items: center; gap: 14px; margin: 26px 0 10px; }
-  .recipe h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  .ing { list-style: none; }
-  .ing li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--rule); font-weight: 300; }
-  .ing li b { font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .ing li small { display: block; color: var(--faint); font-size: 13px; }
-  ol { padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-weight: 300; }
-  ol li::marker { color: var(--brass); }
-  .serve { font-weight: 300; }
   [hidden] { display: none !important; }
-  @media print { html, body { background: #fff; color: #111; } #mohome-back, .rx, .back { display: none; } .ds, .makes { color: #444; } }
+  @media print { html, body { background: #fff; color: #111; } #mohome-back { display: none; } .ds { color: #444; } }
 </style>
 </head>
 <body>
@@ -66,7 +48,6 @@ backdrop-filter:blur(6px);transition:background .15s ease,color .15s ease}
     <h1>Winter Solstice Cocktails</h1>
     <ul id="list"></ul>
   </main>
-  <article class="recipe" id="recipe" hidden></article>
 </div>
 
 <script src="/assets/winter-solstice-drinks.js"></script>
@@ -74,39 +55,8 @@ backdrop-filter:blur(6px);transition:background .15s ease,color .15s ease}
 const { DRINKS, FINAL } = window.XMAS;
 const D = Object.fromEntries(DRINKS.map(d => [d.id, d]));
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z"/><path d="M12 6.5v13"/></svg>';
-
 document.getElementById('list').innerHTML = FINAL.picks.map(id => D[id]).filter(Boolean).map(d =>
-  '<li><div><p class="dn">' + esc(d.name) + '</p><p class="ds">' + esc(d.spec || '') + '</p></div>'
-  + '<a class="rx" href="#' + d.id + '" aria-label="Recipe for ' + esc(d.name) + '" title="Recipe">' + ICON + '</a></li>').join('');
-
-/* A recipe's amounts as written for one batch. */
-function amount(i) {
-  if (i.unit === 'pinch') return ['pinch', i.item];
-  if (i.unit === '') return [String(i.n), i.n === 1 && i.one ? i.one : i.item];
-  const v = i.unit === 'ml' && i.n >= 1000 ? (i.n / 1000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' litres' : i.n + i.unit;
-  return [v, i.item];
-}
-function showRecipe(d) {
-  document.getElementById('recipe').innerHTML = '<a class="back" href="#">&#8592; Menu</a><h1>' + esc(d.name) + '</h1>'
-    + '<p class="makes">Makes about ' + d.serves + ' ' + (d.id === 'cider' ? 'mugs' : 'drinks') + (d.toOrder ? ', shaken one at a time' : '') + '</p>'
-    + '<h2>Ingredients</h2><ul class="ing">' + d.ingredients.filter(i => !i.hidden).map(i => {
-        const [q, name] = amount(i);
-        return '<li><span>' + esc(name) + (i.note ? '<small>' + esc(i.note) + '</small>' : '') + '</span><b>' + esc(q) + '</b></li>';
-      }).join('') + '</ul>'
-    + '<h2>Method</h2><ol>' + d.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>'
-    + '<h2>To serve</h2><p class="serve">' + esc(d.serve) + '</p>';
-}
-function route() {
-  const d = D[location.hash.slice(1)];
-  document.getElementById('menu').hidden = Boolean(d);
-  document.getElementById('recipe').hidden = !d;
-  if (d) showRecipe(d);
-  document.title = d ? d.name + ' — Winter Solstice Cocktails' : 'Winter Solstice Cocktails';
-  window.scrollTo(0, 0);
-}
-window.addEventListener('hashchange', route);
-route();
+  '<li><p class="dn">' + esc(d.name) + '</p><p class="ds">' + esc(d.spec || '') + '</p></li>').join('');
 </script>
 </body>
 </html>
