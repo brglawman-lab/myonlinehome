@@ -24,13 +24,12 @@ prefix has to be added there or it will just get the 404 page.
 
 | Path | What it is | Source |
 |---|---|---|
-| `/` | Landing page — "Food" (→ `/recipes/`), "Photos" (→ `/gallery/`) and a smaller "Dashboard"; Contact, Privacy and Sign in in the footer | authored here |
+| `/` | Landing page — "Food" (→ `/recipes/`) and "Photos" (→ `/gallery/`); Contact, Privacy and Dashboard (→ `/admin/`, which asks for the sign-in first) in the footer | authored here |
 | `/contact/` | Contact form. Messages are stored in D1 (`contact_messages`) and read at `/admin/messages/` — no email address is published | authored here |
 | `/admin/sitemap/` | Site map — every page and endpoint grouped by who can reach it, with a link checker. Signed in only (it was public at `/sitemap/` until October 2026). **Add new pages to its list** | authored here |
 | `/signin/` | Sign-in for the owner. A normal username/password form so Chrome's password manager saves it, plus the Credential Management API so Chrome signs straight in next time. Goes to `/admin/` | authored here |
-| `/admin/` | The owner's area, behind the sign-in: **Photos** (`/admin/photos/` — upload to and remove from the gallery), **Recipes** (`/admin/recipes/` — delete here; add and edit open the recipe book's own form), the **Shopping list** (`/admin/shopping/`), the **Cleaning list** (`/admin/cleaning/`), the **Room storage tracker** (`/admin/storage/`), **Messages** (`/admin/messages/`) and **The Cookbook** (`/admin/cookbook/`). The old `/private/` addresses redirect here | authored here |
+| `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. Live widgets first (markets this weekend, in season, foraging, festivals, bin day, the cleaning list, the storage watch), then cards for **Photos** (`/admin/photos/` — upload to and remove from the gallery), **Recipes** (`/admin/recipes/` — delete here; add and edit open the recipe book's own form), the **Shopping list** (`/admin/shopping/`), the **Cleaning list** (`/admin/cleaning/`), the **Room storage tracker** (`/admin/storage/`), **Messages** (`/admin/messages/`) and **The Cookbook** (`/admin/cookbook/`). The old `/private/` addresses redirect here, and so do `/admin/dashboard/` and `/dashboard/` (the widgets were a separate page until December 2026) | authored here |
 | `/privacy/` | Privacy notice. Update it if the site starts collecting anything new or loads a new third-party service | authored here |
-| `/admin/dashboard/` | Dashboard — what's on, what's fresh, bin day, the cleaning list and the storage watch. Behind the sign-in; it was public at `/dashboard/` until November 2026, which now redirects here (`/food/` does too) | authored here |
 | `/admin/trips/` | Trip planning — checklists for trips away. `/admin/trips/` lists them; `/admin/trips/?t=<trip>` opens one: sections, to-dos (tick, note, "Who?") and reference notes. Everything is in D1 (`trip_items`); no trip's details are in this repository. Behind the sign-in | authored here |
 | `/admin/minigolf/` | Mini golf scorecard — players and number of holes are editable (defaults: Ben and Constance, 6 holes); strokes per hole, running totals, leader, result, last 10 games. Kept in the browser's localStorage (`minigolf.v1`) — no database. Behind the sign-in | authored here |
 | `/admin/cookbook/` | The Cookbook — the recipe book typeset as a page-turning book, built live from `/recipes/`. Work in progress: behind the sign-in and not linked from any public page (reach it from `/admin/`) | authored here |
@@ -154,10 +153,10 @@ site. It follows the same offline-first pattern as the recipes.
 
 The home page (`/`) is deliberately just a few words: Recipes goes straight
 to the recipe book, Photos to the photography hub, and — only when signed
-in — a smaller Dashboard link to `/admin/dashboard/`. The recipe nav likewise
+in — nothing else; the footer's Dashboard link goes to `/admin/`. The recipe nav
 shows its Jodie and Dashboard buttons only to a signed-in browser (items
-marked `signedIn: true` in `recipe-nav.js`). `/admin/dashboard/` is a
-read-only dashboard: it scrapes
+marked `signedIn: true` in `recipe-nav.js`). The Dashboard (`/admin/`) widgets
+are read-only: they scrape
 `/recipes/` and `/markets/` the same way the Meal Builder and Food Storage
 pages do (fetch the page, lift a named array out of its `<script>`), reads
 and shows what's relevant right now —

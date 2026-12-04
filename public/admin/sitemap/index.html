@@ -67,7 +67,7 @@ transition:background .15s ease,color .15s ease}
 /* Keep this list up to date when pages are added, moved or removed. */
 const GROUPS = [
   { title: 'Public — linked from the site', note: 'Anyone can reach these by clicking around from the home page.', items: [
-    ['/', 'Home', 'Food, Photos, Dashboard; Contact, Privacy and Sign in in the footer'],
+    ['/', 'Home', 'Food and Photos; Contact, Privacy and Dashboard in the footer'],
     ['/recipes/', 'Recipe Book (Food)', 'Recipes, plus the Drinks, Seasonal and Foraging tabs'],
     ['/recipes/#drinks', 'Drinks', 'Tab inside the recipe book'],
     ['/recipes/#seasonal', 'Seasonal Produce', 'Tab inside the recipe book'],
@@ -82,7 +82,7 @@ const GROUPS = [
     ['/gallery/', 'Wildlife Photography', 'The photo gallery (home page "Photos")'],
     ['/contact/', 'Contact', 'Contact form'],
     ['/privacy/', 'Privacy notice', 'What the site collects, and why'],
-    ['/signin/', 'Sign in', 'For the site owner'],
+    ['/signin/', 'Sign in', 'For the site owner — the footer\'s Dashboard link comes here when signed out'],
   ]},
   { title: 'Public — not linked from anywhere', note: 'Anyone with the address can open these, but nothing on the site points to them.', items: [
     ['/photos/', 'Photography hub', 'The old Photos landing page, before Photos went straight to the gallery'],
@@ -90,7 +90,7 @@ const GROUPS = [
     ['/recipes/recipes.json', 'Recipe data', 'The seed recipes the recipe pages load'],
   ]},
   { title: 'Owner only — after signing in', note: 'Everything under /admin/ sends you to the sign-in page first.', items: [
-    ['/admin/', 'Admin', 'Photos, recipes, shopping list, cleaning list, room storage tracker, messages'],
+    ['/admin/', 'Dashboard', 'Markets, in season, foraging, festivals, bin day, cleaning list and storage watch; then photos, recipes, shopping list, cleaning list, trips, room storage tracker, messages and the rest'],
     ['/admin/photos/', 'Photos', 'Upload photos to the gallery, or remove them'],
     ['/admin/recipes/', 'Recipes', 'Add, edit or delete recipes'],
     ['/admin/shopping/', 'Shopping list', 'Shared list — tick off, add by voice, add a recipe\'s ingredients'],
@@ -98,7 +98,6 @@ const GROUPS = [
     ['/admin/trips/', 'Trip planning', 'Checklists for trips away — sections, to-dos with notes and who, reference notes; a trip opens at ?t=<trip>'],
     ['/admin/storage/', 'Room storage tracker', 'Temperature and humidity readings, charts, CSV export'],
     ['/admin/messages/', 'Messages', 'Contact form messages'],
-    ['/admin/dashboard/', 'Dashboard', 'Markets, in season, foraging, festivals, bin day, cleaning list and storage watch'],
     ['/admin/jodie/', 'What does Jodie want to eat?', 'Mood board that ranks dishes'],
     ['/admin/benicity/', 'Benicity Cloake', 'The testing kitchen — dishes researched before they go into the recipe book'],
     ['/admin/minigolf/', 'Mini golf', 'Scorecard — editable players and number of holes, kept on the device'],

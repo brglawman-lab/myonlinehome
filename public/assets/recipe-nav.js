@@ -46,7 +46,7 @@
       icon: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/>') },
     { id: 'storage',    label: 'Food Storage', href: '/recipes/storage/',
       icon: svg('<path d="M4 4h16v4H4z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/>') },
-    { id: 'dashboard',  label: 'Dashboard',    href: '/admin/dashboard/', signedIn: true,
+    { id: 'dashboard',  label: 'Dashboard',    href: '/admin/', signedIn: true,
       icon: svg('<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/>') },
   ];
 

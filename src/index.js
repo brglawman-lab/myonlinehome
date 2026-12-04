@@ -43,7 +43,9 @@ const MOVED = {
   "/private/cookbook": "/admin/cookbook/",
   "/private/sitemap": "/admin/sitemap/",
   "/recipes/benicity": "/admin/benicity/", // moved behind the sign-in, October 2026
-  "/dashboard": "/admin/dashboard/",       // moved behind the sign-in, November 2026
+  "/dashboard": "/admin/",                 // moved behind the sign-in, November 2026; merged into /admin/, December 2026
+  "/admin/dashboard": "/admin/",           // merged into the Dashboard at /admin/, December 2026
+  "/admin/dashboard/index.html": "/admin/",
   "/recipes/jodie": "/admin/jodie/",       // moved behind the sign-in, November 2026
   "/wyfood": "/markets/",                  // WY Farmer's Markets became UK Food Markets, November 2026
   "/wyfood/index.html": "/markets/",
