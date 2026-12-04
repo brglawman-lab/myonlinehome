@@ -11,8 +11,7 @@
   /* Guest menu for the Christmas weekend. Deliberately plain: a title, then
    * each drink's name and ingredient line. The small icon on each row opens
    * that drink's full recipe (#<drink id>) on this same page.
-   * The drinks and the line-up come from /assets/christmas-drinks.js, shared
-   * with the planner at /recipes/christmas-drinks/. */
+   * The drinks and the line-up are in /assets/winter-solstice-drinks.js. */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
     --bg: #0E1A2B; --ink: #F1EBDD; --muted: #B9B6AC; --faint: #8893A3;
@@ -70,7 +69,7 @@ backdrop-filter:blur(6px);transition:background .15s ease,color .15s ease}
   <article class="recipe" id="recipe" hidden></article>
 </div>
 
-<script src="/assets/christmas-drinks.js"></script>
+<script src="/assets/winter-solstice-drinks.js"></script>
 <script>
 const { DRINKS, FINAL } = window.XMAS;
 const D = Object.fromEntries(DRINKS.map(d => [d.id, d]));

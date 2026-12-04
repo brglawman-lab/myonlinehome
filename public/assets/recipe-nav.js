@@ -1,6 +1,6 @@
 /* Recipe book navigation — the row of big buttons under the header on
  * /recipes/ and its sub-pages (Meal Builder, Food Storage, Cocktail Menu,
- * Bar Stock, The Christmas Bar, Winter Solstice). Benicity Cloake moved to /admin/benicity/ (signed in only)
+ * Bar Stock, Winter Solstice). Benicity Cloake moved to /admin/benicity/ (signed in only)
  * and is deliberately not listed here.
  *
  * Items marked `signedIn: true` live under /admin/ (the Jodie page and the
@@ -32,8 +32,6 @@
       icon: svg('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/>') },
     { id: 'barstock',   label: 'Bar Stock',    href: '/recipes/bar-stock/',
       icon: svg('<path d="M10 2h4v4l1.5 2.5V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z"/><path d="M8.5 13h7"/>') },
-    { id: 'xmas',       label: 'Christmas Bar', href: '/recipes/christmas-drinks/',
-      icon: svg('<path d="M12 2.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6L7.2 6.3l3.6-.5z"/><circle cx="12" cy="17.5" r="4"/><path d="M12 13.5v-1.5"/>') },
     { id: 'solstice',   label: 'Winter Solstice', href: '/recipes/winter-solstice/',
       icon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><path d="M17 3v3M15.5 4.5h3"/>') },
     { id: 'seasonal',   label: 'Seasonal',     href: '/recipes/#seasonal',   tab: true,
