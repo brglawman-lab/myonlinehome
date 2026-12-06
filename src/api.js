@@ -1,9 +1,19 @@
-/* API handlers for myonlinehome: recipes and the food storage tracker.
+/* API handlers for myonlinehome: recipes and the room storage tracker.
  *
- * Writes are served at /admin/api/, where the router checks the site's own
- * sign-in (src/auth.js). The /private/api/ paths in this file are the
- * router's internal names for them; /private/api/ itself is no longer
- * reachable from outside (it answers 410).
+ *   GET  /api/recipes                      public
+ *   GET  /api/recipes/deleted              public
+ *   POST /admin/api/recipes                signed in
+ *   DEL  /admin/api/recipes/:id            signed in
+ *   GET  /admin/api/storage-rooms          signed in
+ *   POST /admin/api/storage-rooms          signed in
+ *   DEL  /admin/api/storage-rooms/:id      signed in
+ *   GET  /admin/api/storage-readings       signed in
+ *   POST /admin/api/storage-readings       signed in
+ *   DEL  /admin/api/storage-readings/:id   signed in
+ *
+ * The router (src/index.js) checks the site's own sign-in (src/auth.js) for
+ * everything under /admin/api/; each handler here checks it again with
+ * authed(), so a routing mistake can't open one up.
  */
 
 export const json = (data, status = 200) =>
@@ -24,11 +34,7 @@ const noDb = () =>
 export const signedInRequests = new WeakSet();
 
 /* The only way to be authorised is the site's own sign-in, checked by the
- * router. (This used to also accept any request carrying a
- * Cf-Access-Jwt-Assertion header, on the assumption that Cloudflare Access
- * had put it there. But the header was never verified, and the Worker is also
- * reachable on hostnames Access doesn't cover, where anyone can send that
- * header — so it was a way round the sign-in. /private/api/ is now retired.) */
+ * router. */
 export const authed = (request) => signedInRequests.has(request);
 
 /* ---------- recipes ----------
@@ -225,18 +231,19 @@ export async function deleteRecipe(request, env, id) {
   return json({ deleted: 1, id });
 }
 
-/* ---------- food storage: rooms + readings ----------
+/* ---------- room storage tracker: rooms + readings ----------
  *
  * Rooms (e.g. "Pantry", "Garage store") are named places Ben takes readings
  * in. Readings are individual temperature/humidity measurements logged
  * against a room over time, used to build up a picture of how conditions
  * drift through the year in spaces that aren't climate-controlled.
  *
- * Both are public to read (so the Food Storage page works with no login) and
- * signed in to write, same as recipes.
+ * Both are signed in to read and to write. (They were public to read until
+ * December 2026; /api/storage-rooms and /api/storage-readings now answer 410.)
  */
 
-export async function listStorageRooms(env) {
+export async function listStorageRooms(request, env) {
+  if (!authed(request)) return json({ error: "Not authenticated" }, 401);
   if (!env.DB) return noDb();
   const { results } = await env.DB.prepare(
     `SELECT id, name, notes, created_at
@@ -311,7 +318,8 @@ export async function deleteStorageRoom(request, env, id) {
   return json({ deleted: 1, id });
 }
 
-export async function listStorageReadings(env) {
+export async function listStorageReadings(request, env) {
+  if (!authed(request)) return json({ error: "Not authenticated" }, 401);
   if (!env.DB) return noDb();
   const { results } = await env.DB.prepare(
     `SELECT id, room_id, recorded_at, temp_c, humidity_pct, note, logged_at

@@ -1,14 +1,16 @@
 /* Worker entry point for myonlinehome.co.uk
  *
- * Static files in /public are matched first by the assets binding. Anything
- * that isn't a file — the API paths below — lands here. Anything this router
- * doesn't recognise is handed back to the asset binding so 404 handling and
- * directory index files behave normally.
+ * Only the paths listed in run_worker_first (wrangler.toml) reach this Worker;
+ * everything else is served straight from /public. Of those:
  *
- * The one exception is /admin/: wrangler.toml sends it here first
- * (run_worker_first), so its pages are only served to a signed-in browser and
- * everyone else is sent to /signin/. /admin/api/ mirrors every /private/api/
- * write, checked against that sign-in instead of Cloudflare Access.
+ * - Old addresses in MOVED are redirected.
+ * - /admin/ pages are served only to a signed-in browser; everyone else is
+ *   sent to /signin/.
+ * - /api/ is public (reads, the contact form, sign-in, the voice shortcut).
+ * - /admin/api/ needs the sign-in (src/auth.js), and writes must come from
+ *   this site.
+ * - Anything else is handed back to the asset binding, so 404 handling and
+ *   directory index files behave normally.
  */
 
 import {
@@ -49,7 +51,27 @@ const MOVED = {
   "/recipes/jodie": "/admin/jodie/",       // moved behind the sign-in, November 2026
   "/wyfood": "/markets/",                  // WY Farmer's Markets became UK Food Markets, November 2026
   "/wyfood/index.html": "/markets/",
+  "/food": "/admin/",                      // the old food dashboard; the page there was a redirect until December 2026
+  "/food/index.html": "/admin/",
 };
+
+/* Paths that used to answer and no longer do. */
+const RETIRED = {
+  // The old Cloudflare Access write API. It trusted an unverified header.
+  "/private/api": "This address has been retired. Writes go through /admin/api/ after signing in.",
+  // Room storage readings became signed-in only, December 2026.
+  "/api/storage-rooms": "This address has been retired. Storage rooms are at /admin/api/storage-rooms after signing in.",
+  "/api/storage-readings": "This address has been retired. Storage readings are at /admin/api/storage-readings after signing in.",
+};
+
+/* The rest of the path after `prefix`, URL-decoded. A malformed escape (such
+ * as %E0) gives null, so the caller can answer 404 rather than throw. */
+function tail(path, prefix) {
+  try { return decodeURIComponent(path.slice(prefix.length)); } catch { return null; }
+}
+
+const notAllowed = (method) => json({ error: `${method} not allowed here` }, 405);
+const notFound = (path) => json({ error: "No such endpoint", path }, 404);
 
 const signInRedirect = (url) =>
   Response.redirect(new URL("/signin/?next=" + encodeURIComponent(url.pathname + url.search), url).toString(), 302);
@@ -78,234 +100,232 @@ export default {
 };
 
 async function route(request, env, ctx) {
-  {
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/\/+$/, "") || "/";
-    const method = request.method.toUpperCase();
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const method = request.method.toUpperCase();
 
-    if (MOVED[path]) return Response.redirect(new URL(MOVED[path], url).toString(), 301);
+  if (MOVED[path]) return Response.redirect(new URL(MOVED[path], url).toString(), 301);
 
-    // ---- the owner's area: pages ----
-    if ((path === "/admin" || path.startsWith("/admin/")) && !path.startsWith("/admin/api/")) {
-      if (!(await isSignedIn(request, env))) return signInRedirect(url);
-      const res = await env.ASSETS.fetch(request);
-      const out = new Response(res.body, res);
-      out.headers.set("cache-control", "private, no-store");
-      out.headers.set("x-robots-tag", "noindex");
-      return out;
-    }
-
-    // The old Cloudflare Access write API. Retired: nothing uses it, and it
-    // trusted an unverified header. /admin/api/ replaces it.
-    if (path === "/private/api" || path.startsWith("/private/api/")) {
-      return json({ error: "This address has been retired. Writes go through /admin/api/ after signing in." }, 410);
-    }
-
-    // ---- shareable recipe links: preview page for crawlers, redirect for people ----
-    if (path.startsWith("/recipes/r/")) {
-      let id = "";
-      try { id = decodeURIComponent(path.slice("/recipes/r/".length)); } catch { /* malformed: treated as unknown */ }
-      return shareRecipe(request, env, id);
-    }
-
-    if (!path.startsWith("/api/") && !path.startsWith("/admin/api/")) {
-      return env.ASSETS.fetch(request);
-    }
-
-    // ---- the owner's area: writes ----
-    // /admin/api/X is /private/api/X with the site's sign-in in place of Access.
-    let apiPath = path;
-    if (path.startsWith("/admin/api/")) {
-      if (!(await isSignedIn(request, env))) return json({ error: "Not signed in", signIn: "/signin/" }, 401);
-      if (method !== "GET" && !sameOrigin(request)) return json({ error: "Cross-site request refused" }, 403);
-      signedInRequests.add(request);
-      apiPath = "/private/api/" + path.slice("/admin/api/".length);
-    }
-
-    try {
-      // ---- sign-in ----
-      if (path === "/api/signin") {
-        if (method === "POST") return signIn(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/api/signout") {
-        if (method === "POST") return signOut(request);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/api/session") {
-        if (method === "GET") return sessionStatus(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      // ---- gallery ----
-      if (path === "/api/gallery") {
-        if (method === "GET") return listGallery(env);
-        return json({ error: "Read-only. Write to /admin/api/gallery." }, 405);
-      }
-      if (path.startsWith("/api/gallery/image/")) {
-        const id = decodeURIComponent(path.slice("/api/gallery/image/".length));
-        if (method === "GET") return galleryImage(env, id);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/gallery") {
-        if (method === "POST") return uploadGalleryPhoto(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path.startsWith("/admin/api/gallery/")) {
-        const rest = path.slice("/admin/api/gallery/".length);
-        if (rest.endsWith("/restore")) {
-          const id = decodeURIComponent(rest.slice(0, -"/restore".length));
-          if (method === "POST") return restoreGalleryPhoto(request, env, id);
-          return json({ error: `${method} not allowed here` }, 405);
-        }
-        const id = decodeURIComponent(rest);
-        if (method === "DELETE") return removeGalleryPhoto(request, env, id);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      // ---- shopping list: signed in, plus a key-only endpoint for voice shortcuts ----
-      if (path === "/api/shopping/voice") {
-        if (method === "POST" || method === "GET") return voiceShopping(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/shopping") {
-        if (method === "GET") return listShopping(request, env);
-        if (method === "POST") return saveShopping(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/shopping/add") {
-        if (method === "POST") return addShopping(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/shopping/transcribe") {
-        if (method === "POST") return transcribeShopping(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/shopping/categories") {
-        if (method === "GET") return getCategories(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/shopping/key") {
-        if (method === "GET") return getVoiceKey(request, env);
-        if (method === "POST") return replaceVoiceKey(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      // ---- bin day (dashboard, signed in only) ----
-      if (path === "/admin/api/bins") {
-        if (method === "GET") return getBins(env, ctx);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/bins/addresses") {
-        if (method === "GET") return findAddresses(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/admin/api/bins/address") {
-        if (method === "POST") return saveAddress(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      // ---- cleaning list (signed in only) ----
-      if (path === "/admin/api/cleaning") {
-        if (method === "GET") return listCleaning(request, env);
-        if (method === "POST") return saveCleaning(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      // ---- trip planning (signed in only) ----
-      if (path === "/admin/api/trips") {
-        if (method === "GET") return listTrips(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path.startsWith("/admin/api/trips/")) {
-        let trip = "";
-        try { trip = decodeURIComponent(path.slice("/admin/api/trips/".length)); } catch { /* malformed: rejected below */ }
-        if (method === "GET") return getTrip(request, env, trip);
-        if (method === "POST") return saveTrip(request, env, trip);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      // ---- bar stock: public read (the guest cocktail menu), signed-in write ----
-      if (path === "/api/bar-stock") {
-        if (method === "GET") return getBarStock(env);
-        return json({ error: "Read-only. Write to /admin/api/bar-stock." }, 405);
-      }
-      if (path === "/admin/api/bar-stock") {
-        if (method === "GET") return getBarStock(env);
-        if (method === "POST") return saveBarStock(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      // ---- public reads ----
-      if (path === "/api/recipes") {
-        if (method === "GET") return listRecipes(env);
-        return json({ error: "Read-only. Write to /admin/api/recipes." }, 405);
-      }
-      if (path === "/api/recipes/deleted") {
-        if (method === "GET") return listDeletedRecipes(env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/api/storage-rooms") {
-        if (method === "GET") return listStorageRooms(env);
-        return json({ error: "Read-only. Write to /admin/api/storage-rooms." }, 405);
-      }
-      if (path === "/api/inspiration") {
-        if (method === "GET") return getInspiration(request, ctx);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/api/contact") {
-        if (method === "POST") return createContactMessage(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (path === "/api/storage-readings") {
-        if (method === "GET") return listStorageReadings(env);
-        return json({ error: "Read-only. Write to /admin/api/storage-readings." }, 405);
-      }
-
-      // ---- writes, behind Cloudflare Access (/private/api/) or the sign-in (/admin/api/) ----
-      if (apiPath === "/private/api/recipes") {
-        if (method === "POST") return saveRecipes(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (apiPath.startsWith("/private/api/recipes/")) {
-        const id = decodeURIComponent(apiPath.slice("/private/api/recipes/".length));
-        if (method === "DELETE") return deleteRecipe(request, env, id);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (apiPath === "/private/api/storage-rooms") {
-        if (method === "POST") return createStorageRooms(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (apiPath.startsWith("/private/api/storage-rooms/")) {
-        const id = decodeURIComponent(apiPath.slice("/private/api/storage-rooms/".length));
-        if (method === "DELETE") return deleteStorageRoom(request, env, id);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (apiPath === "/private/api/storage-readings") {
-        if (method === "POST") return createStorageReadings(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (apiPath.startsWith("/private/api/storage-readings/")) {
-        const id = decodeURIComponent(apiPath.slice("/private/api/storage-readings/".length));
-        if (method === "DELETE") return deleteStorageReading(request, env, id);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      if (apiPath === "/private/api/contact") {
-        if (method === "GET") return listContactMessages(request, env);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-      if (apiPath.startsWith("/private/api/contact/")) {
-        const id = decodeURIComponent(apiPath.slice("/private/api/contact/".length));
-        if (method === "DELETE") return deleteContactMessage(request, env, id);
-        return json({ error: `${method} not allowed here` }, 405);
-      }
-
-      return json({ error: "No such endpoint", path }, 404);
-    } catch (err) {
-      console.error("API error", path, err);
-      // The detail goes to the Worker's log, not to whoever made the request.
-      return json({ error: "Something went wrong on the server." }, 500);
-    }
+  // ---- the owner's area: pages ----
+  if ((path === "/admin" || path.startsWith("/admin/")) && !path.startsWith("/admin/api/")) {
+    if (!(await isSignedIn(request, env))) return signInRedirect(url);
+    const res = await env.ASSETS.fetch(request);
+    const out = new Response(res.body, res);
+    out.headers.set("cache-control", "private, no-store");
+    out.headers.set("x-robots-tag", "noindex");
+    return out;
   }
+
+  for (const [prefix, message] of Object.entries(RETIRED)) {
+    if (path === prefix || path.startsWith(prefix + "/")) return json({ error: message }, 410);
+  }
+
+  // ---- shareable recipe links: preview page for crawlers, redirect for people ----
+  if (path.startsWith("/recipes/r/")) {
+    return shareRecipe(request, env, tail(path, "/recipes/r/") || "");
+  }
+
+  if (!path.startsWith("/api/") && !path.startsWith("/admin/api/")) {
+    return env.ASSETS.fetch(request);
+  }
+
+  // ---- the owner's area: data ----
+  if (path.startsWith("/admin/api/")) {
+    if (!(await isSignedIn(request, env))) return json({ error: "Not signed in", signIn: "/signin/" }, 401);
+    if (method !== "GET" && !sameOrigin(request)) return json({ error: "Cross-site request refused" }, 403);
+    signedInRequests.add(request);
+  }
+
+  try {
+    return await api(request, env, ctx, path, method);
+  } catch (err) {
+    console.error("API error", path, err);
+    // The detail goes to the Worker's log, not to whoever made the request.
+    return json({ error: "Something went wrong on the server." }, 500);
+  }
+}
+
+async function api(request, env, ctx, path, method) {
+  // ---- sign-in ----
+  if (path === "/api/signin") {
+    if (method === "POST") return signIn(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/api/signout") {
+    if (method === "POST") return signOut(request);
+    return notAllowed(method);
+  }
+  if (path === "/api/session") {
+    if (method === "GET") return sessionStatus(request, env);
+    return notAllowed(method);
+  }
+
+  // ---- gallery: public read, signed-in write ----
+  if (path === "/api/gallery") {
+    if (method === "GET") return listGallery(env);
+    return json({ error: "Read-only. Write to /admin/api/gallery." }, 405);
+  }
+  if (path.startsWith("/api/gallery/image/")) {
+    const id = tail(path, "/api/gallery/image/");
+    if (id === null) return new Response("Not found", { status: 404 });
+    if (method === "GET") return galleryImage(env, id);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/gallery") {
+    if (method === "POST") return uploadGalleryPhoto(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/gallery/")) {
+    const rest = path.slice("/admin/api/gallery/".length);
+    if (rest.endsWith("/restore")) {
+      const id = tail(rest.slice(0, -"/restore".length), "");
+      if (id === null) return notFound(path);
+      if (method === "POST") return restoreGalleryPhoto(request, env, id);
+      return notAllowed(method);
+    }
+    const id = tail(rest, "");
+    if (id === null) return notFound(path);
+    if (method === "DELETE") return removeGalleryPhoto(request, env, id);
+    return notAllowed(method);
+  }
+
+  // ---- shopping list: signed in, plus a key-only endpoint for voice shortcuts ----
+  if (path === "/api/shopping/voice") {
+    if (method === "POST" || method === "GET") return voiceShopping(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/shopping") {
+    if (method === "GET") return listShopping(request, env);
+    if (method === "POST") return saveShopping(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/shopping/add") {
+    if (method === "POST") return addShopping(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/shopping/transcribe") {
+    if (method === "POST") return transcribeShopping(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/shopping/categories") {
+    if (method === "GET") return getCategories(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/shopping/key") {
+    if (method === "GET") return getVoiceKey(request, env);
+    if (method === "POST") return replaceVoiceKey(request, env);
+    return notAllowed(method);
+  }
+
+  // ---- bin day (signed in) ----
+  if (path === "/admin/api/bins") {
+    if (method === "GET") return getBins(request, env, ctx);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/bins/addresses") {
+    if (method === "GET") return findAddresses(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/bins/address") {
+    if (method === "POST") return saveAddress(request, env);
+    return notAllowed(method);
+  }
+
+  // ---- cleaning list (signed in) ----
+  if (path === "/admin/api/cleaning") {
+    if (method === "GET") return listCleaning(request, env);
+    if (method === "POST") return saveCleaning(request, env);
+    return notAllowed(method);
+  }
+
+  // ---- trip planning (signed in) ----
+  if (path === "/admin/api/trips") {
+    if (method === "GET") return listTrips(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/trips/")) {
+    const trip = tail(path, "/admin/api/trips/") || ""; // malformed: rejected by the handler
+    if (method === "GET") return getTrip(request, env, trip);
+    if (method === "POST") return saveTrip(request, env, trip);
+    return notAllowed(method);
+  }
+
+  // ---- bar stock: public read (the guest cocktail menu), signed-in write ----
+  if (path === "/api/bar-stock") {
+    if (method === "GET") return getBarStock(env);
+    return json({ error: "Read-only. Write to /admin/api/bar-stock." }, 405);
+  }
+  if (path === "/admin/api/bar-stock") {
+    if (method === "GET") return getBarStock(env);
+    if (method === "POST") return saveBarStock(request, env);
+    return notAllowed(method);
+  }
+
+  // ---- recipes: public read, signed-in write ----
+  if (path === "/api/recipes") {
+    if (method === "GET") return listRecipes(env);
+    return json({ error: "Read-only. Write to /admin/api/recipes." }, 405);
+  }
+  if (path === "/api/recipes/deleted") {
+    if (method === "GET") return listDeletedRecipes(env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/recipes") {
+    if (method === "POST") return saveRecipes(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/recipes/")) {
+    const id = tail(path, "/admin/api/recipes/");
+    if (id === null) return notFound(path);
+    if (method === "DELETE") return deleteRecipe(request, env, id);
+    return notAllowed(method);
+  }
+
+  // ---- room storage tracker (signed in) ----
+  if (path === "/admin/api/storage-rooms") {
+    if (method === "GET") return listStorageRooms(request, env);
+    if (method === "POST") return createStorageRooms(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/storage-rooms/")) {
+    const id = tail(path, "/admin/api/storage-rooms/");
+    if (id === null) return notFound(path);
+    if (method === "DELETE") return deleteStorageRoom(request, env, id);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/storage-readings") {
+    if (method === "GET") return listStorageReadings(request, env);
+    if (method === "POST") return createStorageReadings(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/storage-readings/")) {
+    const id = tail(path, "/admin/api/storage-readings/");
+    if (id === null) return notFound(path);
+    if (method === "DELETE") return deleteStorageReading(request, env, id);
+    return notAllowed(method);
+  }
+
+  // ---- inspiration (public, cached) ----
+  if (path === "/api/inspiration") {
+    if (method === "GET") return getInspiration(request, ctx);
+    return notAllowed(method);
+  }
+
+  // ---- contact form: public send, signed-in read ----
+  if (path === "/api/contact") {
+    if (method === "POST") return createContactMessage(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/contact") {
+    if (method === "GET") return listContactMessages(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/contact/")) {
+    const id = tail(path, "/admin/api/contact/");
+    if (id === null) return notFound(path);
+    if (method === "DELETE") return deleteContactMessage(request, env, id);
+    return notAllowed(method);
+  }
+
+  return notFound(path);
 }

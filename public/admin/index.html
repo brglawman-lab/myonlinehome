@@ -234,8 +234,8 @@ async function loadRecipeData() {
 async function loadStorage() {
   try {
     const [a, b] = await Promise.all([
-      fetch('/api/storage-rooms', { cache: 'no-store' }),
-      fetch('/api/storage-readings', { cache: 'no-store' }),
+      fetch('/admin/api/storage-rooms', { cache: 'no-store' }),
+      fetch('/admin/api/storage-readings', { cache: 'no-store' }),
     ]);
     const rooms = a.ok ? await a.json() : [];
     const readings = b.ok ? await b.json() : [];
@@ -546,7 +546,7 @@ getJson('/admin/api/trips').then(d => {
   document.getElementById('tripStat').textContent = !t ? 'No trips yet.'
     : t.title + (t.total ? ' · ' + t.done + ' of ' + t.total + ' done' : '') + (d.trips.length > 1 ? ' · +' + (d.trips.length - 1) + ' more' : '');
 });
-getJson('/api/storage-rooms').then(d => {
+getJson('/admin/api/storage-rooms').then(d => {
   if (Array.isArray(d)) document.getElementById('roomStat').textContent = d.length ? plural(d.length, 'room') : 'No rooms yet.';
 });
 getJson('/api/recipes').then(d => {

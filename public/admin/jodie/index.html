@@ -293,16 +293,6 @@ const PROTEIN_WORDS = {
 let DISHES = [];
 let loadError = null;
 
-function extractArray(html, marker) {
-  const at = html.indexOf(marker);
-  if (at < 0) return null;
-  const open = at + marker.length - 1;
-  const close = html.indexOf('\n];', open);
-  if (close < 0) return null;
-  try { return (new Function('return ' + html.slice(open, close + 2) + ';'))(); }
-  catch (e) { console.warn('Could not parse ' + marker, e); return null; }
-}
-
 function mergeById(base, overlay) {
   const map = new Map(base.map(r => [r.id, r]));
   for (const r of overlay) map.set(r.id, r);

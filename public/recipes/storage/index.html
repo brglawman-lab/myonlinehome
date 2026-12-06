@@ -2,6 +2,8 @@
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Food Storage — Chef Claude</title>
+<meta name="description" content="How to store each ingredient in the Chef Claude recipe book once it's opened: fridge, freezer or cupboard, and for how long.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
@@ -436,16 +438,6 @@ function fallbackGuidance(rawItem) {
  * here too with no extra work.
  * ------------------------------------------------------------------------- */
 let RECIPES = [];
-
-function extractArray(html, marker) {
-  const at = html.indexOf(marker);
-  if (at < 0) return null;
-  const open = at + marker.length - 1;
-  const close = html.indexOf('\n];', open);
-  if (close < 0) return null;
-  try { return (new Function('return ' + html.slice(open, close + 2) + ';'))(); }
-  catch (e) { console.warn('Could not parse ' + marker, e); return null; }
-}
 function mergeById(base, overlay) {
   const map = new Map(base.map((r) => [r.id, r]));
   for (const r of overlay) map.set(r.id, r);

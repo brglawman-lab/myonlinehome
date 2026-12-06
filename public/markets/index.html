@@ -1625,13 +1625,6 @@ function setUserLocation(loc) {
   rebuildAllViews();
 }
 
-function setUserRadius(r) {
-  userRadius = Math.max(1, Math.min(100, r));
-  saveUserRadius();
-  syncLocationUI();
-  rebuildAllViews();
-}
-
 function syncLocationUI() {
   document.getElementById('location-status').innerHTML =
     `Showing events near <strong>${userLocation.label}</strong>`;

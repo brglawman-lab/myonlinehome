@@ -553,7 +553,6 @@ class Flow {
 }
 
 /* ---- pieces ---- */
-function chapterLabel(ch) { return ch.title; }
 function photoPage(src, title, caption, loc, label) {
   newPage('photo-page', { folio: false, label, inner:
     '<img src="' + esc(src) + '" alt="' + esc(title || '') + '">'

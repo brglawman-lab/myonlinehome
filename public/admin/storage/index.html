@@ -115,8 +115,8 @@
 <script>
 /* ===========================================================================
  * Room storage tracker — named rooms and logged temperature/humidity
- * readings, backed by /api/storage-rooms and /api/storage-readings (read) and
- * /admin/api/storage-rooms and /admin/api/storage-readings (write), the same
+ * readings, backed by /admin/api/storage-rooms and /admin/api/storage-readings
+ * (read and write, signed in), the same
  * offline-first way the recipe book handles its data —
  * readings taken with no signal are queued and sync once back online.
  *
@@ -173,8 +173,8 @@ const StorageSync = (() => {
     let dbRooms = null, dbReadings = null;
     try {
       const [a, b] = await Promise.all([
-        fetch('/api/storage-rooms', { cache: 'no-store' }),
-        fetch('/api/storage-readings', { cache: 'no-store' }),
+        fetch('/admin/api/storage-rooms', { cache: 'no-store' }),
+        fetch('/admin/api/storage-readings', { cache: 'no-store' }),
       ]);
       if (a.ok) { const j = await a.json(); if (Array.isArray(j)) dbRooms = j; }
       if (b.ok) { const j = await b.json(); if (Array.isArray(j)) dbReadings = j; }

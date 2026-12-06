@@ -1,4 +1,4 @@
-/* Bin day, for the signed-in view of /dashboard/.
+/* Bin day, for the Dashboard at /admin/.
  *
  *   GET  /admin/api/bins                     signed in — the saved address and its next collections
  *   GET  /admin/api/bins/addresses?postcode= signed in — Leeds addresses at a postcode, to pick from
@@ -27,7 +27,7 @@
  * is public. Responses are cached for six hours per address.
  */
 
-import { json } from "./api.js";
+import { json, authed } from "./api.js";
 
 const API = "https://api.leeds.gov.uk/public/";
 const COUNCIL_SCRIPT = "https://shared-frontends.leeds.gov.uk/CheckYourBinDay/dist/dist/assets/index.js";
@@ -96,7 +96,8 @@ async function getSetting(env, key) {
 const BIN_TYPES = { Black: "black", Green: "green", Brown: "brown", BrownFoodGardenCombined: "brown" };
 
 /* GET /admin/api/bins */
-export async function getBins(env, ctx) {
+export async function getBins(request, env, ctx) {
+  if (!authed(request)) return json({ error: "Not signed in" }, 401);
   if (!env.DB) return json({ error: "No database bound." }, 503);
   await ensureTable(env);
   const uprn = await getSetting(env, "bins.uprn");
@@ -143,6 +144,7 @@ export async function getBins(env, ctx) {
 
 /* GET /admin/api/bins/addresses?postcode=LS16… */
 export async function findAddresses(request, env) {
+  if (!authed(request)) return json({ error: "Not signed in" }, 401);
   const raw = new URL(request.url).searchParams.get("postcode") || "";
   const postcode = raw.toUpperCase().replace(/\s+/g, "");
   if (!/^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/.test(postcode)) {
@@ -166,6 +168,7 @@ export async function findAddresses(request, env) {
 
 /* POST /admin/api/bins/address  {uprn, address} */
 export async function saveAddress(request, env) {
+  if (!authed(request)) return json({ error: "Not signed in" }, 401);
   if (!env.DB) return json({ error: "No database bound." }, 503);
   let body;
   try {

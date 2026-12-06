@@ -251,8 +251,3 @@ export function categorise(name, learned) {
   }
   return best;
 }
-
-export function categoryLabel(id) {
-  const c = CATEGORIES.find((x) => x.id === id);
-  return c ? c.label : "Other";
-}
