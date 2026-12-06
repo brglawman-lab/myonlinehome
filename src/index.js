@@ -53,6 +53,8 @@ const MOVED = {
   "/wyfood/index.html": "/markets/",
   "/food": "/admin/",                      // the old food dashboard; the page there was a redirect until December 2026
   "/food/index.html": "/admin/",
+  "/photos": "/gallery/",                  // the old photography hub, December 2026: Photos goes straight to the gallery
+  "/photos/index.html": "/gallery/",
 };
 
 /* Paths that used to answer and no longer do. */

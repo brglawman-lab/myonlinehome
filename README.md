@@ -34,7 +34,6 @@ prefix has to be added there or it will just get the 404 page.
 | `/admin/minigolf/` | Mini golf scorecard — players and number of holes are editable (defaults: Ben and Constance, 6 holes); strokes per hole, running totals, leader, result, last 10 games. Kept in the browser's localStorage (`minigolf.v1`) — no database. Behind the sign-in | authored here |
 | `/admin/cookbook/` | The Cookbook — the recipe book typeset as a page-turning book, built live from `/recipes/`. Work in progress: behind the sign-in and not linked from any public page (reach it from `/admin/`) | authored here |
 | `/admin/benicity/` | Benicity Cloake — the testing kitchen: each dish researched (how other cooks do it), then a recipe builder with effort presets; "Add to the recipe book" writes the chosen version to the database. Behind the sign-in; it was public at `/recipes/benicity/` until October 2026, which now redirects here. Add a dish by appending to `DISHES` | authored here |
-| `/photos/` | Photography hub — links to the wildlife photography gallery. Not linked from anywhere since the home page's Photos button went straight to `/gallery/` | authored here |
 | `/recipes/` | Recipe Book — 65+ recipes, with photos in `public/recipes/photos/`. The row of big buttons under the header on it and its sub-pages comes from `public/assets/recipe-nav.js` — change destinations there, not in the pages | from `Desktop\Claude\Chef Claude` (canonical copy) |
 | `/recipes/r/<id>` | Shareable link to one recipe, handed out by the recipe's **Share link** button. Link-preview crawlers (WhatsApp, iMessage, Slack…) get a page with the recipe's title, description and main photo as Open Graph tags; everyone else is redirected to `/recipes/#recipe-<id>`. Unknown or deleted recipes go to `/recipes/`. `src/recipe-share.js`; listed in `run_worker_first` | authored here |
 | `/recipes/inspiration/` | Inspiration — a handful of recipes recently published by The Guardian, BBC Good Food and olive, read from their RSS feeds by `/api/inspiration` (`src/inspiration.js`) and cached for 3 hours | authored here |
@@ -46,7 +45,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/recipes/winter-solstice/` | Winter Solstice Cocktails — a guest menu to send visitors: each drink's name and ingredient line only, no recipes. The full recipes are in the recipe book's Drinks tab, in a Winter Solstice section above Cocktails. Both read `public/assets/winter-solstice-drinks.js`, where `FINAL.picks` is the line-up | authored here |
 | `/markets/` | UK Food Markets (was WY Farmer's Markets at `/wyfood/`, which now redirects here) — farmers markets across the UK, plus food festivals around West Yorkshire; default radius 35 miles. Two data sources: `MARKETS` in the page is the hand-checked West Yorkshire list (each entry keeps one `datesYYYY` array per year; swept October 2026, and the dashboard reads it straight from the page), and `public/markets/uk-markets.json` is 305 markets across England, Scotland, Wales and Northern Ireland, collected from regional directories with Firecrawl in November 2026. Those carry a `rule` (weekday, which week of the month, months active) instead of dates, and the page works the dates out; 45 have no reliable schedule and appear only under All markets | from `Desktop\Claude\Farmers Market`; UK list collected here |
 | `/gallery/` | Wildlife Photography — portfolio gallery. Photos committed in `PHOTOS`, plus any uploaded or removed at `/admin/photos/` | authored here |
-| `/assets/` | Photographs (Ben's own) and site favicon | — |
+| `/assets/` | Shared scripts (recipe nav, bar data, shopping aisles), the site favicon and the shopping list's app icons | — |
 
 ## Hosting
 
@@ -170,8 +169,8 @@ foraging. An "At home" section below has **Bin day** and the **Storage
 watch** (room conditions). Bin day comes from Leeds City Council's own
 bin-day API via `src/bins.js` — the address is picked once on the widget and
 kept in D1 (`site_settings`), never in this public repository — plus buttons into the recipe book, Meal Builder, What does Jodie want to eat?, Food
-Storage and UK Food Markets. `/photos/` is the old photography hub; nothing
-links to it any more since Photos goes straight to `/gallery/`. The recipe
+Storage and UK Food Markets. `/photos/`, the old photography hub, redirects
+to `/gallery/` (December 2026). The recipe
 book supports `#recipe-<id>` and `#seasonal`/`#foraging`/`#drinks` in its URL
 so the dashboard's widgets can link straight into the right recipe or tab.
 

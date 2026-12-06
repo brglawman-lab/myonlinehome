@@ -27,8 +27,9 @@ not_found_handling = "404-page"
 # Worker can redirect those old public addresses into /admin/.
 # /recipes/r/* is the shareable recipe link (src/recipe-share.js).
 # /wyfood and /wyfood/* are listed only so the Worker can redirect the old
-# market guide address to /markets/, and /food and /food/* likewise to /admin/.
-run_worker_first = ["/admin/*", "/api/*", "/private/*", "/recipes/benicity", "/recipes/benicity/*", "/dashboard", "/dashboard/*", "/recipes/jodie", "/recipes/jodie/*", "/recipes/r/*", "/wyfood", "/wyfood/*", "/food", "/food/*"]
+# market guide address to /markets/, /food and /food/* likewise to /admin/,
+# and /photos and /photos/* to /gallery/.
+run_worker_first = ["/admin/*", "/api/*", "/private/*", "/recipes/benicity", "/recipes/benicity/*", "/dashboard", "/dashboard/*", "/recipes/jodie", "/recipes/jodie/*", "/recipes/r/*", "/wyfood", "/wyfood/*", "/food", "/food/*", "/photos", "/photos/*"]
 
 # Everything else is served straight from ./public.
 
