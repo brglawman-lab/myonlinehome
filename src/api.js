@@ -51,7 +51,29 @@ export const authed = (request) => signedInRequests.has(request);
  * thumbnail), or — for rows written before multiple photos existed — a single
  * URL. NULL means "no photos of its own", so a seeded recipe keeps the photos
  * from the file; "[]" means its photos were deliberately removed.
+ *
+ * course and protein (December 2026) say which heading a recipe sits under
+ * and what its main ingredient is — see public/assets/recipe-kinds.js. The
+ * Worker adds the two columns itself the first time it touches the table, so
+ * no manual migration is needed. NULL means "not set": the page falls back to
+ * the copy in recipes.json, then to the recipe's section.
  */
+
+const COURSES = ["brunch", "small-plates", "handheld", "main", "side", "dip", "bread", "sweet", "drink"];
+const PROTEINS = ["beef", "pork", "chicken", "fish", "veg", "none"];
+
+let recipeColumnsReady = false;
+async function ensureRecipeColumns(env) {
+  if (recipeColumnsReady) return;
+  const { results } = await env.DB.prepare(`PRAGMA table_info(recipes)`).all();
+  const have = new Set((results || []).map((c) => c.name));
+  for (const col of ["course", "protein"]) {
+    if (!have.has(col)) {
+      try { await env.DB.prepare(`ALTER TABLE recipes ADD COLUMN ${col} TEXT`).run(); } catch { /* added by another request */ }
+    }
+  }
+  recipeColumnsReady = true;
+}
 
 const parsePhotos = (raw) => {
   if (raw == null || raw === "") return null;
@@ -97,8 +119,9 @@ const parseJsonObjectColumn = (raw, fallback) => {
 
 export async function listRecipes(env) {
   if (!env.DB) return noDb();
+  await ensureRecipeColumns(env);
   const { results } = await env.DB.prepare(
-    `SELECT id, section, title, category, serves, time, calories, description,
+    `SELECT id, section, course, protein, title, category, serves, time, calories, description,
             ingredients, steps, notes, image, storage, updated_at
        FROM recipes
       WHERE deleted_at IS NULL
@@ -111,6 +134,8 @@ export async function listRecipes(env) {
       return {
         id: r.id,
         section: r.section,
+        course: r.course ?? null,
+        protein: r.protein ?? null,
         title: r.title,
         category: r.category,
         serves: r.serves,
@@ -154,14 +179,18 @@ export async function saveRecipes(request, env) {
   const rows = Array.isArray(body) ? body : [body];
   if (rows.length === 0) return json({ saved: 0, ids: [] });
   if (rows.length > 100) return json({ error: "Too many recipes in one request" }, 413);
+  await ensureRecipeColumns(env);
 
   const stmt = env.DB.prepare(
     `INSERT INTO recipes
        (id, section, title, category, serves, time, calories, description,
-        ingredients, steps, notes, image, storage, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ingredients, steps, notes, image, storage, created_at, updated_at,
+        course, protein)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        section     = excluded.section,
+       course      = excluded.course,
+       protein     = excluded.protein,
        title       = excluded.title,
        category    = excluded.category,
        serves      = excluded.serves,
@@ -202,7 +231,9 @@ export async function saveRecipes(request, env) {
         serialisePhotos(r),
         r.storage && typeof r.storage === "object" ? JSON.stringify(r.storage) : null,
         r.createdAt || now,
-        now
+        now,
+        COURSES.includes(r.course) ? r.course : null,
+        PROTEINS.includes(r.protein) ? r.protein : null
       )
     );
   }

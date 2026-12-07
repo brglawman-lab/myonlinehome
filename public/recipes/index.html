@@ -159,6 +159,17 @@
   .tag-soft-drinks { background: #e5f4ee; color: #1a5c3a; }
   .tag-beef { background: var(--red-light); color: var(--red); }
   .tag-pork { background: #FAE8DF; color: #8B3A20; }
+  .tag-course { background: var(--surface2); color: var(--text-muted); }
+  .card-tag + .card-tag { margin-left: 6px; }
+  .protein-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0.9rem; }
+  .protein-chips[hidden] { display: none; }
+  .chip { background: transparent; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+  .chip:hover { background: var(--surface2); color: var(--text); }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .chip .chip-count { font-size: 11px; opacity: 0.6; margin-left: 4px; }
+  .form-error { color: #c4622d; font-size: 13px; margin: -0.4rem 0 0.9rem; }
+  .form-error[hidden] { display: none; }
+  @media print { .protein-chips { display: none; } }
   /* ── Cocktail spirit tags ── */
   .tag-gin     { background: var(--teal-light); color: var(--teal); }
   .tag-bourbon { background: var(--amber-light); color: var(--amber); }
@@ -296,12 +307,14 @@ transition:background .15s ease,color .15s ease}
 <nav class="recipe-nav" id="recipeNav" data-current="recipes"></nav>
 <script src="/assets/recipe-nav.js"></script>
 <script src="/assets/winter-solstice-drinks.js"></script>
+<script src="/assets/recipe-kinds.js"></script>
 
 <nav class="section-nav" id="sectionNavWrap">
   <div class="section-nav-inner" id="sectionNav"></div>
 </nav>
 
 <main class="main">
+  <div class="protein-chips" id="proteinChips" role="group" aria-label="Filter by main ingredient"></div>
   <div class="list-tools">
     <div class="count-bar" id="countBar"></div>
     <button type="button" class="text-btn collapse-all-btn" id="collapseAllBtn" onclick="toggleCollapseAll()" aria-pressed="false">Collapse all</button>
@@ -318,12 +331,16 @@ transition:background .15s ease,color .15s ease}
   <div class="modal">
     <button class="modal-close" onclick="closeAdd()">✕</button>
     <h2 style="margin-bottom:1.25rem;" id="addTitle">Add a recipe</h2>
+    <div class="form-group"><label for="f-title">Title</label><input type="text" id="f-title" placeholder="e.g. Beef short rib"></div>
     <div class="form-row">
-      <div class="form-group"><label>Title</label><input type="text" id="f-title" placeholder="e.g. Beef short rib"></div>
-      <div class="form-group"><label>Category</label>
-        <select id="f-cat"><!-- filled from SECTIONS_ORDER --></select>
+      <div class="form-group"><label for="f-course">Course</label>
+        <select id="f-course" onchange="onCourseChange()"><!-- filled from RecipeKinds.COURSES --></select>
+      </div>
+      <div class="form-group"><label for="f-protein">Main ingredient</label>
+        <select id="f-protein"><!-- filled from RecipeKinds.PROTEINS --></select>
       </div>
     </div>
+    <div class="form-error" id="f-kind-error" hidden>Choose a course and a main ingredient.</div>
     <div class="form-row three">
       <div class="form-group"><label>Serves</label><input type="text" id="f-serves" placeholder="e.g. 2–3"></div>
       <div class="form-group"><label>Time</label><input type="text" id="f-time" placeholder="e.g. 45 mins"></div>
@@ -459,6 +476,8 @@ const RecipeSync = (() => {
     let merged = mergeById(DEFAULT_RECIPES, dbRecipes);
     merged = mergeById(merged, queue);
     merged = merged.filter(r => !goneSet.has(r.id) && !gone.includes(r.id));
+    // Rows written before course/protein existed keep the file's values.
+    merged = merged.map(r => K.fillFromSeed(r, seedById.get(r.id)));
     recipes = merged;
     saveRecipesToStorage(recipes);
     return true;
@@ -558,29 +577,22 @@ const RecipeSync = (() => {
 })();
 
 
-const SECTIONS_ORDER = [
-  { id: 'starters',    label: 'Starters' },
-  { id: 'fish',        label: 'Seafood' },
-  { id: 'beef',        label: 'Beef' },
-  { id: 'pork',        label: 'Pork' },
-  { id: 'chicken',     label: 'Chicken' },
-  { id: 'veg',         label: 'Veg' },
-  { id: 'sides',       label: 'Sides' },
-  { id: 'dips',        label: 'Dips' },
-  { id: 'baking',      label: 'Baking' },
-];
-/* Recipes filed under these sections are shown on the Drinks tab, below the
- * cocktails, not on the Recipes tab. The section value itself is unchanged
- * ('soft-drinks' is still valid data), so the database, the Meal Builder and
- * the admin pages need no change. */
-const DRINK_SECTIONS = [
-  { id: 'soft-drinks', label: 'Soft Drinks' },
-];
-const ALL_SECTIONS = SECTIONS_ORDER.concat(DRINK_SECTIONS);
-function isDrinkSection(s) { return DRINK_SECTIONS.some(x => x.id === s); }
-function sectionLabel(s) { const sec = ALL_SECTIONS.find(x => x.id === s); return sec ? sec.label : (s ? s.charAt(0).toUpperCase() + s.slice(1) : 'Other'); }
-function tagClass(s) { const map = { starters:'tag-starters', fish:'tag-fish', beef:'tag-beef', pork:'tag-pork', meat:'tag-beef', chicken:'tag-chicken', veg:'tag-veg', sides:'tag-sides', dips:'tag-dips', baking:'tag-baking', 'soft-drinks':'tag-soft-drinks' }; return map[s] || 'tag-sides'; }
-function tagLabel(s) { return sectionLabel(s); }
+/* Headings on the Recipes tab are courses, and the filter chips are the main
+ * ingredient — both defined in /assets/recipe-kinds.js, shared with the Meal
+ * Builder and the admin list. A recipe's `section` is still stored for the
+ * pages that read it, but nothing on this page groups by it any more. */
+const K = window.RecipeKinds;
+const SECTIONS_ORDER = K.COURSES;
+const DRINK_SECTIONS = K.DRINK_COURSES;
+const ALL_SECTIONS = K.ALL_COURSES;
+function isDrinkRecipe(r) { return K.isDrink(r); }
+function proteinTagHtml(r) {
+  const p = K.proteinOf(r);
+  return p ? '<span class="card-tag tag-' + p + '">' + escapeHtml(K.proteinLabel(p)) + '</span>' : '';
+}
+function courseTagHtml(r) {
+  return '<span class="card-tag tag-course">' + escapeHtml(K.courseLabel(K.courseOf(r))) + '</span>';
+}
 
 /* Photos. A recipe has `photos: [{src, caption}]`, the first being the main
  * photo, shown at the top of the full recipe. The list itself shows no photos. Older entries may only have `image` (one URL),
@@ -642,28 +654,29 @@ function defaultStorageAdvice(r) {
   const riceNote = recipeHasRice(r)
     ? ' Rice reheats less safely than most leftovers: cool it within an hour, keep it no more than a day in the fridge, and make sure it is steaming hot all the way through before eating.'
     : '';
-  if (r.section === 'dips') {
+  const course = K.courseOf(r);
+  if (course === 'dip') {
     return {
       fridge: 'Keep in a sealed container in the fridge and use within 2–3 days.',
       freezer: "Cream, mayonnaise or yoghurt-based dips don't freeze well — the texture splits on thawing.",
       reheat: "Serve chilled or at room temperature — there's nothing here that needs reheating.",
     };
   }
-  if (r.section === 'baking') {
+  if (course === 'bread' || course === 'sweet') {
     return {
       fridge: 'Store in an airtight container at room temperature for 3–5 days. If it has a fresh cream or fruit filling, keep it in the fridge instead and eat within 2 days.',
       freezer: 'Wrap tightly and freeze for up to 3 months; thaw at room temperature.',
       reheat: 'Warm gently in the oven at 160°C for 5–10 minutes to refresh, or microwave a single portion for 15–20 seconds.',
     };
   }
-  if (r.section === 'soft-drinks') {
+  if (course === 'drink') {
     return {
       fridge: 'Keep chilled in a sealed bottle. If it uses fresh juice, herbs or dairy, drink within 2–3 days.',
       freezer: 'Not suitable for freezing once carbonated.',
       reheat: null,
     };
   }
-  if (r.section === 'fish') {
+  if (K.proteinOf(r) === 'fish') {
     return {
       fridge: 'Cool within 2 hours of cooking and refrigerate in an airtight container. Fish spoils faster than meat, so use within 1–2 days.' + riceNote,
       freezer: 'Freezes for up to 2 months in a sealed container; thaw fully in the fridge before reheating.',
@@ -710,7 +723,25 @@ const collapsedSections = (() => {
 })();
 function saveCollapsed() { try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify([...collapsedSections])); } catch (e) {} }
 function isFiltering() {
-  return document.getElementById('search').value.trim() !== '' || document.getElementById('calFilter').value !== '';
+  return document.getElementById('search').value.trim() !== '' || document.getElementById('calFilter').value !== '' || proteinFilter !== null;
+}
+
+/* Main-ingredient filter. Not remembered between visits, so the book always
+ * opens showing everything. */
+let proteinFilter = null;
+function setProteinFilter(id) {
+  proteinFilter = (id && id !== proteinFilter) ? id : null;
+  render();
+}
+function renderProteinChips() {
+  const el = document.getElementById('proteinChips');
+  if (currentPage !== 'recipes') { el.hidden = true; return; }
+  const food = recipes.filter(r => !isDrinkRecipe(r));
+  el.hidden = !food.length;
+  const chip = (id, label, count) => '<button type="button" class="chip" aria-pressed="' + (proteinFilter === id) + '" onclick="setProteinFilter(' + (id ? '\'' + id + '\'' : 'null') + ')">'
+    + escapeHtml(label) + (count != null ? '<span class="chip-count">' + count + '</span>' : '') + '</button>';
+  el.innerHTML = chip(null, 'All', null)
+    + K.PROTEINS.map(p => chip(p.id, p.label, food.filter(r => K.proteinOf(r) === p.id).length)).join('');
 }
 function toggleSection(id) {
   if (collapsedSections.has(id)) collapsedSections.delete(id); else collapsedSections.add(id);
@@ -730,7 +761,7 @@ function toggleCollapseAll() {
 function updateCollapseAllBtn() {
   const btn = document.getElementById('collapseAllBtn');
   if (!btn) return;
-  const show = currentPage === 'recipes' && !isFiltering() && recipes.some(r => !isDrinkSection(r.section));
+  const show = currentPage === 'recipes' && !isFiltering() && recipes.some(r => !isDrinkRecipe(r));
   btn.hidden = !show;
   const allCollapsed = SECTIONS_ORDER.every(s => collapsedSections.has(s.id));
   btn.textContent = allCollapsed ? 'Expand all' : 'Collapse all';
@@ -835,9 +866,9 @@ function renderNav(visibleSectionIds) {
   const nav = document.getElementById('sectionNav');
   const foodItems = SECTIONS_ORDER.filter(s => visibleSectionIds.has(s.id));
   nav.innerHTML = foodItems.map(s => {
-    const count = recipes.filter(r => r.section === s.id).length;
+    const count = recipes.filter(r => K.courseOf(r) === s.id).length;
     const isActive = activeSection === s.id;
-    return '<a href="#sec-' + s.id + '" class="pill' + (isActive ? ' active' : '') + '" data-section="' + s.id + '" onclick="onPillClick(event, \'' + s.id + '\')">' + s.label + '<span class="pill-count">' + count + '</span></a>';
+    return '<a href="#sec-' + s.id + '" class="pill' + (isActive ? ' active' : '') + '" data-section="' + s.id + '" onclick="onPillClick(event, \'' + s.id + '\')">' + escapeHtml(s.short) + '<span class="pill-count">' + count + '</span></a>';
   }).join('');
   updatePillFade();
 }
@@ -863,6 +894,7 @@ function onPillClick(e, id) {
 
 function render() {
   updateChromeForPage();
+  renderProteinChips();
   const q = document.getElementById('search').value.toLowerCase().trim();
   const maxCalRaw = document.getElementById('calFilter').value;
   const maxCal = maxCalRaw !== '' ? parseInt(maxCalRaw, 10) : NaN;
@@ -894,13 +926,14 @@ function render() {
   let html = '';
   const visibleSectionIds = new Set();
   const filtering = isFiltering();
-  const foodCount = recipes.filter(r => !isDrinkSection(r.section)).length;
+  const foodCount = recipes.filter(r => !isDrinkRecipe(r)).length;
   for (const sec of SECTIONS_ORDER) {
     const secRecipes = recipes.filter(r => {
-      const ms = r.section === sec.id;
+      const ms = K.courseOf(r) === sec.id;
+      const mp = !proteinFilter || K.proteinOf(r) === proteinFilter;
       const mq = !q || r.title.toLowerCase().includes(q) || (r.description||'').toLowerCase().includes(q);
       const mc = !hasCalFilter || (r.calories && parseInt(r.calories, 10) < maxCal);
-      return ms && mq && mc;
+      return ms && mp && mq && mc;
     });
     if (!secRecipes.length) continue;
     visibleSectionIds.add(sec.id);
@@ -910,9 +943,9 @@ function render() {
     const isCollapsed = !filtering && collapsedSections.has(sec.id);
     const sectionChevron = '<svg class="section-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
     const header = filtering
-      ? '<div class="section-header"><h2>' + sec.label + '</h2><span class="section-count">' + countText + '</span></div>'
+      ? '<div class="section-header"><h2>' + escapeHtml(sec.label) + '</h2><span class="section-count">' + countText + '</span></div>'
       : '<div class="section-header toggle" role="button" tabindex="0" aria-expanded="' + !isCollapsed + '" aria-controls="list-' + sec.id + '" onclick="toggleSection(\'' + sec.id + '\')" onkeydown="sectionHeaderKey(event, \'' + sec.id + '\')">'
-        + '<h2>' + sec.label + '</h2><span class="section-count">' + countText + '</span>' + sectionChevron + '</div>';
+        + '<h2>' + escapeHtml(sec.label) + '</h2><span class="section-count">' + countText + '</span>' + sectionChevron + '</div>';
     html += '<div class="section-block' + (isCollapsed ? ' collapsed' : '') + '" id="sec-' + sec.id + '">'
       + header
       + '<div class="recipe-list" id="list-' + sec.id + '">' + secRecipes.map(r => renderRow(r)).join('') + '</div>'
@@ -958,7 +991,7 @@ function renderRow(r) {
   const rowClasses = 'recipe-row' + (isExpanded ? ' expanded' : '') + (noRecipe ? ' no-recipe' : '');
   return '<div class="' + rowClasses + '" data-id="' + r.id + '">'
     + '<div class="recipe-head" onclick="toggleExpand(\'' + r.id + '\')">'
-    + '<div class="tag-wrap"><span class="card-tag ' + tagClass(r.section) + '">' + tagLabel(r.section) + '</span></div>'
+    + '<div class="tag-wrap">' + proteinTagHtml(r) + '</div>'
     + '<div class="recipe-title-wrap"><div class="recipe-title">' + title + '</div>'
     + (desc ? '<div class="recipe-desc">' + desc + '</div>' : '')
     + '</div>'
@@ -987,7 +1020,7 @@ function openDetail(id, fromLink) {
   const m = document.getElementById('detailModal');
   if (r.noRecipe) {
     m.innerHTML = '<button class="modal-close" onclick="closeDetail()">&#x2715;</button>'
-      + '<span class="card-tag ' + tagClass(r.section) + '">' + tagLabel(r.section) + '</span>'
+      + courseTagHtml(r) + proteinTagHtml(r)
       + '<h2>' + escapeHtml(r.title) + '</h2>'
       + '<div class="no-recipe-box">No recipe saved yet.</div>';
   } else {
@@ -1009,7 +1042,7 @@ function openDetail(id, fromLink) {
     const cartSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>';
     const titleForPrint = escapeHtml(r.title).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
     m.innerHTML = '<button class="modal-close" onclick="closeDetail()">&#x2715;</button>'
-      + '<span class="card-tag ' + tagClass(r.section) + '">' + tagLabel(r.section) + '</span>'
+      + courseTagHtml(r) + proteinTagHtml(r)
       + '<h2>' + escapeHtml(r.title) + '</h2>'
       + (meta ? '<div class="modal-meta">' + meta + '</div>' : '')
       + scaleHtml
@@ -1199,17 +1232,27 @@ function setupScrollspy() {
   update();
 }
 
-/* The category select is built from SECTIONS_ORDER so the two can never drift.
- * It previously offered Pasta / Rice / Meat / Tacos / Soup / Other — none of
- * which are real sections, so anything filed under them rendered nowhere. */
-function populateCategorySelect() {
-  const sel = document.getElementById('f-cat');
-  if (!sel) return;
-  const opts = list => list.map(sec => '<option value="' + sec.id + '">' + escapeHtml(sec.label) + '</option>').join('');
-  sel.innerHTML = '<optgroup label="Recipes">' + opts(SECTIONS_ORDER) + '</optgroup>'
-    + '<optgroup label="Drinks tab">' + opts(DRINK_SECTIONS) + '</optgroup>';
+/* The course and main-ingredient selects are built from recipe-kinds.js so
+ * the form can never offer a value the page doesn't group by. */
+const NO_PROTEIN_COURSES = ['side', 'dip', 'bread', 'sweet', 'drink'];
+function populateKindSelects() {
+  const course = document.getElementById('f-course');
+  const protein = document.getElementById('f-protein');
+  if (!course || !protein) return;
+  const opts = list => list.map(c => '<option value="' + c.id + '">' + escapeHtml(c.label) + '</option>').join('');
+  course.innerHTML = '<option value="">Choose…</option>'
+    + '<optgroup label="Recipes">' + opts(K.COURSES) + '</optgroup>'
+    + '<optgroup label="Drinks tab">' + opts(K.DRINK_COURSES) + '</optgroup>';
+  protein.innerHTML = '<option value="">Choose…</option>' + opts(K.PROTEINS)
+    + '<option value="' + K.NO_PROTEIN + '">None (sides, dips, breads, sweet things)</option>';
 }
-populateCategorySelect();
+populateKindSelects();
+function onCourseChange() {
+  const course = document.getElementById('f-course').value;
+  const protein = document.getElementById('f-protein');
+  if (NO_PROTEIN_COURSES.includes(course) && !protein.value) protein.value = K.NO_PROTEIN;
+  document.getElementById('f-kind-error').hidden = true;
+}
 
 /* Splits an ingredient line into amount and item. A unit word only joins the
  * amount when it really is one, so "1 tsp Dijon mustard" splits correctly while
@@ -1259,7 +1302,9 @@ function openAddModal(id) {
     t.textContent = 'Edit recipe';
     btn.textContent = 'Save changes';
     set('f-title', r.title || '');
-    set('f-cat', r.section || 'starters');
+    const course = K.courseOf(r);
+    set('f-course', course);
+    set('f-protein', K.proteinOf(r) || (r.protein === K.NO_PROTEIN || NO_PROTEIN_COURSES.includes(course) ? K.NO_PROTEIN : ''));
     set('f-serves', r.serves || '');
     set('f-time', r.time || '');
     set('f-calories', r.calories || '');
@@ -1275,8 +1320,9 @@ function openAddModal(id) {
     editingId = null;
     t.textContent = 'Add a recipe';
     btn.textContent = 'Save recipe';
-    ['f-title','f-serves','f-time','f-calories','f-desc','f-ingredients','f-steps','f-notes','f-photos','f-storage-fridge','f-storage-freezer','f-storage-reheat'].forEach(f => set(f, ''));
+    ['f-title','f-course','f-protein','f-serves','f-time','f-calories','f-desc','f-ingredients','f-steps','f-notes','f-photos','f-storage-fridge','f-storage-freezer','f-storage-reheat'].forEach(f => set(f, ''));
   }
+  document.getElementById('f-kind-error').hidden = true;
   document.getElementById('addOverlay').classList.add('open');
 }
 
@@ -1311,7 +1357,15 @@ function closeAdd(e) {
 function saveRecipe() {
   const title = document.getElementById('f-title').value.trim();
   if (!title) { alert('Please enter a title.'); return; }
+  const course = document.getElementById('f-course').value;
+  const protein = document.getElementById('f-protein').value;
+  if (!course || !protein) { document.getElementById('f-kind-error').hidden = false; return; }
   const existing = editingId ? recipes.find(r => r.id === editingId) : null;
+  // section is only for the pages that still read it. Keep the old value
+  // unless the course or main ingredient actually changed.
+  const section = existing && K.courseOf(existing) === course && (K.proteinOf(existing) || K.NO_PROTEIN) === (protein === K.NO_PROTEIN ? K.NO_PROTEIN : protein) && K.SECTIONS.includes(existing.section)
+    ? existing.section
+    : K.legacySection(course, protein);
   const rawIngredients = document.getElementById('f-ingredients').value.trim();
   const rawSteps = document.getElementById('f-steps').value.trim();
   const ingredients = rawIngredients ? rawIngredients.split('\n').map(parseIngredientLine).filter(Boolean) : [];
@@ -1330,8 +1384,10 @@ function saveRecipe() {
     // becomes an overlay row with the same id.
     id: editingId || (title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now()),
     title,
-    section: document.getElementById('f-cat').value,
-    category: document.getElementById('f-cat').value,
+    section,
+    course,
+    protein,
+    category: section,
     serves: document.getElementById('f-serves').value.trim() || '2–3',
     time: document.getElementById('f-time').value.trim() || '—',
     description: document.getElementById('f-desc').value.trim() || '',
@@ -1357,7 +1413,7 @@ function saveRecipe() {
   editingId = null;
   closeAdd();
   render();
-  ['f-title','f-serves','f-time','f-calories','f-desc','f-ingredients','f-steps','f-notes','f-photos','f-storage-fridge','f-storage-freezer','f-storage-reheat'].forEach(id => document.getElementById(id).value = '');
+  ['f-title','f-course','f-protein','f-serves','f-time','f-calories','f-desc','f-ingredients','f-steps','f-notes','f-photos','f-storage-fridge','f-storage-freezer','f-storage-reheat'].forEach(id => document.getElementById(id).value = '');
 }
 
 document.addEventListener('keydown', (e) => {
@@ -1572,7 +1628,7 @@ function renderSolsticeSection(q) {
 function softDrinksShown(q) {
   if (currentSpirit !== 'all') return [];
   return recipes
-    .filter(r => isDrinkSection(r.section))
+    .filter(r => isDrinkRecipe(r))
     .filter(r => !q || r.title.toLowerCase().includes(q) || (r.description || '').toLowerCase().includes(q))
     .sort((a, b) => a.title.localeCompare(b.title));
 }
@@ -2041,7 +2097,7 @@ async function openFromHash() {
     // Opened from the address (a shared link, or Forward onto a recipe): the
     // history entry is already there, so add none — Back from a shared link
     // leaves the page; Back after Forward closes the recipe.
-    if (hit) { switchToPage(isDrinkSection(hit.section) ? 'drinks' : 'recipes'); openDetail(m[1], true); }
+    if (hit) { switchToPage(isDrinkRecipe(hit) ? 'drinks' : 'recipes'); openDetail(m[1], true); }
     return;
   }
   if (['seasonal', 'foraging', 'drinks'].includes(hash)) switchToPage(hash);

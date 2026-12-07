@@ -46,7 +46,7 @@ there is in the database and overrides the file.
 One line per recipe in the file (wrapped here for reading):
 
 ```json
-{"id":"kebab-case-id","section":"starters","title":"Full Recipe Title","category":"starters",
+{"id":"kebab-case-id","section":"beef","course":"handheld","protein":"beef","title":"Full Recipe Title","category":"beef",
  "serves":"2–3","time":"35 mins","calories":"640",
  "description":"One or two sentences for the list view.",
  "ingredients":[{"amount":"250g","item":"macaroni"},{"amount":"1 tsp","item":"Dijon mustard"}],
@@ -55,27 +55,54 @@ One line per recipe in the file (wrapped here for reading):
  "storage":{"fridge":"Up to 3 days, sealed container.","freezer":"Freezes well for up to 3 months.","reheat":"Microwave 2 mins, or oven 15 mins at 180°C."}},
 ```
 
-### `section` — only these nine values exist
+### `course` and `protein` decide where it appears
 
-| Value | Shown as |
+The recipe book groups by **course** (the headings) and filters by **protein**
+(the main-ingredient chips and the coloured tag on each row). Both are defined
+in `public/assets/recipe-kinds.js`.
+
+| `course` | Heading |
 |---|---|
-| `starters` | Starters |
-| `fish` | Seafood |
-| `beef` | Beef |
-| `pork` | Pork |
-| `chicken` | Chicken |
-| `veg` | Veg |
-| `sides` | Sides |
-| `dips` | Dips |
-| `baking` | Baking |
-| `soft-drinks` | Soft Drinks — shown on the **Drinks** tab, below the cocktails, not on the Recipes tab |
+| `brunch` | Brunch & toast |
+| `small-plates` | Small plates & snacks |
+| `handheld` | Sandwiches, wraps & tacos |
+| `main` | Mains |
+| `side` | Sides |
+| `dip` | Dips, sauces & butters |
+| `bread` | Breads & doughs |
+| `sweet` | Sweet |
+| `drink` | Soft drinks — shown on the **Drinks** tab, below the cocktails, not on the Recipes tab |
 
-Any other value — `pasta`, `rice`, `meat`, `tacos`, `soup`, `other` — saves
-without error and then renders nowhere. This has already happened: a roast
-tomato and whipped feta toast sat invisible under `section:'other'` until it
-was found by counting rows against the header total.
+| `protein` | Meaning |
+|---|---|
+| `beef`, `pork`, `chicken`, `fish` | The main ingredient (`fish` includes prawns) |
+| `veg` | Built on vegetables, beans, cheese or eggs. Not a promise that it is vegetarian — say so in `notes` if it uses meat stock, fish sauce or similar |
+| `none` | Sides, dips, breads, sweet things, drinks |
 
-`category` no longer controls grouping. Set it to the same value as `section`.
+Pick by what the dish *is*: a steak sandwich is `handheld` + `beef`, mac and
+cheese is `main` + `veg`, eggs on toast is `brunch`.
+
+### `section` — still required, one of nine values
+
+Older pages (the Jodie page, the cookbook) still read `section`, and the
+database column is NOT NULL. Set it from the course and protein:
+
+| If `course` is | `section` |
+|---|---|
+| `drink` | `soft-drinks` |
+| `dip` | `dips` |
+| `side` | `sides` |
+| `bread` or `sweet` | `baking` |
+| `small-plates` | `starters` |
+| anything else | the `protein` if it is `beef`, `pork`, `chicken` or `fish`, otherwise `veg` |
+
+The nine valid values are `starters`, `fish`, `beef`, `pork`, `chicken`, `veg`,
+`sides`, `dips`, `baking` (plus `soft-drinks`). A recipe without `course` falls
+back to its section (starters → small plates, sides → sides, a meat or `veg`
+section → mains), so nothing goes missing — but it will likely land under the
+wrong heading. Always set `course` and `protein`.
+
+`category` is not used for grouping. Set it to the same value as `section`.
 
 ### Other fields
 
@@ -120,17 +147,16 @@ was found by counting rows against the header total.
    `public/recipes/combinator/index.html` — see below. Optional, but a recipe
    without one is treated as going with anything.
 7. Commit and push to `main`. Cloudflare redeploys in about a minute.
-8. Verify on the live page: the header count should have gone up by one, and
-   the recipe should appear under the right section. If the count says
-   "52 RECIPES · 51 SHOWN", the `section` value is wrong.
-   A `soft-drinks` recipe is the exception: it is not counted on the Recipes
-   tab, and appears under Soft Drinks on the Drinks tab instead.
+8. Verify on the live page: the header count should have gone up by one, the
+   recipe should appear under the right heading, and its main-ingredient chip
+   should find it. A `drink` recipe is the exception: it is not counted on the
+   Recipes tab, and appears under Soft Drinks on the Drinks tab instead.
 
 ## Tagging it for the Meal Builder
 
 `/recipes/combinator/` builds meals out of the same recipes. It reads them
 straight from `public/recipes/recipes.json`, so a new recipe appears there with
-no extra work — but untagged it falls back to its section for a course role
+no extra work — but untagged it falls back to its `course` for a course role
 and pairs as cuisine `neutral`, meaning it will be offered alongside anything.
 
 To do better, add one line to `MEAL_TAGS` in

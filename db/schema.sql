@@ -52,8 +52,15 @@ CREATE TABLE IF NOT EXISTS recipes (
   storage      TEXT,                    -- JSON object: {fridge, freezer, reheat}
   created_at   TEXT NOT NULL,
   updated_at   TEXT NOT NULL,
-  deleted_at   TEXT
+  deleted_at   TEXT,
+  course       TEXT,                    -- heading: brunch, small-plates, handheld, main, side, dip, bread, sweet, drink
+  protein      TEXT                     -- main ingredient: beef, pork, chicken, fish, veg, none
 );
+-- course and protein were added in December 2026. The Worker adds them to an
+-- older table itself (ensureRecipeColumns in src/api.js), so there is nothing
+-- to run by hand. NULL = not set; the pages fall back to recipes.json, then to
+-- section. section stays NOT NULL and is still read by the Jodie page, the
+-- cookbook and older code.
 
 CREATE INDEX IF NOT EXISTS idx_recipes_section ON recipes (section);
 

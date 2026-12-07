@@ -42,10 +42,12 @@
 </div>
 
 <script src="/admin/admin.js"></script>
+<script src="/assets/recipe-kinds.js"></script>
 <script>
 /* Same seed + database merge as the recipe book (public/recipes/index.html):
  * recipes.json, overlaid by /api/recipes, minus /api/recipes/deleted. */
-const SECTIONS = { starters:'Starters', fish:'Seafood', beef:'Beef', pork:'Pork', chicken:'Chicken', veg:'Veg', sides:'Sides', dips:'Dips', baking:'Baking', 'soft-drinks':'Soft Drinks' };
+/* Grouped by course, as on the recipe book (/assets/recipe-kinds.js). */
+const K = window.RecipeKinds;
 let RECIPES = [];
 
 async function load() {
@@ -57,7 +59,8 @@ async function load() {
   const map = new Map((Array.isArray(seed) ? seed : []).map(r => [r.id, r]));
   for (const r of Array.isArray(db) ? db : []) {
     const s = map.get(r.id);
-    map.set(r.id, (!Array.isArray(r.photos) && !r.image && s) ? { ...r, photos: s.photos, image: s.image } : r);
+    const row = K.fillFromSeed(r, s);
+    map.set(r.id, (!Array.isArray(row.photos) && !row.image && s) ? { ...row, photos: s.photos, image: s.image } : row);
   }
   const goneSet = new Set(Array.isArray(gone) ? gone : []);
   RECIPES = [...map.values()].filter(r => !goneSet.has(r.id) && r.title);
@@ -73,14 +76,16 @@ function render() {
   const q = document.getElementById('q').value.trim().toLowerCase();
   const list = RECIPES.filter(r => !q || (r.title + ' ' + (r.description || '')).toLowerCase().includes(q));
   document.getElementById('count').textContent = list.length + ' of ' + RECIPES.length;
-  const order = Object.keys(SECTIONS);
-  const rank = (s) => { const i = order.indexOf(s); return i < 0 ? order.length : i; };
-  list.sort((a, b) => rank(a.section) - rank(b.section) || a.title.localeCompare(b.title));
+  const order = K.ALL_COURSES.map(c => c.id);
+  const rank = (r) => order.indexOf(K.courseOf(r));
+  list.sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title));
   let html = '', last = null;
   for (const r of list) {
-    if (r.section !== last) { html += '<div class="sec">' + esc(SECTIONS[r.section] || r.section || 'Other') + '</div>'; last = r.section; }
+    const course = K.courseOf(r);
+    if (course !== last) { html += '<div class="sec">' + esc(K.courseLabel(course)) + '</div>'; last = course; }
+    const protein = K.proteinOf(r);
     html += '<div class="r"><div class="th">' + thumb(r) + '</div>'
-      + '<div><div class="t">' + esc(r.title) + '</div><div class="s">' + esc(r.noRecipe ? 'No recipe saved yet' : [r.serves && r.serves !== '—' ? 'Serves ' + r.serves : '', r.time && r.time !== '—' ? r.time : ''].filter(Boolean).join(' · ')) + '</div></div>'
+      + '<div><div class="t">' + esc(r.title) + '</div><div class="s">' + esc(r.noRecipe ? 'No recipe saved yet' : [protein ? K.proteinLabel(protein) : '', r.serves && r.serves !== '—' ? 'Serves ' + r.serves : '', r.time && r.time !== '—' ? r.time : ''].filter(Boolean).join(' · ')) + '</div></div>'
       + '<div class="a"><a class="btn secondary small" href="/recipes/#edit-' + encodeURIComponent(r.id) + '">Edit</a>'
       + '<button class="btn danger small" onclick="confirmClick(this, \'Delete?\', () => del(\'' + esc(r.id) + '\'))">Delete</button></div></div>';
   }

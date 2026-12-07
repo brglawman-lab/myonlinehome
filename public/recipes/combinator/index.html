@@ -124,6 +124,7 @@
 
 <nav class="recipe-nav" id="recipeNav" data-current="combinator"></nav>
 <script src="/assets/recipe-nav.js"></script>
+<script src="/assets/recipe-kinds.js"></script>
 
 <main class="main">
   <div class="intro">
@@ -327,13 +328,13 @@ const SPIRIT_CUISINE = {
   chartreuse: 'french', 'benedictine': 'french', peach: 'neutral', everything: 'neutral', brennivín: 'neutral',
 };
 
-const PROTEIN_SECTIONS = ['chicken', 'beef', 'pork', 'fish'];
+/* Main ingredients that should not appear twice in one meal. Veg can. */
+const REPEAT_PROTEINS = ['chicken', 'beef', 'pork', 'fish'];
 
-/* --- fallback role by recipe-book section ------------------------------- */
-const SECTION_ROLES = {
-  starters: ['starter'], fish: ['main'], beef: ['main'], pork: ['main'],
-  chicken: ['main'], veg: ['main','side'], sides: ['side'],
-  baking: ['sweet'], 'soft-drinks': ['drink'],
+/* --- fallback role by recipe-book course (recipe-kinds.js) -------------- */
+const COURSE_ROLES = {
+  brunch: ['main'], 'small-plates': ['starter'], handheld: ['main'], main: ['main'],
+  side: ['side'], dip: ['side'], bread: ['bread'], sweet: ['sweet'], drink: ['drink'],
 };
 
 /* ===========================================================================
@@ -386,7 +387,13 @@ async function loadLibrary() {
       fetch('/api/recipes', { cache: 'no-store' }),
       fetch('/api/recipes/deleted', { cache: 'no-store' })
     ]);
-    if (a.ok) { const j = await a.json(); if (Array.isArray(j)) merged = mergeById(merged, j); }
+    if (a.ok) {
+      const j = await a.json();
+      if (Array.isArray(j)) {
+        const seedById = new Map(seed.map(r => [r.id, r]));
+        merged = mergeById(merged, j.map(r => RecipeKinds.fillFromSeed(r, seedById.get(r.id))));
+      }
+    }
     if (b.ok) { const j = await b.json(); if (Array.isArray(j)) { const gone = new Set(j); merged = merged.filter(r => !gone.has(r.id)); } }
   } catch (e) { /* offline is fine — the seed is enough */ }
 
@@ -397,7 +404,7 @@ async function loadLibrary() {
 function tagsFor(r) {
   const t = MEAL_TAGS[r.id];
   if (t) return t;
-  return { roles: SECTION_ROLES[r.section] || ['side'], cuisine: 'neutral' };
+  return { roles: COURSE_ROLES[RecipeKinds.courseOf(r)] || ['side'], cuisine: 'neutral' };
 }
 function rolesOf(r) { return tagsFor(r).roles || []; }
 function cuisineOf(r) { return tagsFor(r).cuisine || 'neutral'; }
@@ -503,7 +510,8 @@ function score(item, course, chosen, relaxMood) {
     const floor = course === 'bread' ? 2 : 1;   // bread has to belong, not merely not clash
     if (!named && affinity(item._cuisine, main._cuisine) < floor) return -1;
     // Chicken twice, or beef twice, is a repeat rather than a meal.
-    if (PROTEIN_SECTIONS.indexOf(main.section) !== -1 && item.section === main.section) return -1;
+    const mainProtein = RecipeKinds.proteinOf(main);
+    if (REPEAT_PROTEINS.indexOf(mainProtein) !== -1 && RecipeKinds.proteinOf(item) === mainProtein) return -1;
   }
 
   let best = 0;

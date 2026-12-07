@@ -81,7 +81,7 @@ object per line (shown wrapped here). It is JSON, not JavaScript: double quotes,
 no trailing comma after the last recipe.
 
 ```json
-{"id":"kebab-case-id","section":"starters","title":"Full Recipe Title","category":"starters",
+{"id":"kebab-case-id","section":"beef","course":"handheld","protein":"beef","title":"Full Recipe Title","category":"beef",
  "serves":"2–3","time":"35 mins","calories":"640",
  "description":"One or two sentences for the list view.",
  "ingredients":[{"amount":"250g","item":"macaroni"},{"amount":"1 tsp","item":"Dijon mustard"}],
@@ -89,29 +89,54 @@ no trailing comma after the last recipe.
  "notes":"Optional tips, substitutions, make-ahead advice."},
 ```
 
-### `section` must be one of these nine values
+### `course` and `protein` decide where it appears
 
-| Value | Shown as |
+The recipe book groups by **course** (the headings) and filters by **protein**
+(the main-ingredient chips and the coloured tag on each row). Both are defined
+in `public/assets/recipe-kinds.js`.
+
+| `course` | Heading |
 |---|---|
-| `starters` | Starters |
-| `fish` | Seafood |
-| `beef` | Beef |
-| `pork` | Pork |
-| `chicken` | Chicken |
-| `veg` | Veg |
-| `sides` | Sides |
-| `dips` | Dips |
-| `baking` | Baking |
-| `soft-drinks` | Soft Drinks — shown on the **Drinks** tab, below the cocktails, not on the Recipes tab |
+| `brunch` | Brunch & toast |
+| `small-plates` | Small plates & snacks |
+| `handheld` | Sandwiches, wraps & tacos |
+| `main` | Mains |
+| `side` | Sides |
+| `dip` | Dips, sauces & butters |
+| `bread` | Breads & doughs |
+| `sweet` | Sweet |
+| `drink` | Soft drinks — shown on the **Drinks** tab, below the cocktails, not on the Recipes tab |
 
-**This list is not optional and no other value works.** A recipe filed under
-anything else — `pasta`, `rice`, `meat`, `tacos`, `soup`, `other` — saves
-without complaint and then renders nowhere at all. It has already happened
-once: a roast tomato and whipped feta toast sat invisible in the file for
-weeks under `section:'other'`.
+| `protein` | Meaning |
+|---|---|
+| `beef`, `pork`, `chicken`, `fish` | The main ingredient (`fish` includes prawns) |
+| `veg` | Built on vegetables, beans, cheese or eggs. Not a promise that it is vegetarian — say so in `notes` if it uses meat stock, fish sauce or similar |
+| `none` | Sides, dips, breads, sweet things, drinks |
 
-`category` is not used for grouping any more. Set it to the same value as
-`section` and move on.
+Pick by what the dish *is*: a steak sandwich is `handheld` + `beef`, mac and
+cheese is `main` + `veg`, eggs on toast is `brunch`.
+
+### `section` — still required, one of nine values
+
+Older pages (the Jodie page, the cookbook) still read `section`, and the
+database column is NOT NULL. Set it from the course and protein:
+
+| If `course` is | `section` |
+|---|---|
+| `drink` | `soft-drinks` |
+| `dip` | `dips` |
+| `side` | `sides` |
+| `bread` or `sweet` | `baking` |
+| `small-plates` | `starters` |
+| anything else | the `protein` if it is `beef`, `pork`, `chicken` or `fish`, otherwise `veg` |
+
+The nine valid values are `starters`, `fish`, `beef`, `pork`, `chicken`, `veg`,
+`sides`, `dips`, `baking` (plus `soft-drinks`). A recipe without `course` falls
+back to its section (starters → small plates, sides → sides, a meat or `veg`
+section → mains), so nothing goes missing — but it will likely land under the
+wrong heading. Always set `course` and `protein`.
+
+`category` is not used for grouping. Set it to the same value as `section`.
 
 ### The rest of the fields
 
