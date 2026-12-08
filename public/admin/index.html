@@ -22,7 +22,8 @@
                    font-weight:500; margin:2rem 0 0.75rem; }
 
   /* ---------- dashboard widgets ---------- */
-  .dash-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .dash-grid { margin-top: 1.5rem; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .slot { display: contents; }
   .widget {
     background: var(--warm-white);
     border: 1px solid var(--border);
@@ -98,14 +99,16 @@
   <h1>Dashboard</h1>
   <p class="sub">What's on, what's in season, and everything that changes the site.</p>
 
-  <p class="section-label">Right now</p>
+  <!-- One grid, in this order. Each slot is filled when its data arrives. -->
   <div class="dash-grid" id="dashGrid">
-    <div class="widget"><div class="widget-label">Loading…</div></div>
-  </div>
-
-  <p class="section-label">At home</p>
-  <div class="dash-grid" id="adminGrid">
-    <div class="widget"><div class="widget-label">Loading…</div></div>
+    <div class="slot" id="slot-bins"><div class="widget"><div class="widget-label">Bin day</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-shopping"><div class="widget"><div class="widget-label">Shopping list</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-weekend"><div class="widget"><div class="widget-label">This weekend</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-season"><div class="widget"><div class="widget-label">In season</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-foraging"><div class="widget"><div class="widget-label">Foraging</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-festivals"><div class="widget"><div class="widget-label">Coming up</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-cleaning"><div class="widget"><div class="widget-label">Cleaning list</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-storage"><div class="widget"><div class="widget-label">Storage watch</div><p class="widget-muted">Loading…</p></div></div>
   </div>
 
   <p class="section-label">Manage the site</p>
@@ -127,7 +130,7 @@
     </a>
     <a class="card" href="/admin/cleaning/">
       <h2>Cleaning list</h2>
-      <p>Inside and outside jobs. Tick them off and say who's doing what — Ben, Jodie or both.</p>
+      <p>Household jobs in categories you choose. Tick them off and say who's doing what — Ben, Jodie or both.</p>
       <span class="stat" id="cleanStat"></span>
     </a>
     <a class="card" href="/admin/trips/">
@@ -178,8 +181,10 @@
  * The Dashboard. The widgets pull live data from the recipe book and the
  * Farmer's Markets guide (fetch the page's HTML, lift a named const array
  * out of it — same approach as the Meal Builder and Food Storage pages), plus
- * bin day (/admin/api/bins), the cleaning list and the storage watch. Below
- * them are the cards for everything that changes the site.
+ * bin day (/admin/api/bins), the shopping list, the cleaning list and the
+ * storage watch. Order on the page, set by the slots in #dashGrid: bin day,
+ * shopping list, this weekend's markets, then the rest. Below them are the
+ * cards for everything that changes the site.
  *
  * This page is /admin/, behind the sign-in. Until December 2026 the widgets
  * were a separate page at /admin/dashboard/, which now redirects here.
@@ -486,10 +491,42 @@ function cleaningWidget(tasks) {
   const title = doneAll === total ? 'All done' : doneAll + ' of ' + total + ' done';
   return widget('Cleaning list', title, '<div class="clean-bar">' + bar + '</div>' + rows, foot);
 }
-/* Bin day, the cleaning list and the storage watch. */
+/* The shopping list (/admin/shopping/): what is still to buy, oldest first. */
+async function loadShopping() {
+  try {
+    const res = await fetch('/admin/api/shopping', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data) ? data : null;
+  } catch (e) { return null; }
+}
+function shoppingWidget(items) {
+  const foot = '<a href="/admin/shopping/">Open the shopping list</a>';
+  if (!items) return widget('Shopping list', null, '<p class="widget-muted">Could not load the shopping list.</p>', foot);
+  const toBuy = items.filter(i => !i.done);
+  if (!toBuy.length) return widget('Shopping list', 'Nothing to buy', '<p class="widget-muted">The list is empty.</p>', foot);
+  const shown = toBuy.slice(0, 12);
+  const body = '<div class="produce-list">'
+    + shown.map(i => '<span class="produce-chip">' + escapeHtml(i.name) + (i.qty ? ' <span style="color:var(--mid-grey)">' + escapeHtml(i.qty) + '</span>' : '') + '</span>').join('')
+    + (toBuy.length > shown.length ? '<span class="produce-chip">+' + (toBuy.length - shown.length) + ' more</span>' : '')
+    + '</div>';
+  return widget('Shopping list', toBuy.length + (toBuy.length === 1 ? ' thing' : ' things') + ' to buy', body, foot);
+}
+
+function fillSlot(id, html) {
+  const el = document.getElementById('slot-' + id);
+  if (el) el.innerHTML = html || '';
+}
+
+/* Bin day, the shopping list, the cleaning list and the storage watch. Each
+ * fills its own slot as soon as its data arrives. */
 async function renderAdmin() {
-  const [bins, storage, cleaning] = await Promise.all([loadBins(), loadStorage(), loadCleaning()]);
-  document.getElementById('adminGrid').innerHTML = [binsWidget(bins), cleaningWidget(cleaning), storageWidget(storage)].join('');
+  await Promise.all([
+    loadBins().then(d => fillSlot('bins', binsWidget(d))),
+    loadShopping().then(d => fillSlot('shopping', shoppingWidget(d))),
+    loadCleaning().then(d => fillSlot('cleaning', cleaningWidget(d))),
+    loadStorage().then(d => fillSlot('storage', storageWidget(d))),
+  ]);
 }
 
 /* ---- init ---- */
@@ -502,14 +539,10 @@ async function renderAdmin() {
   const month = now.getMonth() + 1;
   const monthName = MONTH_NAMES[month - 1];
 
-  const widgets = [
-    marketsWidget(markets),
-    seasonWidget(recipeData ? recipeData.seasonal : [], month, monthName, 'seasonal', 'In season'),
-    seasonWidget(recipeData ? recipeData.foraging : [], month, monthName, 'foraging', 'Foraging'),
-    festivalsWidget(markets),
-  ].filter(Boolean);
-
-  document.getElementById('dashGrid').innerHTML = widgets.join('');
+  fillSlot('weekend', marketsWidget(markets));
+  fillSlot('season', seasonWidget(recipeData ? recipeData.seasonal : [], month, monthName, 'seasonal', 'In season'));
+  fillSlot('foraging', seasonWidget(recipeData ? recipeData.foraging : [], month, monthName, 'foraging', 'Foraging'));
+  fillSlot('festivals', festivalsWidget(markets));
 })();
 </script>
 <script>

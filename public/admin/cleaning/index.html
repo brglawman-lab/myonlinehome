@@ -70,17 +70,25 @@
   .empty { padding:1rem 1.1rem; color:var(--mid-grey); font-style:italic; font-size:0.92rem; }
 
   /* ---- editing the list ---- */
-  .edit-row { display:flex; align-items:center; gap:0.4rem; padding:0.55rem 0.75rem; border-top:1px solid var(--border); }
+  .edit-row { display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; padding:0.55rem 0.75rem; border-top:1px solid var(--border); }
   .edit-row:first-child { border-top:none; }
-  .edit-row input { flex:1; min-width:0; font:inherit; font-size:0.95rem; border:1px solid rgba(45,74,62,0.25); border-radius:8px;
+  .edit-row select { flex:1; min-width:0; font:inherit; font-size:0.85rem; border:1px solid rgba(45,74,62,0.25); border-radius:8px;
+                     padding:0.4rem 0.5rem; background:#fff; color:var(--charcoal); }
+  .edit-row input { flex:1 1 100%; min-width:0; font:inherit; font-size:0.95rem; border:1px solid rgba(45,74,62,0.25); border-radius:8px;
                     padding:0.45rem 0.6rem; background:#fff; color:var(--charcoal); }
   .edit-row input:focus { outline:2px solid var(--sage); outline-offset:1px; }
   .icon-btn { flex:none; font:inherit; font-size:0.9rem; width:2.1rem; height:2.1rem; border-radius:8px; border:1px solid var(--border);
               background:#fff; color:var(--forest); cursor:pointer; }
   .icon-btn:disabled { opacity:0.35; cursor:default; }
   .edit-row .btn.danger { padding:0.3rem 0.7rem; }
-  .add-row { display:flex; gap:0.5rem; margin-top:0.6rem; }
-  .add-row input { flex:1; min-width:0; font:inherit; font-size:0.95rem; border:1px solid rgba(45,74,62,0.25); border-radius:999px;
+  .section-edit { display:flex; align-items:center; gap:0.4rem; margin:1.5rem 0 0.5rem; }
+  .section-edit input { flex:1; min-width:0; font-family:'Playfair Display',Georgia,serif; font-size:1.1rem; color:var(--forest);
+                        border:1px solid rgba(45,74,62,0.25); border-radius:8px; padding:0.35rem 0.6rem; background:#fff; }
+  .section-edit input:focus { outline:2px solid var(--sage); outline-offset:1px; }
+  .section-edit .btn.danger { padding:0.3rem 0.7rem; }
+  .add-section { margin-top:2rem; padding-top:1.25rem; border-top:1px solid var(--border); }
+  .add-row, .add-section { display:flex; gap:0.5rem; margin-top:0.6rem; }
+  .add-row input, .add-section input { flex:1; min-width:0; font:inherit; font-size:0.95rem; border:1px solid rgba(45,74,62,0.25); border-radius:999px;
                    padding:0.5rem 0.9rem; background:#fff; }
 
   .actions { display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1.5rem; align-items:center; }
@@ -126,8 +134,8 @@
 <script>
 /* ===========================================================================
  * Cleaning list. The jobs live in D1 (src/cleaning.js) so a tick on one
- * phone shows on the other. Each job sits in a section (Inside, Outside) and
- * has an owner — Ben, Jodie, both, or nobody yet. A tick stays until it is
+ * phone shows on the other. Each job sits in a category (Inside and Outside
+ * to start with; more can be added in "Edit the list") and has an owner — Ben, Jodie, both, or nobody yet. A tick stays until it is
  * unticked: "Untick everything" is the only reset, nothing clears on a
  * schedule. `doneOn` records the UK date it was ticked.
  *
@@ -140,8 +148,11 @@
 const CACHE_KEY = 'cleaning.tasks.v1';
 const PENDING_KEY = 'cleaning.pending.v1';
 const VIEW_KEY = 'cleaning.view.v1';
+const SECTIONS_KEY = 'cleaning.sections.v1';
+const PENDING_SECTIONS_KEY = 'cleaning.pendingSections.v1';
 const API = '/admin/api/cleaning';
-const SECTIONS = [['inside', 'Inside'], ['outside', 'Outside']]; // ids must match SECTIONS in src/cleaning.js
+/* Used only until the list has loaded once; must match DEFAULT_SECTIONS in src/cleaning.js. */
+const DEFAULT_SECTIONS = [{ id: 'inside', label: 'Inside', sort: 10 }, { id: 'outside', label: 'Outside', sort: 20 }];
 const OWNERS = [['ben', 'Ben'], ['both', 'Both'], ['jodie', 'Jodie']];
 const NAMES = { ben: 'Ben', jodie: 'Jodie', both: 'Ben and Jodie' };
 const COLOURS = { ben: 'var(--ben)', jodie: 'var(--jodie)', both: 'var(--both)', none: 'var(--sage)' };
@@ -159,23 +170,42 @@ function ukToday() {
 
 let tasks = readJson(CACHE_KEY, []);
 let pending = readJson(PENDING_KEY, {});      // id → the latest version of a row not yet saved
+let sections = readJson(SECTIONS_KEY, DEFAULT_SECTIONS);
+let pendingSections = readJson(PENDING_SECTIONS_KEY, {}); // the same, for categories
 let view = readJson(VIEW_KEY, 'all');
 let editing = false;
 let syncFailed = false;
 
 const isDone = (t) => !!t.doneOn;
-const sectionOf = (t) => SECTIONS.some(s => s[0] === t.section) ? t.section : 'inside';
+/* Categories in order. Never empty: with none at all the jobs need somewhere to go. */
+function liveSections() {
+  const l = sections.filter(s => !s.deleted).sort((a, b) => (a.sort - b.sort) || a.label.localeCompare(b.label));
+  return l.length ? l : DEFAULT_SECTIONS.slice(0, 1);
+}
+/* A job whose category has been removed shows under the first one. */
+function sectionOf(t) {
+  const l = liveSections();
+  return l.some(s => s.id === t.section) ? t.section : l[0].id;
+}
+const newId = (prefix) => prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const hasPending = () => Object.keys(pending).length + Object.keys(pendingSections).length > 0;
 const live = () => tasks.filter(t => !t.deleted).sort((a, b) => (a.sort - b.sort) || a.label.localeCompare(b.label));
 const inSection = (list, s) => list.filter(t => sectionOf(t) === s);
 /* A person's jobs include the ones they share. */
 const forPerson = (t, who) => t.owner === who || t.owner === 'both';
 
 /* Server rows, with anything still waiting to be sent laid over the top. */
-function merge(serverTasks) {
-  const byId = new Map(serverTasks.map(t => [t.id, t]));
+function merge(data) {
+  const byId = new Map((data.tasks || []).map(t => [t.id, t]));
   for (const id in pending) byId.set(id, pending[id]);
   tasks = Array.from(byId.values());
   writeJson(CACHE_KEY, tasks);
+  if (Array.isArray(data.sections)) {
+    const sById = new Map(data.sections.map(s => [s.id, s]));
+    for (const id in pendingSections) sById.set(id, pendingSections[id]);
+    sections = Array.from(sById.values());
+    writeJson(SECTIONS_KEY, sections);
+  }
 }
 
 /* quiet: don't redraw — used for renaming, where a redraw would rebuild the
@@ -184,10 +214,22 @@ function change(id, patch, quiet) {
   const t = tasks.find(x => x.id === id);
   if (!t) return;
   Object.assign(t, patch, { updatedAt: new Date().toISOString() });
-  if (!t.section) t.section = sectionOf(t);
+  t.section = sectionOf(t); // re-homes a job whose category has gone
   pending[id] = Object.assign({}, t);
   writeJson(PENDING_KEY, pending);
   writeJson(CACHE_KEY, tasks);
+  if (!quiet) render();
+  flush();
+}
+
+/* The same for a category. */
+function changeSection(id, patch, quiet) {
+  const s = sections.find(x => x.id === id);
+  if (!s) return;
+  Object.assign(s, patch, { updatedAt: new Date().toISOString() });
+  pendingSections[id] = Object.assign({}, s);
+  writeJson(PENDING_SECTIONS_KEY, pendingSections);
+  writeJson(SECTIONS_KEY, sections);
   if (!quiet) render();
   flush();
 }
@@ -196,15 +238,18 @@ let flushing = false, retryTimer = null;
 async function flush() {
   if (flushing) return;
   const rows = Object.values(pending);
-  if (!rows.length) { syncFailed = false; renderSync(); return; }
+  const sectionRows = Object.values(pendingSections);
+  if (!rows.length && !sectionRows.length) { syncFailed = false; renderSync(); return; }
   flushing = true;
   renderSync();
   try {
-    const data = await adminFetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(rows) });
+    const data = await adminFetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tasks: rows, sections: sectionRows }) });
     for (const r of rows) if (pending[r.id] && pending[r.id].updatedAt === r.updatedAt) delete pending[r.id];
+    for (const r of sectionRows) if (pendingSections[r.id] && pendingSections[r.id].updatedAt === r.updatedAt) delete pendingSections[r.id];
     writeJson(PENDING_KEY, pending);
+    writeJson(PENDING_SECTIONS_KEY, pendingSections);
     syncFailed = false;
-    if (!editing) { merge(data.tasks || []); render(); }
+    if (!editing) { merge(data); render(); }
   } catch (e) {
     syncFailed = true;
     clearTimeout(retryTimer);
@@ -212,7 +257,7 @@ async function flush() {
   } finally {
     flushing = false;
     renderSync();
-    if (!syncFailed && Object.keys(pending).length) flush(); // changed again while that was in flight
+    if (!syncFailed && hasPending()) flush(); // changed again while that was in flight
   }
 }
 
@@ -220,10 +265,10 @@ async function refresh() {
   if (editing || flushing) return;
   try {
     const data = await adminFetch(API, { cache: 'no-store' });
-    merge(data.tasks || []);
+    merge(data);
     render();
   } catch (e) { /* stay on the cached copy */ }
-  if (Object.keys(pending).length) flush();
+  if (hasPending()) flush();
 }
 
 /* ---------- drawing ---------- */
@@ -282,7 +327,8 @@ const ul = (items) => '<ul class="jobs">' + items.map(jobHtml).join('') + '</ul>
 function listHtml(list) {
   if (!list.length) return '<div class="jobs"><p class="empty">No jobs yet. Use “Edit the list” to add some.</p></div>';
   let html = '';
-  for (const [s, name] of SECTIONS) {
+  for (const sec of liveSections()) {
+    const s = sec.id, name = esc(sec.label);
     const all = inSection(list, s);
     if (!all.length) continue;
     let body;
@@ -302,19 +348,30 @@ function listHtml(list) {
 }
 
 function editHtml(list) {
-  return SECTIONS.map(([s, name]) => {
+  const secs = liveSections();
+  return secs.map((sec, si) => {
+    const s = sec.id, name = esc(sec.label);
     const items = inSection(list, s);
+    const options = (current) => secs.map(o => '<option value="' + esc(o.id) + '"' + (o.id === current ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('');
     const rows = items.map((t, i) =>
       '<div class="edit-row" data-id="' + esc(t.id) + '">'
       + '<input type="text" maxlength="120" value="' + esc(t.label) + '" aria-label="Job name">'
+      + '<select aria-label="Category for ' + esc(t.label) + '">' + options(s) + '</select>'
       + '<button type="button" class="icon-btn" data-move="-1" aria-label="Move up"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>'
       + '<button type="button" class="icon-btn" data-move="1" aria-label="Move down"' + (i === items.length - 1 ? ' disabled' : '') + '>&darr;</button>'
       + '<button type="button" class="btn danger small" data-remove>Remove</button></div>').join('');
-    return '<div class="section-head"><h2>' + name + '</h2></div>'
-      + '<div class="jobs">' + (rows || '<p class="empty">Nothing in this section.</p>') + '</div>'
-      + '<form class="add-row" data-section="' + s + '"><input type="text" maxlength="120" placeholder="Add a job to ' + name + '…" aria-label="New job in ' + name + '">'
+    return '<div class="section-edit" data-section="' + esc(s) + '">'
+      + '<input type="text" maxlength="40" value="' + name + '" aria-label="Category name">'
+      + '<button type="button" class="icon-btn" data-move-section="-1" aria-label="Move category up"' + (si === 0 ? ' disabled' : '') + '>&uarr;</button>'
+      + '<button type="button" class="icon-btn" data-move-section="1" aria-label="Move category down"' + (si === secs.length - 1 ? ' disabled' : '') + '>&darr;</button>'
+      + (secs.length > 1 ? '<button type="button" class="btn danger small" data-remove-section>Remove</button>' : '')
+      + '</div>'
+      + '<div class="jobs">' + (rows || '<p class="empty">Nothing in this category.</p>') + '</div>'
+      + '<form class="add-row" data-section="' + esc(s) + '"><input type="text" maxlength="120" placeholder="Add a job to ' + name + '…" aria-label="New job in ' + name + '">'
       + '<button class="btn" type="submit">Add</button></form>';
-  }).join('');
+  }).join('')
+    + '<form class="add-section"><input type="text" maxlength="40" placeholder="New category, e.g. Car" aria-label="New category">'
+    + '<button class="btn" type="submit">Add category</button></form>';
 }
 
 function renderActions(list) {
@@ -328,8 +385,7 @@ function renderActions(list) {
 
 function renderSync() {
   const el = document.getElementById('sync');
-  const n = Object.keys(pending).length;
-  if (!n) { el.hidden = true; return; }
+  if (!hasPending()) { el.hidden = true; return; }
   el.hidden = false;
   el.className = 'sync' + (syncFailed ? ' err' : '');
   el.textContent = syncFailed ? (navigator.onLine === false ? 'Offline — will save when you’re back' : 'Not saved yet — retrying') : 'Saving…';
@@ -352,6 +408,21 @@ document.getElementById('list').addEventListener('change', (e) => {
     const label = e.target.value.trim();
     if (label) change(row.dataset.id, { label }, true);
     else { const t = tasks.find(x => x.id === row.dataset.id); if (t) e.target.value = t.label; }
+    return;
+  }
+  if (row && e.target.tagName === 'SELECT') {
+    // Move the job to the end of the category it now belongs to.
+    const to = e.target.value;
+    const there = inSection(live(), to);
+    change(row.dataset.id, { section: to, sort: (there.length ? Math.max(...there.map(t => t.sort)) : liveSections().findIndex(x => x.id === to) * 1000) + 10 });
+    return;
+  }
+  const head = e.target.closest('.section-edit');
+  if (head && e.target.tagName === 'INPUT') {
+    const label = e.target.value.trim();
+    const sec = sections.find(x => x.id === head.dataset.section);
+    if (label) changeSection(head.dataset.section, { label }, true);
+    else if (sec) e.target.value = sec.label;
   }
 });
 
@@ -364,6 +435,31 @@ document.getElementById('list').addEventListener('click', (e) => {
     change(id, { owner: t && t.owner === o ? null : o });
     return;
   }
+  const head = e.target.closest('.section-edit');
+  if (head) {
+    const secs = liveSections();
+    const i = secs.findIndex(x => x.id === head.dataset.section);
+    const mv = e.target.closest('[data-move-section]');
+    if (mv) {
+      const j = i + Number(mv.dataset.moveSection);
+      if (i < 0 || j < 0 || j >= secs.length) return;
+      secs.forEach((x, k) => { x._sort = (k + 1) * 10; });
+      [secs[i]._sort, secs[j]._sort] = [secs[j]._sort, secs[i]._sort];
+      for (const x of secs) { const n = x._sort; delete x._sort; if (x.sort !== n) changeSection(x.id, { sort: n }); }
+      return;
+    }
+    const rmSec = e.target.closest('[data-remove-section]');
+    if (rmSec) {
+      if (inSection(live(), head.dataset.section).length) {
+        // Only an empty category can go, so no job is ever removed by accident.
+        rmSec.textContent = 'Move or remove its jobs first';
+        setTimeout(() => { rmSec.textContent = 'Remove'; }, 2500);
+        return;
+      }
+      confirmClick(rmSec, 'Remove?', () => changeSection(head.dataset.section, { deleted: true }));
+    }
+    return;
+  }
   const row = e.target.closest('.edit-row');
   if (!row) return;
   const moveBtn = e.target.closest('[data-move]');
@@ -374,7 +470,7 @@ document.getElementById('list').addEventListener('click', (e) => {
     const j = i + Number(moveBtn.dataset.move);
     if (i < 0 || j < 0 || j >= list.length) return;
     // Renumber the section so the order is unambiguous, then save what moved.
-    const base = SECTIONS.findIndex(s => s[0] === sectionOf(me)) * 1000;
+    const base = liveSections().findIndex(s => s.id === sectionOf(me)) * 1000;
     list.forEach((t, k) => { t._sort = base + (k + 1) * 10; });
     [list[i]._sort, list[j]._sort] = [list[j]._sort, list[i]._sort];
     for (const t of list) { const s = t._sort; delete t._sort; if (t.sort !== s) change(t.id, { sort: s }); }
@@ -385,6 +481,19 @@ document.getElementById('list').addEventListener('click', (e) => {
 });
 
 document.getElementById('list').addEventListener('submit', (e) => {
+  const secForm = e.target.closest('form.add-section');
+  if (secForm) {
+    e.preventDefault();
+    const label = secForm.querySelector('input').value.trim();
+    if (!label) return;
+    const secs = liveSections();
+    const id = newId('sec-');
+    sections.push({ id, label, sort: (secs.length ? Math.max(...secs.map(x => x.sort)) : 0) + 10 });
+    changeSection(id, {});
+    const input = document.querySelector('form.add-row[data-section="' + id + '"] input');
+    if (input) input.focus(); // straight on to adding its first job
+    return;
+  }
   const form = e.target.closest('form.add-row');
   if (!form) return;
   e.preventDefault();
@@ -392,7 +501,7 @@ document.getElementById('list').addEventListener('submit', (e) => {
   const label = form.querySelector('input').value.trim();
   if (!label) return;
   const items = inSection(live(), section);
-  const id = 'job-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const id = newId('job-');
   tasks.push({ id, label, section, owner: null, doneOn: null, sort: (items.length ? Math.max(...items.map(t => t.sort)) : 0) + 10 });
   change(id, {});
   const again = document.querySelector('form.add-row[data-section="' + section + '"] input');

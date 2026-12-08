@@ -28,7 +28,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/contact/` | Contact form. Messages are stored in D1 (`contact_messages`) and read at `/admin/messages/` — no email address is published | authored here |
 | `/admin/sitemap/` | Site map — every page and endpoint grouped by who can reach it, with a link checker. Signed in only (it was public at `/sitemap/` until October 2026). **Add new pages to its list** | authored here |
 | `/signin/` | Sign-in for the owner. A normal username/password form so Chrome's password manager saves it, plus the Credential Management API so Chrome signs straight in next time. Goes to `/admin/` | authored here |
-| `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. Live widgets first (markets this weekend, in season, foraging, festivals, bin day, the cleaning list, the storage watch), then cards for **Photos** (`/admin/photos/` — upload to and remove from the gallery), **Recipes** (`/admin/recipes/` — delete here; add and edit open the recipe book's own form), the **Shopping list** (`/admin/shopping/`), the **Cleaning list** (`/admin/cleaning/`), the **Room storage tracker** (`/admin/storage/`), **Messages** (`/admin/messages/`) and **The Cookbook** (`/admin/cookbook/`). The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
+| `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. Live widgets first, in this order: bin day, the shopping list, markets this weekend, in season, foraging, festivals, the cleaning list, the storage watch, then cards for **Photos** (`/admin/photos/` — upload to and remove from the gallery), **Recipes** (`/admin/recipes/` — delete here; add and edit open the recipe book's own form), the **Shopping list** (`/admin/shopping/`), the **Cleaning list** (`/admin/cleaning/`), the **Room storage tracker** (`/admin/storage/`), **Messages** (`/admin/messages/`) and **The Cookbook** (`/admin/cookbook/`). The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
 | `/privacy/` | Privacy notice. Update it if the site starts collecting anything new or loads a new third-party service | authored here |
 | `/admin/trips/` | Trip planning — checklists for trips away. `/admin/trips/` lists them; `/admin/trips/?t=<trip>` opens one: sections, to-dos (tick, note, "Who?") and reference notes. Everything is in D1 (`trip_items`); no trip's details are in this repository. Behind the sign-in | authored here |
 | `/admin/minigolf/` | Mini golf scorecard — players and number of holes are editable (defaults: Ben and Constance, 6 holes); strokes per hole, running totals, leader, result, last 10 games. Kept in the browser's localStorage (`minigolf.v1`) — no database. Behind the sign-in | authored here |
@@ -64,8 +64,8 @@ as-is.
     GET  /api/session                    public — {signedIn, configured}
     GET  /api/bar-stock                  public — {have: [item ids], updatedAt}
     POST /admin/api/bar-stock            signed in — {set: {itemId: true|false}}
-    GET  /admin/api/cleaning             signed in — {tasks}: the cleaning list
-    POST /admin/api/cleaning             signed in — save jobs (newest change wins)
+    GET  /admin/api/cleaning             signed in — {tasks, sections}: the cleaning list and its categories
+    POST /admin/api/cleaning             signed in — save {tasks, sections} (newest change wins)
     GET  /admin/api/trips                signed in — {trips}: each trip's title and progress
     GET  /admin/api/trips/:trip          signed in — {items}: one trip
     POST /admin/api/trips/:trip          signed in — save items (newest change wins)
@@ -181,8 +181,13 @@ cookbook. Photo files are committed under `public/recipes/photos/` (about
 array in the existing `image` column, so no migration was needed; a database
 row with no photos of its own keeps the photos listed in the file.
 
-**Cleaning list.** `/admin/cleaning/` (`src/cleaning.js`, D1 `cleaning_tasks`)
-has two sections, Inside and Outside. Each job has an owner — Ben, Jodie,
+**Cleaning list.** `/admin/cleaning/` (`src/cleaning.js`, D1 `cleaning_tasks` and
+`cleaning_sections`) groups jobs into categories. Inside and Outside are the
+starting two (`DEFAULT_SECTIONS`); "Edit the list" adds, renames, reorders and
+removes categories and moves a job between them with a drop-down. Only an
+empty category can be removed; a job whose category has gone (removed on
+another phone) shows under the first one and moves there when next changed.
+Each job has an owner — Ben, Jodie,
 both, or nobody yet — and a `doneOn` date (the UK date it was ticked). Ticks
 stay until someone presses "Untick everything"; nothing resets on a schedule,
 and owners are kept through a reset. The Everyone / Ben / Jodie switch at the
@@ -192,7 +197,7 @@ list: local copy, queued changes, newest change wins. The starting jobs are
 `DEFAULT_TASKS` in `src/cleaning.js`, written with INSERT OR IGNORE on first
 use — adding a line there adds that job to the live list on the next deploy,
 and a job removed on the page stays removed (deletes are soft). The
-dashboard's "At home" section and the `/admin/` card show progress.
+dashboard's Cleaning list widget and the `/admin/` card show progress.
 
 **Trip planning.** `/admin/trips/` (`src/trips.js`, D1 `trip_items`, keyed by
 trip and id). A trip is rows of four kinds: one `title`, `section` headings,

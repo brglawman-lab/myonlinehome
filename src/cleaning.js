@@ -1,9 +1,16 @@
 /* The cleaning list at /admin/cleaning/.
  *
- *   GET  /admin/api/cleaning   signed in — {tasks: [...]}
- *   POST /admin/api/cleaning   signed in — save tasks (array of rows, newest change wins)
+ *   GET  /admin/api/cleaning   signed in — {tasks: [...], sections: [...]}
+ *   POST /admin/api/cleaning   signed in — save, newest change wins. Body is
+ *        either an array of job rows (pages from before categories) or
+ *        {tasks: [...], sections: [...]}, either part optional.
  *
- * One row per job. `section` is "inside" or "outside". `owner` is "ben",
+ * Categories ("sections") live in cleaning_sections: {id, label, sort}. Inside
+ * and Outside are the starting two; more are added on the page, and can be
+ * renamed, reordered or removed there. The page only lets an empty category
+ * be removed; a job whose category has gone is shown under the first one.
+ *
+ * One row per job. `section` is the id of its category. `owner` is "ben",
  * "jodie", "both" or null (nobody yet). `doneOn` is the UK date the job was
  * ticked (YYYY-MM-DD), or null. Ticks stay until someone unticks them — the
  * page's "Untick everything" button is the only reset.
@@ -40,8 +47,13 @@ const DEFAULT_TASKS = [
   ["clear-drains", "Clear the drains", "outside", 260],
 ];
 
+const DEFAULT_SECTIONS = [
+  // [id, label, sort]
+  ["inside", "Inside", 10],
+  ["outside", "Outside", 20],
+];
+
 const OWNERS = ["ben", "jodie", "both"];
-const SECTIONS = ["inside", "outside"];
 const ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const noDb = () => json({ error: "No database bound. See db/SETUP.md." }, 503);
@@ -67,15 +79,32 @@ async function ensureTable(env) {
   if (!(cols || []).some((c) => c.name === "section")) {
     await env.DB.prepare(`ALTER TABLE cleaning_tasks ADD COLUMN section TEXT NOT NULL DEFAULT 'inside'`).run();
   }
+  // Categories, added 8 December 2026.
+  await env.DB.prepare(
+    `CREATE TABLE IF NOT EXISTS cleaning_sections (
+       id          TEXT PRIMARY KEY,
+       label       TEXT NOT NULL,
+       sort        INTEGER NOT NULL DEFAULT 0,
+       updated_at  TEXT NOT NULL,
+       deleted_at  TEXT
+     )`
+  ).run();
   // Stamped long ago, so the first change from any phone wins even if its
   // clock runs a little behind the server's.
   const seeded = "2000-01-01T00:00:00.000Z";
-  await env.DB.batch(DEFAULT_TASKS.map(([id, label, section, sort]) =>
-    env.DB.prepare(
-      `INSERT OR IGNORE INTO cleaning_tasks (id, label, owner, done_on, sort, updated_at, section)
-       VALUES (?1, ?2, NULL, NULL, ?3, ?4, ?5)`
-    ).bind(id, label, sort, seeded, section)
-  ));
+  await env.DB.batch([
+    ...DEFAULT_SECTIONS.map(([id, label, sort]) =>
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO cleaning_sections (id, label, sort, updated_at) VALUES (?1, ?2, ?3, ?4)`
+      ).bind(id, label, sort, seeded)
+    ),
+    ...DEFAULT_TASKS.map(([id, label, section, sort]) =>
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO cleaning_tasks (id, label, owner, done_on, sort, updated_at, section)
+         VALUES (?1, ?2, NULL, NULL, ?3, ?4, ?5)`
+      ).bind(id, label, sort, seeded, section)
+    ),
+  ]);
   tableReady = true;
 }
 
@@ -89,11 +118,21 @@ async function liveTasks(env) {
   }));
 }
 
+async function liveSections(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, label, sort, updated_at FROM cleaning_sections
+     WHERE deleted_at IS NULL ORDER BY sort, label`
+  ).all();
+  return (results || []).map((r) => ({ id: r.id, label: r.label, sort: r.sort, updatedAt: r.updated_at }));
+}
+
+const everything = async (env) => ({ tasks: await liveTasks(env), sections: await liveSections(env) });
+
 export async function listCleaning(request, env) {
   if (!authed(request)) return json({ error: "Not signed in" }, 401);
   if (!env.DB) return noDb();
   await ensureTable(env);
-  return json({ tasks: await liveTasks(env) });
+  return json(await everything(env));
 }
 
 export async function saveCleaning(request, env) {
@@ -101,8 +140,10 @@ export async function saveCleaning(request, env) {
   if (!env.DB) return noDb();
   let body;
   try { body = await request.json(); } catch { return json({ error: "Body must be JSON" }, 400); }
-  const rows = Array.isArray(body) ? body : [body];
-  if (rows.length > 200) return json({ error: "Too many jobs in one request" }, 413);
+  // An array is jobs only — what pages from before categories send.
+  const rows = Array.isArray(body) ? body : Array.isArray(body && body.tasks) ? body.tasks : [];
+  const sectionRows = !Array.isArray(body) && Array.isArray(body && body.sections) ? body.sections : [];
+  if (rows.length > 200 || sectionRows.length > 50) return json({ error: "Too many changes in one request" }, 413);
 
   await ensureTable(env);
   const now = new Date().toISOString();
@@ -117,13 +158,28 @@ export async function saveCleaning(request, env) {
        section = CASE WHEN ?8 IS NULL THEN cleaning_tasks.section ELSE excluded.section END
      WHERE excluded.updated_at >= cleaning_tasks.updated_at`
   );
+  const sectionStmt = env.DB.prepare(
+    `INSERT INTO cleaning_sections (id, label, sort, updated_at, deleted_at)
+     VALUES (?1, ?2, ?3, ?4, ?5)
+     ON CONFLICT(id) DO UPDATE SET
+       label = excluded.label, sort = excluded.sort, updated_at = excluded.updated_at, deleted_at = excluded.deleted_at
+     WHERE excluded.updated_at >= cleaning_sections.updated_at`
+  );
   const batch = [];
+  for (const r of sectionRows) {
+    const id = r && typeof r.id === "string" ? r.id : "";
+    const label = clip(r && r.label, 40);
+    if (!ID.test(id) || !label) return json({ error: "Each category needs an id and a name" }, 400);
+    const sort = Number.isFinite(r.sort) ? Math.round(r.sort) : 0;
+    const updated = typeof r.updatedAt === "string" && r.updatedAt <= now ? r.updatedAt : now;
+    batch.push(sectionStmt.bind(id, label, sort, updated, r.deleted ? updated : null));
+  }
   for (const r of rows) {
     const id = r && typeof r.id === "string" ? r.id : "";
     const label = clip(r && r.label, 120);
     if (!ID.test(id) || !label) return json({ error: "Each job needs an id and a name" }, 400);
     const owner = OWNERS.includes(r.owner) ? r.owner : null;
-    const section = SECTIONS.includes(r.section) ? r.section : null;
+    const section = typeof r.section === "string" && ID.test(r.section) ? r.section : null;
     const doneOn = typeof r.doneOn === "string" && DAY.test(r.doneOn) ? r.doneOn : null;
     const sort = Number.isFinite(r.sort) ? Math.round(r.sort) : 0;
     // A clock that runs fast must not be able to lock a row against later changes.
@@ -131,5 +187,5 @@ export async function saveCleaning(request, env) {
     batch.push(stmt.bind(id, label, owner, doneOn, sort, updated, r.deleted ? updated : null, section));
   }
   if (batch.length) await env.DB.batch(batch);
-  return json({ saved: batch.length, tasks: await liveTasks(env) });
+  return json({ saved: batch.length, ...(await everything(env)) });
 }

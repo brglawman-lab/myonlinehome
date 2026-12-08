@@ -179,8 +179,8 @@ CREATE TABLE IF NOT EXISTS site_settings (
 
 -- The cleaning list at /admin/cleaning/ (src/cleaning.js). Also created by
 -- the Worker on first use, which adds the starting jobs (INSERT OR IGNORE) and
--- adds `section` to a table made before sections existed. section: 'inside'
--- or 'outside'. owner: 'ben', 'jodie', 'both' or NULL. done_on: the UK date the
+-- adds `section` to a table made before sections existed. section: a
+-- cleaning_sections id ('inside', 'outside' or one added on the page). owner: 'ben', 'jodie', 'both' or NULL. done_on: the UK date the
 -- job was ticked; ticks stay until unticked on the page. Soft deletes.
 CREATE TABLE IF NOT EXISTS cleaning_tasks (
   id          TEXT PRIMARY KEY,
@@ -191,6 +191,17 @@ CREATE TABLE IF NOT EXISTS cleaning_tasks (
   updated_at  TEXT NOT NULL,
   deleted_at  TEXT,
   section     TEXT NOT NULL DEFAULT 'inside'
+);
+
+-- The cleaning list's categories (December 2026). Also created by the Worker,
+-- which adds Inside and Outside (INSERT OR IGNORE). cleaning_tasks.section
+-- holds a category id. Soft deletes; the page only removes empty categories.
+CREATE TABLE IF NOT EXISTS cleaning_sections (
+  id          TEXT PRIMARY KEY,
+  label       TEXT NOT NULL,
+  sort        INTEGER NOT NULL DEFAULT 0,
+  updated_at  TEXT NOT NULL,
+  deleted_at  TEXT
 );
 
 -- Bar stock for /recipes/bar-stock/ and the guest cocktail menu
