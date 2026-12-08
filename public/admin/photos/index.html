@@ -301,7 +301,7 @@ function renderDrafts() {
       + allTags.concat(extraTags).map(t => '<label><input type="checkbox" ' + (f.tags.includes(t) ? 'checked ' : '') + 'onchange="toggleTag(\'' + d.id + '\', \'' + esc(t) + '\', this.checked)"><span>' + esc(tagLabel(t)) + '</span></label>').join('')
       + '<label onclick="newTag(event, \'' + d.id + '\')"><span>+ New tag</span></label>'
       + '</div>'
-      + '<div class="grid2">' + field(d, 'location', 'Location', 'e.g. Bempton Cliffs, East Yorkshire', true) + field(d, 'date', 'Date', '', true, 'date') + '</div>'
+      + '<div class="grid2">' + field(d, 'location', 'Location', 'e.g. Bempton Cliffs', true) + field(d, 'date', 'Date', '', true, 'date') + '</div>'
       + field(d, 'camera', 'Camera', '', true)
       + '<label class="f" for="caption-' + d.id + '">Caption <span class="opt">(optional)</span></label>'
       + '<textarea class="f" id="caption-' + d.id + '" placeholder="One plain sentence about what\'s in the frame." oninput="setField(\'' + d.id + '\', \'caption\', this.value)">' + esc(f.caption) + '</textarea>'

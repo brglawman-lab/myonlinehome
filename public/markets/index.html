@@ -602,7 +602,7 @@ transition:background .15s ease,color .15s ease}
   <h1 class="site-logo-text">UK&nbsp;Food&nbsp;Markets</h1>
 
   <p class="header-blurb">
-    Farmers markets across the UK, and food festivals around West Yorkshire.
+    Farmers markets across the UK, plus a selection of food festivals.
   </p>
 
 </header>
@@ -642,7 +642,7 @@ transition:background .15s ease,color .15s ease}
 <!-- ======= UPCOMING ======= -->
 <div id="tab-upcoming" class="tab-panel active">
   <div class="data-note">
-    <strong>Data confidence:</strong> West Yorkshire dates are checked against organisers' own websites. Elsewhere in the UK, dates are worked out from each market's usual pattern (say, "2nd Saturday"), so always tap "Check dates" before travelling.
+    <strong>Data confidence:</strong> Some markets' dates are checked against organisers' own websites. For the rest, dates are worked out from each market's usual pattern (say, "2nd Saturday"), so always tap "Check dates" before travelling.
   </div>
   <div id="upcoming-list"></div>
 </div>
@@ -666,7 +666,7 @@ transition:background .15s ease,color .15s ease}
 
 <!-- ======= FESTIVALS ======= -->
 <div id="tab-markets" class="tab-panel">
-  <div class="data-note">Food and drink festivals are listed for West Yorkshire and nearby only, for now.</div>
+  <div class="data-note">Food and drink festivals are a hand-picked selection, not a full UK list, for now.</div>
   <div id="markets-list"></div>
 </div>
 
@@ -674,7 +674,7 @@ transition:background .15s ease,color .15s ease}
 <div id="tab-about" class="tab-panel">
   <div class="prose-panel">
     <h2>About UK Food Markets</h2>
-    <p>A guide to farmers markets across the UK, built so you can answer "is there a market this weekend?" in two taps, without trawling half a dozen organiser websites. It started as a West Yorkshire guide, and those markets, along with the region's food festivals, are still checked by hand against each organiser's own site.</p>
+    <p>A guide to farmers markets across the UK, built so you can answer "is there a market this weekend?" in two taps, without trawling half a dozen organiser websites. It started as a local guide, and those markets, along with a selection of food festivals, are still checked by hand against each organiser's own site.</p>
     <p>The rest of the UK comes from regional directories, council pages and market groups, collected in November 2026. For those markets the page works out dates from the usual pattern ("2nd Saturday", "every Friday"), and a few are listed without dates because their source didn't give a reliable schedule. Schedules change, so always confirm before travelling. Every market has a "Check dates" button that links to the organiser or the source it came from.</p>
     <p>This is a personal project, not an official directory. Spotted something wrong, or know a market or festival that should be on here? Drop a line via Contact.</p>
     <p style="font-size:0.78rem;color:var(--mid-grey)">A note on privacy: when you enter a postcode, it's looked up via <a href="https://postcodes.io" target="_blank" rel="noopener">postcodes.io</a>, a free public-data service. The site itself has no analytics or tracking.</p>
@@ -1633,7 +1633,7 @@ function syncLocationUI() {
   const notice = document.getElementById('scope-notice');
   const nearby = marketsInRange().filter(m => m.eventType === 'farmers-market').length;
   if (ukLoaded && nearby === 0) {
-    notice.innerHTML = `<strong>Nothing on our list within ${userRadius} miles.</strong> Try a bigger radius. Coverage outside West Yorkshire has gaps, so if you know a market we're missing, tell us via Contact.`;
+    notice.innerHTML = `<strong>Nothing on our list within ${userRadius} miles.</strong> Try a bigger radius. Coverage has gaps, so if you know a market we're missing, tell us via Contact.`;
     notice.style.display = 'block';
   } else {
     notice.style.display = 'none';
