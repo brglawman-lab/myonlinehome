@@ -965,6 +965,123 @@ const DISHES = [
   },
 },
 
+/* --------------------------------------------------------------------- */
+{
+  id: 'glazed-gammon',
+  bookId: 'slow-cooker-glazed-gammon',
+  section: 'pork',
+  category: 'pork',
+  course: 'main',
+  protein: 'pork',
+  bookTitle: 'Slow cooker gammon with honey and mustard glaze',
+  bookDescription: 'Gammon cooked low and slow in cola, then skinned, scored and glazed in a hot oven until dark and sticky — developed in Benicity Cloake.',
+  short: 'Glazed gammon',
+  sub: 'A whole glazed ham without a 240°C oven',
+  title: 'How to make the perfect glazed gammon',
+  standfirst: 'Gammon is the raw cured leg; once it is cooked it is ham. Every recipe does the same two things: cook the joint gently in liquid until it is done, then strip the skin and glaze the fat in a hot oven. The famous versions glaze at 240°C. This one has to work in a conventional oven that tops out at 220°C and drops when the tin goes in, so the slow cooker does the cooking and the oven only has to colour the glaze.',
+  contenders: [
+    { who: 'Nigella Lawson', url: 'https://nigella.com/recipes/ham-in-coca-cola', gist: 'Ham in Coca-Cola: a 2kg mild-cure gammon simmered on the hob in 2 litres of cola with a halved onion, about an hour per kilo. Glazed with black treacle, English mustard powder and demerara, studded with cloves, 10 minutes at 240°C.' },
+    { who: 'Nigella Lawson, Ask Nigella', url: 'https://www.nigella.com/ask/how-should-i-adjust-the-recipe-to-make-a-small-ham-in-coca-cola', gist: 'For a smaller joint, keep to about an hour per kilo and add 15 minutes if it is fridge-cold. Check it has reached 75°C inside. The glaze time stays the same whatever the size, and treacle caramelises at a lower heat than sugar.' },
+    { who: 'olive magazine', url: 'https://www.olivemagazine.com/recipes/meat-and-poultry/slow-cooker-gammon-in-cider', gist: 'A 1.5kg joint on low for 4 hours with 400ml dry cider, carrot, celery, onion and peppercorns. Glazed with wholegrain mustard and honey for 30 minutes at 190°C.' },
+    { who: 'Taming Twins', url: 'https://www.tamingtwins.com/wprm_print/slow-cooker-gammon-best-ever-ham', gist: 'A 2kg joint in cider and apple juice with mixed spice, 6–8 hours on low. Drenched in honey, patted with dark brown sugar and mustard powder, then 30 minutes at 220°C until just blackening at the edges.' },
+  ],
+  sections: [
+    { h: 'The joint',
+      body: "<p>Buy a raw, boneless, unsmoked gammon joint. Nigella uses a mild cure, which she says needs no soaking, and most supermarket and butcher joints are now cured mildly enough to go straight in. Check the label anyway: if it says to soak, leave it in cold water in the fridge overnight. If you are unsure, taste a little of the cooking liquid at the end — that tells you how salty the joint was.</p><p>Size is about appetite, not technique. About 275g of raw joint per person gives four generous plates from 1.1kg. Raw gammon is also much cheaper than the same weight of ready-cooked ham.</p>",
+      verdict: 'A raw, boneless, unsmoked joint, about 1.1kg for four. Soak only if the label says so.' },
+    { h: 'The cooking liquid',
+      body: "<p>Cola is the famous one. Nigella's version turned a novelty into a standard, and the sugar and spice in the cola take the edge off the salt. Cider and apple juice do much the same with a fruitier finish; olive uses dry cider, Taming Twins a mix of cider and apple juice. Plain water works too, but gives the least back.</p><p>Whatever the liquid, use the full-sugar kind. Diet cola goes bitter when it is cooked for hours.</p>",
+      verdict: 'Full-sugar cola, or cloudy apple juice for a fruitier ham. An onion, bay and peppercorns alongside.' },
+    { h: 'Slow cooker or hob',
+      body: "<p>On the hob, Nigella simmers at about an hour per kilo. In a slow cooker on low, olive gives a 1.5kg joint 4 hours and Taming Twins gives a 2kg joint 6–8. The slow cooker takes longer but needs no watching, keeps the meat very moist, and leaves the hob and oven free on the day. Either way, the thermometer decides: the thickest part should read at least 71°C, and Nigella suggests 75°C.</p><p>A cooked joint keeps well. Cook it the day before, cool it in the fridge, then glaze it from cold on the day with an extra 10 minutes in the oven.</p>",
+      verdict: 'Slow cooker on low, about 5 hours for 1.1kg, until at least 71°C in the middle.' },
+    { h: 'The glaze, in a cooler oven',
+      body: "<p>The glaze only has to melt and caramelise, so how hot the oven gets matters more than how long the ham stays in. Nigella's 240°C turns a treacle glaze black and bubbling in 10 minutes. Olive and Taming Twins use 190–220°C for 30 minutes, which any oven can manage.</p><p>In an oven that maxes out around 220°C and drops when the tin goes in, preheat it fully for 30 minutes and glaze at 200°C in two coats: half the glaze for 15 minutes, the rest for another 10. A honey, Dijon and brown sugar glaze is the crowd-pleaser. Nigella's treacle glaze darkens faster at a lower heat, so it suits a cooler oven well. Either way, a blowtorch fixes any pale patches in seconds.</p>",
+      verdict: 'Fully preheated to 200°C, two coats over about 25 minutes. Honey and mustard by default, treacle for a darker crust, blowtorch for the last of the colour.' },
+  ],
+  verdictIntro: 'The verdict, built to your effort level. Pick a starting point, then change any choice — the ingredients and method rewrite themselves.',
+  closing: 'Cola or apple juice? Honey or treacle? And does anyone ever really need the cloves?',
+  baseServes: 4,
+  servesChoices: [4, 6, 8],
+  servesLabel: (n) => n + ' people',
+  presets: [
+    { id: 'easy', label: 'Easy', sub: 'about 6 hrs, mostly unattended', values: { cloves: 'no', finish: 'oven' }, note: 'Slow cooker, then one glaze in the oven. Nothing to fiddle with.' },
+    { id: 'proper', label: 'Proper', sub: 'about 6 hrs, mostly unattended', values: { cloves: 'yes', finish: 'oven' }, note: 'Scored fat studded with cloves, glazed in two coats.' },
+    { id: 'full', label: 'Full Benicity', sub: 'about 6 hrs, mostly unattended', values: { cloves: 'yes', finish: 'torch' }, note: 'As Proper, with the blowtorch run over the glaze at the end for a deeper, more even crust.' },
+  ],
+  defaultPreset: 'proper',
+  options: [
+    { id: 'liquid', name: 'Cooking liquid', choices: [
+      { id: 'cola',  label: 'Cola', note: 'Full-sugar, never diet. Sweet and lightly spiced, the classic.' },
+      { id: 'apple', label: 'Cloudy apple juice', note: 'Fruitier and a little lighter. Cider works the same way.' },
+    ]},
+    { id: 'glaze', name: 'The glaze', choices: [
+      { id: 'honey',   label: 'Honey and mustard', note: 'Honey, Dijon and soft brown sugar. Sticky and golden, the crowd-pleaser.' },
+      { id: 'treacle', label: 'Treacle and mustard', note: 'After Nigella: black treacle, English mustard and demerara. Darker and more bitter-sweet, and it colours faster in a cooler oven.' },
+    ]},
+    { id: 'cloves', name: 'Cloves in the fat?', choices: [
+      { id: 'yes', label: 'Yes', note: 'One in each diamond of the scored fat. Looks the part and scents the glaze.' },
+      { id: 'no',  label: 'No', note: 'Just score the fat. Nobody has to pick cloves out of their slice.' },
+    ]},
+    { id: 'finish', name: 'Finishing the glaze', choices: [
+      { id: 'oven',  label: 'Oven only', note: 'Two coats at 200°C. Torch any pale patches if you need to.' },
+      { id: 'torch', label: 'Oven, then blowtorch', note: 'A pass with the blowtorch over the whole glaze for an even, dark crust.' },
+    ]},
+  ],
+  build(o, q) {
+    const ing = [], steps = [], notes = [];
+    const kg = Math.round(1.1 * q.k * 10) / 10;
+    const slowHrs = Math.round((4 + kg) * 2) / 2;                 // 1.1kg → 5 hrs, 1.7kg → 5½, 2.2kg → 6
+    const hrsText = Number.isInteger(slowHrs) ? String(slowHrs) : Math.floor(slowHrs) + '½';
+    const litres = Math.round(q.k * 2) / 2;
+    let mins = slowHrs * 60 + 70, effort = 1;   // slow cook, then skin and score, glaze, rest
+    const liquid = o.liquid === 'cola' ? 'full-sugar cola' : 'cloudy apple juice';
+
+    ing.push({ group: 'Gammon' });
+    ing.push({ amount: kg + 'kg', item: 'raw unsmoked gammon joint, boneless' });
+    ing.push({ amount: (litres === 1 ? '1 litre' : String(litres).replace('.5', '½') + ' litres'), item: liquid });
+    ing.push({ amount: '1', item: 'onion, halved' });
+    ing.push({ amount: '2', item: 'bay leaves' });
+    ing.push({ amount: '1 tsp', item: 'black peppercorns' });
+
+    ing.push({ group: 'Glaze' });
+    if (o.glaze === 'honey') {
+      ing.push({ amount: q.tbsp(2), item: 'runny honey' });
+      ing.push({ amount: q.tbsp(1.5), item: 'Dijon mustard' });
+      ing.push({ amount: q.tbsp(2), item: 'soft light brown sugar' });
+    } else {
+      ing.push({ amount: q.tbsp(1), item: 'black treacle' });
+      ing.push({ amount: q.tsp(1), item: 'English mustard' });
+      ing.push({ amount: q.tbsp(1.5), item: 'demerara sugar' });
+    }
+    if (o.cloves === 'yes') { ing.push({ amount: q.n(15), item: 'whole cloves' }); effort += 0.5; mins += 5; }
+    if (o.finish === 'torch') { effort += 0.5; mins += 5; }
+
+    // ---- method ----
+    steps.push('Check the label on the gammon. If it says to soak, cover it with cold water and leave it in the fridge overnight, then drain. Most mild-cure joints don\'t need it.');
+    steps.push('Put the gammon in the slow cooker with the onion, bay leaves and peppercorns. Pour over the ' + liquid + ', topping up with water if it doesn\'t come at least two-thirds of the way up the joint. Cook on low for about ' + hrsText + ' hours, until the thickest part reads at least 71°C. For a 6pm meal, put it on around ' + (slowHrs <= 5 ? 'midday' : slowHrs <= 5.5 ? '11:30am' : '11am') + '.');
+    steps.push('Half an hour before the gammon is ready, heat the oven to 200°C so it is fully hot — a conventional oven loses heat when the tin goes in. Mix the glaze ingredients' + (o.cloves === 'yes' ? ' (not the cloves)' : '') + ' into a thick paste.');
+    steps.push('Lift the gammon into a foil-lined roasting tin. Keep the cooking liquid. Cut away the skin, leaving a thin, even layer of fat, then score the fat into diamonds about 2cm across, cutting through the fat but not into the meat.' + (o.cloves === 'yes' ? ' Push a clove into the centre of each diamond.' : ''));
+    steps.push('Brush half the glaze over the fat and roast for 15 minutes.');
+    steps.push('Brush on the rest of the glaze and roast for another 10 minutes, until dark and sticky.' + (o.glaze === 'treacle' ? ' Treacle colours quickly, so check after 5.' : '') + (o.finish === 'oven' ? ' Run a blowtorch over any patches that are still pale.' : ''));
+    if (o.finish === 'torch') steps.push('Run a blowtorch slowly over the whole glaze, a few seconds at a time, until it bubbles and darkens evenly. Stop before it turns black.');
+    steps.push('Rest the gammon for 15–20 minutes, then carve thinly.');
+
+    notes.push('Gammon is the raw joint; ham is what it becomes once cooked.');
+    notes.push('Make ahead: slow-cook the gammon the day before, cool and refrigerate it, then glaze from cold on the day with an extra 10 minutes in the oven.');
+    notes.push('Keep the cooking liquid for pea and ham soup. Taste it first and dilute if it is salty.');
+    notes.push('Leftovers keep for 3–4 days in the fridge, or freeze in portions.');
+    notes.push('If any vegetarian dishes share the table, keep them well away from the ham tin and its juices.');
+
+    return { ing, steps, notes, mins, effort };
+  },
+  summary(o) {
+    const l = { cola: 'slow-cooked in cola', apple: 'slow-cooked in apple juice' }[o.liquid];
+    const g = { honey: 'honey and mustard glaze', treacle: 'treacle and mustard glaze' }[o.glaze];
+    return l + ', ' + g + (o.cloves === 'yes' ? ', studded with cloves' : '') + (o.finish === 'torch' ? ', blowtorched' : '');
+  },
+},
+
 ];
 /* ======================================================================== */
 
