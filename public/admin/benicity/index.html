@@ -1098,6 +1098,142 @@ const DISHES = [
   },
 },
 
+/* --------------------------------------------------------------------- */
+{
+  id: 'mac-and-cheese',
+  bookId: 'baked-mac-cheese-crowd',   // already in the book: saving from here replaces that copy
+  section: 'veg',
+  category: 'veg',
+  course: 'main',
+  protein: 'veg',
+  bookTitle: 'Baked mac and cheese for a crowd',
+  bookDescription: 'Three-cheese mac and cheese under a crunchy breadcrumb crust, with the white sauce made up to two days ahead — developed in Benicity Cloake.',
+  short: 'Mac and cheese',
+  sub: 'White sauce ahead, finished on the day',
+  title: 'How to make the perfect make-ahead mac and cheese',
+  standfirst: 'Mac and cheese is easy to make and hard to make in advance. Once the pasta is in the sauce it keeps soaking it up, so a dish put together the day before can bake up dry and heavy. The answer here is to make only the white sauce ahead. The cheese and the pasta go in on the day, and everything goes into the oven hot.',
+  contenders: [
+    { who: 'Felicity Cloake, the Guardian', url: 'https://uk.style.yahoo.com/macaroni-cheese-recipe-120011633.html', gist: '400g macaroni, boiled about 2 minutes short and rinsed, in a 900ml white sauce with mature cheddar, mustard powder and nutmeg. Tomatoes and parmesan crumbs on top, done under the grill. To work ahead: firmer pasta, thinner sauce, and cool the sauce before mixing.' },
+    { who: 'Nigella Lawson, Ask Nigella', url: 'https://www.nigella.com/ask/can-i-make-the-macaroni-cheese-ahead', gist: 'Chill the sauce and the rinsed, oiled pasta separately and combine them just before baking. From cold it needs 30–40 minutes under foil at 200°C, then about 15 uncovered at 220°C. Her team hadn\'t tested it.' },
+    { who: 'RecipeTin Eats', url: 'https://recipetineats.com/baked-mac-and-cheese', gist: '250g macaroni in a very generous sauce made with 3 cups of milk, Gruyère and mozzarella, panko on top, 25 minutes at 180°C. Can be assembled ahead if the pasta is buttered and completely cold first.' },
+    { who: 'Smitten Kitchen', url: 'https://smittenkitchen.com/?p=78413', gist: '225g macaroni, soaked in hot water instead of boiled, in 710ml milk with cheddar, Gruyère and pecorino. 30 minutes at 190°C. She prefers to bake it just before eating, as reheating takes nearly as long.' },
+  ],
+  sections: [
+    { h: 'What to make ahead',
+      body: "<p>There are three ways to spread the work. Assembling the whole dish leaves least to do on the day, but the pasta sits in the sauce overnight, so it needs extra milk, very underdone pasta and nearly an hour in the oven from cold. Nigella's version keeps the two apart, which protects the pasta but still bakes from cold.</p><p>Making just the sauce and boiling the pasta on the day costs one extra pan and 3 minutes of boiling. In return the pasta is fresh, nothing needs to stand out of the fridge, and the bake is the same 20–25 minutes as making it from scratch.</p>",
+      verdict: 'Make the white sauce up to 2 days ahead. Boil the pasta and assemble on the day.' },
+    { h: 'Stop before the cheese',
+      body: "<p>Plain white sauce reheats very reliably: it sets firm in the fridge, then whisks smooth over a gentle heat. Cheese sauce is fussier, and can turn grainy or oily if it gets too hot the second time. So chill the sauce plain, with just the mustard and nutmeg in it, and stir in the cheese off the heat on the day. Grate the cheese ahead and keep it in the fridge.</p><p>Cool the sauce in a shallow tub, not in the Le Creuset, which holds its heat for hours. Press cling film onto the surface to stop a skin forming.</p>",
+      verdict: 'Chill the sauce plain. Cheese goes in off the heat, on the day.' },
+    { h: 'The pasta',
+      body: "<p>Chifferi rigati and cavatappi both work: ridged outside, hollow inside. They cook at different speeds. De Cecco gives 5 minutes to al dente for chifferi and 6 for cavatappi, and both need to come out 2 minutes before that, because they carry on cooking in the sauce. For any other brand, go by the packet.</p>",
+      verdict: 'Chifferi for 3 minutes or cavatappi for 4, timed from when the water comes back to the boil.' },
+    { h: 'How much sauce',
+      body: "<p>This version uses about 2ml of milk for each gram of pasta. Cloake uses a little more, and RecipeTin Eats and Smitten Kitchen use about 3ml, so theirs are looser. This one is thicker and much cheesier, and holds its shape on the plate. The splash of milk used to loosen the cold sauce also helps. If the first cook comes out stiffer than you like, add another 150ml next time.</p>",
+      verdict: '1 litre of milk to a 500g bag, plus a splash when reheating.' },
+  ],
+  verdictIntro: 'The verdict, built to your effort level. It opens on the sauce-ahead method. Change any choice and the ingredients and method rewrite themselves.',
+  closing: 'Saucy or sliceable? Crumbs or no crumbs? And is it a main course or the best side dish there is?',
+  baseServes: 5,
+  servesChoices: [5, 6],
+  servesLabel: (n) => n === 5 ? '5–6 (500g pasta)' : '6–7 (600g pasta)',
+  presets: [
+    { id: 'easy', label: 'Easy', sub: 'panko top', values: { topping: 'panko', paprika: 'no' }, note: 'Panko from the cupboard, so no food processor.' },
+    { id: 'proper', label: 'Proper', sub: 'bread crumbs', values: { topping: 'bread', paprika: 'no' }, note: 'Coarse crumbs from stale bread, which can be made ahead too.' },
+    { id: 'full', label: 'Full Benicity', sub: 'crumbs, paprika', values: { topping: 'bread', paprika: 'yes' }, note: 'As Proper, with smoked paprika in the sauce.' },
+  ],
+  defaultPreset: 'proper',
+  options: [
+    { id: 'plan', name: 'What to make ahead', choices: [
+      { id: 'sauce',     label: 'Just the white sauce', note: 'The main method. Sauce up to 2 days ahead, then about 45–50 minutes on the day, mostly oven time.' },
+      { id: 'sameday',   label: 'Nothing', note: 'All in one go on the day.' },
+      { id: 'assembled', label: 'The whole dish', note: 'Least to do on the day, but the softest pasta. Needs extra milk, an hour out of the fridge and a longer bake.' },
+    ]},
+    { id: 'pasta', name: 'The pasta', choices: [
+      { id: 'chifferi',  label: 'Chifferi rigati', note: 'De Cecco: 5 minutes to al dente.' },
+      { id: 'cavatappi', label: 'Cavatappi', note: 'De Cecco: 6 minutes to al dente.' },
+    ]},
+    { id: 'topping', name: 'The topping', choices: [
+      { id: 'bread', label: 'Stale bread crumbs', note: 'Crusts on, blitzed coarse.' },
+      { id: 'panko', label: 'Panko', note: 'Finer and crisper. No food processor.' },
+    ]},
+    { id: 'paprika', name: 'Smoked paprika in the sauce?', choices: [
+      { id: 'no',  label: 'No', note: 'Just mustard and nutmeg.' },
+      { id: 'yes', label: 'Yes', note: 'Smoky and savoury, with a light orange colour.' },
+    ]},
+  ],
+  build(o, q) {
+    const ing = [], steps = [], notes = [];
+    const assembled = o.plan === 'assembled', sauceAhead = o.plan === 'sauce';
+    const name = { chifferi: 'chifferi rigati', cavatappi: 'cavatappi' }[o.pasta];
+    const alDente = { chifferi: 5, cavatappi: 6 }[o.pasta];
+    const boil = alDente - (assembled ? 3 : 2);
+    const litres = (x) => { const v = Math.round(x * q.k * 20) / 20; return v + (v === 1 ? ' litre' : ' litres'); };
+    const extras = 'Dijon' + (o.paprika === 'yes' ? ', smoked paprika' : '') + ' and nutmeg';
+    let mins = { sauce: 75, sameday: 70, assembled: 160 }[o.plan], effort = { sauce: 2, sameday: 2, assembled: 2.5 }[o.plan];
+
+    ing.push({ group: 'Pasta and sauce' });
+    ing.push({ amount: q.g(500), item: name });
+    ing.push({ amount: q.g(85), item: 'unsalted butter' });
+    ing.push({ amount: q.g(85), item: 'plain flour' });
+    ing.push({ amount: litres(assembled ? 1.2 : 1), item: 'semi-skimmed or whole milk' + (sauceAhead ? ', plus 50–100ml to loosen' : '') });
+    ing.push({ amount: q.tsp(2.5), item: 'Dijon mustard' });
+    ing.push({ amount: 'pinch', item: 'nutmeg, freshly grated' });
+    if (o.paprika === 'yes') ing.push({ amount: '1 tsp', item: 'smoked paprika' });
+    ing.push({ amount: 'to taste', item: 'salt and black pepper' });
+    ing.push({ group: 'Cheese' });
+    ing.push({ amount: q.g(200), item: 'mature cheddar, grated' });
+    ing.push({ amount: q.g(150), item: 'Gruyère, grated' });
+    ing.push({ amount: q.g(75), item: 'Parmesan, finely grated' });
+    ing.push({ group: 'Topping' });
+    if (o.topping === 'bread') { ing.push({ amount: '150g', item: 'stale bread, crusts on' }); effort += 0.5; mins += 5; }
+    else ing.push({ amount: '100g', item: 'panko breadcrumbs' });
+    ing.push({ amount: '2 tbsp', item: 'olive oil or melted butter' });
+
+    // ---- method ----
+    const crumbs = (o.topping === 'bread' ? 'Tear the bread into chunks and pulse to coarse crumbs, then toss' : 'Toss the panko') + ' with the oil or melted butter and a pinch of salt.';
+    const roux = 'Melt the butter in ' + (sauceAhead ? 'a large saucepan' : 'the 30cm Le Creuset') + ' over a medium heat, add the flour and stir for 2 minutes until it smells faintly biscuity. Add the milk a ladleful at a time, whisking until smooth before each addition, then cook for 8–10 minutes, whisking, until it coats the back of a spoon.';
+    const pasta = 'boil the ' + name + ' in well-salted water for ' + boil + ' minutes, timed from when the water comes back to the boil. It should still be firm in the middle.';
+    const cheese = 'Take the sauce off the heat and stir in the cheddar, Gruyère and most of the Parmesan, keeping a small handful back. Season and taste.';
+    const bake = 'Scatter over the crumbs and the reserved Parmesan. Bake on the middle shelf for 20–25 minutes, checking from 15, until deep golden and bubbling at the edges.';
+
+    if (sauceAhead) {
+      steps.push('Up to 2 days ahead: ' + roux.charAt(0).toLowerCase() + roux.slice(1) + ' Stir in the ' + extras + '. Leave the cheese out.');
+      steps.push('Pour the sauce into a shallow tub and press cling film onto the surface. Cool it and get it into the fridge within 1–2 hours.');
+      steps.push('Grate the cheeses and keep them in the fridge. ' + crumbs + ' Keep the crumbs in an airtight tub.');
+      steps.push('On the day: heat the oven to 200°C (gas 6). Warm the sauce gently in the 30cm Le Creuset with 50ml of the extra milk, whisking until it is smooth and steaming hot. Add the rest of the milk if it is still stiff.');
+      steps.push('Meanwhile, ' + pasta + ' Drain it straight away.');
+      steps.push(cheese + ' Fold in the hot pasta.');
+      steps.push(bake + ' Rest for 5 minutes.');
+      notes.push('For a 6pm meal: oven on at 4:45pm, sauce warming and pasta water on at 5pm, dish in the oven by 5:25pm, out at about 5:50pm.');
+      notes.push('Everything goes in hot, so there is no need to stand the dish out of the fridge first or bake it with the lid on.');
+    } else if (o.plan === 'sameday') {
+      steps.push('Heat the oven to 200°C (gas 6). ' + crumbs);
+      steps.push(roux + ' Stir in the ' + extras + '.');
+      steps.push('Meanwhile, ' + pasta + ' Drain it straight away.');
+      steps.push(cheese + ' Fold in the hot pasta.');
+      steps.push(bake + ' Rest for 5 minutes.');
+    } else {
+      steps.push('Up to 2 days ahead: ' + crumbs.charAt(0).toLowerCase() + crumbs.slice(1) + ' Keep the crumbs in an airtight tub.');
+      steps.push(roux + ' Stir in the ' + extras + '. It will be looser than usual, which is right.');
+      steps.push('Meanwhile, ' + pasta + ' Drain, rinse briefly under cold water to stop it cooking, and drain very well.');
+      steps.push(cheese + ' Keep the reserved Parmesan in the fridge.');
+      steps.push('Let the sauce cool for 30 minutes, then fold in the pasta. Press cling film onto the surface, put the lid on and refrigerate.');
+      steps.push('On the day: stand the dish at room temperature for 1 hour, as cold cast iron in a hot oven risks the enamel. Remove the cling film, put the lid back on and bake at 180°C (gas 4) for 25–30 minutes.');
+      steps.push('Take the lid off and turn the oven up to 200°C (gas 6). ' + bake.replace(', checking from 15,', '') .replace('at the edges.', 'at the edges, and 75°C in the middle.') + ' Rest for 10 minutes.');
+    }
+    notes.push('The back and top of the oven run hot. If the crumbs brown before the sauce bubbles, cover loosely with foil.');
+    notes.push('The topping stays the same for either size, as the dish is just as wide.');
+    notes.push('Leftovers keep for up to 3 days in the fridge. Reheat under foil at 180°C for 20 minutes, then uncovered for 5–10.');
+
+    return { ing, steps, notes, mins, effort };
+  },
+  summary(o) {
+    const p = { sauce: 'white sauce made ahead', sameday: 'all made on the day', assembled: 'assembled ahead' }[o.plan];
+    return p + ', ' + { chifferi: 'chifferi rigati', cavatappi: 'cavatappi' }[o.pasta] + ', ' + { bread: 'stale bread crumbs', panko: 'panko' }[o.topping] + (o.paprika === 'yes' ? ', smoked paprika' : '');
+  },
+},
+
 ];
 /* ======================================================================== */
 
