@@ -17,13 +17,13 @@
   const DRINKS = [
   { id: 'cider', name: 'Mulled Cider', role: 'On arrival', tint: '#F6E0C8',
     tag: 'Warm mugs as the coats come off',
-    blurb: 'Dry cider, a splash of spiced rum, clementines and spices, kept warm in the slow cooker so people help themselves.',
+    blurb: 'Dry cider, a splash of St-Rémy brandy, clementines and spices, kept warm in the slow cooker so people help themselves.',
     taste: 'Warm apple, clementine and sweet spice',
-    spec: 'dry cider \u00b7 spiced rum \u00b7 clementine \u00b7 cinnamon \u00b7 clove \u00b7 star anise',
+    spec: 'dry cider \u00b7 St-R\u00e9my brandy \u00b7 clementine \u00b7 cinnamon \u00b7 clove \u00b7 star anise',
     serves: 9, keeps: 'Same evening', ahead: '2 hours before', work: 'Ladle', where: 'Slow cooker',
     ingredients: [
       { key: 'cider', item: 'dry cider', n: 2000, unit: 'ml', kind: 'bar', bottle: 500 },
-      { key: 'spiced-rum', item: 'spiced rum or brandy', n: 200, unit: 'ml', kind: 'bar', bottle: 700 },
+      { key: 'brandy', item: 'St-Rémy brandy', n: 200, unit: 'ml', kind: 'bar', bottle: 700 },
       { key: 'clementines', item: 'clementines', one: 'clementine', n: 2, unit: '', kind: 'fresh' },
       { key: 'cloves', item: 'cloves', one: 'clove', n: 6, unit: '', kind: 'cupboard' },
       { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 2, unit: '', kind: 'cupboard' },
@@ -34,25 +34,6 @@
     steps: ['Stud the clementines with the cloves and slice the ginger.', 'Put everything in the Possiblecooker on slow cook, low, for 1½–2 hours, then switch to keep-warm.', 'Do not let it boil, or the alcohol cooks off and the spices turn bitter.'],
     serve: 'Ladle into mugs.',
     score: 3 },
-  { id: 'margarita', name: 'Midwinter Margarita', role: 'With dinner', tint: '#E3EFD6',
-    tag: 'The house favourite, by the jug',
-    taste: 'Sharp lime and tequila, with a salted clementine rim',
-    spec: 'blanco tequila \u00b7 Cointreau \u00b7 fresh lime \u00b7 clementine salt \u00b7 garden rosemary',
-    blurb: 'The usual margarita, mixed by the jug. The festive part is the glass: a rim of flaky salt mixed with clementine zest, and a sprig of rosemary from the garden.',
-    serves: 10, keeps: 'Same day', ahead: 'Morning of serving', work: 'Rim the glass, pour', where: 'Fridge, in a jug',
-    ingredients: [
-      { key: 'tequila', item: 'blanco tequila', n: 500, unit: 'ml', kind: 'bar', stock: 'tequila', bottle: 700 },
-      { key: 'cointreau', item: 'Cointreau', n: 250, unit: 'ml', kind: 'bar', stock: 'cointreau', bottle: 700 },
-      { key: 'limes', item: 'limes', one: 'lime', n: 10, unit: '', kind: 'fresh', note: 'for 250ml juice, plus wedges for the rims' },
-      { key: 'agave', item: 'agave syrup', n: 50, unit: 'ml', kind: 'cupboard' },
-      { key: 'water', item: 'cold water', n: 150, unit: 'ml', kind: 'tap' },
-      { key: 'salt-rim', item: 'flaky sea salt', n: 30, unit: 'g', kind: 'cupboard', stock: 'salt', note: 'for the rims' },
-      { key: 'clementines', item: 'clementines', one: 'clementine', n: 2, unit: '', kind: 'fresh', note: 'zest for the salt' },
-      { key: 'rosemary', item: 'rosemary sprigs', one: 'rosemary sprig', n: 10, unit: '', kind: 'cupboard', note: 'from the garden' },
-    ],
-    steps: ['Make the clementine salt: mix the salt with the finely grated zest of the clementines and spread it on a plate to dry for an hour. It keeps a few days in a jar.', 'Juice the limes.', 'Mix the tequila, Cointreau, lime juice, agave syrup and water in a jug and keep it in the fridge.'],
-    serve: 'Run a lime wedge round the rim of a glass and dip it in the clementine salt. Fill with ice, pour about 120ml from the jug and add a rosemary sprig.',
-    score: 2 },
   { id: 'espresso', name: 'Christmesso', role: 'After dinner', tint: '#EADBCB',
     tag: 'Fresh nutmeg on a proper foam',
     taste: 'Rich coffee, lightly sweet, finished with fresh nutmeg',
@@ -87,13 +68,13 @@
     score: 1 },
   ];
 
-  const FINAL = { picks: ['cider', 'margarita', 'espresso', 'penicillin'] };
+  const FINAL = { picks: ['cider', 'espresso', 'penicillin'] };
 
   /* How many batches of each to make for the weekend (6 people: cider on the
-   * arrival night, margarita jugs on two nights in). The bar stock page's
+   * arrival night). The bar stock page's
    * Winter Solstice section totals the ingredients from these. */
-  const BATCHES = { cider: 1.5, margarita: 2.5, espresso: 1, penicillin: 1 };
-  const ICE_KG = { margarita: 1.5, espresso: 1, penicillin: 1 };   // per batch, plus 1kg spare
+  const BATCHES = { cider: 1.5, espresso: 1, penicillin: 1 };
+  const ICE_KG = { espresso: 1, penicillin: 1 };   // per batch, plus 1kg spare
 
   /* Everything needed for the batches above, merged across drinks:
    * [{key, label, qty, sub, kind, stock, for: [menu names]}]. Scaled amounts
