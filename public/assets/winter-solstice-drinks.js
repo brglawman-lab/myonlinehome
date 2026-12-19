@@ -17,20 +17,21 @@
   const DRINKS = [
   { id: 'cider', name: 'Mulled Cider', role: 'On arrival', tint: '#F6E0C8',
     tag: 'Warm mugs as the coats come off',
-    blurb: 'Dry cider, a splash of St-Rémy brandy, honey-ginger syrup, clementines and spices, kept warm in the slow cooker so people help themselves.',
+    blurb: 'Dry cider and pressed apple juice with a splash of St-Rémy brandy, honey-ginger syrup, clementines and spices, kept warm in the slow cooker so people help themselves.',
     taste: 'Warm apple, clementine and sweet spice',
-    spec: 'dry cider \u00b7 St-R\u00e9my brandy \u00b7 honey-ginger syrup \u00b7 clementine \u00b7 cinnamon \u00b7 clove \u00b7 star anise',
-    serves: 9, keeps: 'Same evening', ahead: '2 hours before', work: 'Ladle', where: 'Slow cooker',
+    spec: 'dry cider \u00b7 pressed apple juice \u00b7 St-R\u00e9my brandy \u00b7 honey-ginger syrup \u00b7 clementine \u00b7 cinnamon \u00b7 clove \u00b7 star anise',
+    serves: 15, keeps: 'Same evening', ahead: '2 hours before', work: 'Ladle', where: 'Slow cooker',
     ingredients: [
-      { key: 'cider', item: 'dry cider', n: 2000, unit: 'ml', kind: 'bar', bottle: 500 },
-      { key: 'brandy', item: 'St-Rémy brandy', n: 200, unit: 'ml', kind: 'bar', bottle: 700 },
-      { key: 'clementines', item: 'clementines', one: 'clementine', n: 2, unit: '', kind: 'fresh' },
-      { key: 'cloves', item: 'cloves', one: 'clove', n: 6, unit: '', kind: 'cupboard' },
-      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 3, unit: '', kind: 'cupboard', note: 'snapped in half' },
+      { key: 'cider', item: 'dry cider', n: 3000, unit: 'ml', kind: 'bar', bottle: 500 },
+      { key: 'brandy', item: 'St-Rémy brandy', n: 300, unit: 'ml', kind: 'bar', bottle: 700 },
+      { key: 'clementines', item: 'clementines', one: 'clementine', n: 3, unit: '', kind: 'fresh' },
+      { key: 'cloves', item: 'cloves', one: 'clove', n: 9, unit: '', kind: 'cupboard' },
+      { key: 'apple-juice', item: 'cloudy pressed apple juice', n: 450, unit: 'ml', kind: 'fresh', bottle: 1000 },
+      { key: 'cinnamon', item: 'cinnamon sticks', one: 'cinnamon stick', n: 4, unit: '', kind: 'cupboard', note: 'snapped in half' },
       { key: 'star-anise', item: 'star anise', one: 'star anise', n: 4, unit: '', kind: 'cupboard' },
-      { key: 'honey-ginger-syrup', item: 'honey-ginger syrup', n: 75, unit: 'ml', kind: 'made', note: 'the Penicillin syrup' },
+      { key: 'honey-ginger-syrup', item: 'honey-ginger syrup', n: 100, unit: 'ml', kind: 'made', note: 'the Penicillin syrup' },
     ],
-    steps: ['Stud the clementines with the cloves.', 'Put everything in the Possiblecooker on slow cook, low.', 'Taste after 1 hour. The syrup is strongly gingery, so add more only if it tastes sharp, 25ml at a time. Lift out the cinnamon if the spice is getting woody.', 'Cook for 1½–2 hours in total, then switch to keep-warm.', 'Do not let it boil, or the alcohol cooks off and the spices turn bitter.'],
+    steps: ['Stud the clementines with the cloves.', 'Put everything in the Possiblecooker on slow cook, low.', 'Taste after 1 hour. The syrup is strongly gingery, so add more only if it tastes sharp, 25ml at a time. Lift out the cinnamon if the spice is getting woody.', 'Cook for about 2 hours in total, until it reaches 65–70°C and is steaming but not bubbling, then switch to keep-warm.', 'Do not let it boil, or the alcohol cooks off and the spices turn bitter.'],
     serve: 'Ladle into mugs.',
     score: 3 },
   { id: 'espresso', name: 'Christmesso', role: 'After dinner', tint: '#EADBCB',
@@ -62,7 +63,7 @@
       { key: 'honey', item: 'honey', n: 300, unit: 'g', kind: 'cupboard', stock: 'honey', fixed: true, syrup: true, note: 'for the syrup' },
       { key: 'ginger', item: 'fresh ginger', n: 150, unit: 'g', kind: 'fresh', fixed: true, syrup: true, note: 'for the syrup' },
     ],
-    steps: ['Make the honey-ginger syrup: simmer the honey, 250ml water and the sliced ginger for 10 minutes, then leave it to steep for 20 minutes. Strain, bottle and keep it in the fridge. It makes about 450ml, enough for the mulled cider and about 15 Penicillins.', 'For each drink, shake 50ml Scotch, 20ml lemon juice and 20ml honey-ginger syrup hard with ice.'],
+    steps: ['Make the honey-ginger syrup: simmer the honey, 250ml water and the sliced ginger for 10 minutes, then leave it to steep for 20 minutes. Strain, bottle and keep it in the fridge. It makes about 450ml, enough for the mulled cider and about 17 Penicillins.', 'For each drink, shake 50ml Scotch, 20ml lemon juice and 20ml honey-ginger syrup hard with ice.'],
     serve: 'Strain over a large ice cube in a rocks glass, then pour 7.5ml Islay malt slowly over the back of a spoon so it floats on top.',
     score: 1 },
   ];
@@ -72,7 +73,7 @@
   /* How many batches of each to make for the weekend (6 people: cider on the
    * arrival night). The bar stock page's
    * Winter Solstice section totals the ingredients from these. */
-  const BATCHES = { cider: 1.5, espresso: 1, penicillin: 1 };
+  const BATCHES = { cider: 1, espresso: 1, penicillin: 1 };
   const ICE_KG = { espresso: 1, penicillin: 1 };   // per batch, plus 1kg spare
 
   /* Everything needed for the batches above, merged across drinks:
