@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Log store build guide — My Online Home</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+<style>
+  .actions { display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.5rem; }
+  .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1rem; }
+  .facts div b { display:block; font-family:'Playfair Display',Georgia,serif; font-size:1.5rem;
+                  color:var(--forest); line-height:1.1; }
+  .facts div span { font-size:0.8rem; color:var(--mid-grey); }
+  .jump { display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:1.5rem; }
+  .jump a { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+             border-radius:9px; border:1px solid var(--border); background:var(--warm-white);
+             color:var(--forest); text-decoration:none; font-size:0.9rem; }
+  .jump a:hover { border-color:var(--sage); }
+  .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { border-collapse:collapse; width:100%; font-size:0.88rem; }
+  th { text-align:left; font-weight:500; color:var(--forest); font-size:0.75rem;
+        letter-spacing:0.08em; text-transform:uppercase; padding:0.5rem 0.6rem;
+        border-bottom:1px solid var(--border); white-space:nowrap; }
+  td { padding:0.5rem 0.6rem; border-bottom:1px solid var(--border); vertical-align:top; }
+  td.b { font-weight:500; color:var(--forest); white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  ol.steps { list-style:none; }
+  .step { background:var(--warm-white); border:1px solid var(--border); border-radius:14px;
+           padding:1.1rem 1.1rem 1.3rem; margin-bottom:1.1rem; scroll-margin-top:1rem; }
+  .sh { display:flex; align-items:center; gap:0.7rem; margin-bottom:0.8rem; }
+  .num { flex:none; width:30px; height:30px; border-radius:50%; background:var(--forest);
+          color:var(--cream); display:flex; align-items:center; justify-content:center;
+          font-size:0.95rem; font-weight:500; }
+  .sh h3 { font-family:'Playfair Display',Georgia,serif; font-size:1.18rem; color:var(--forest);
+            margin:0; line-height:1.25; }
+  .step img, .detail img { width:100%; height:auto; display:block; border-radius:9px;
+                            background:#fcfcfa; }
+  .step p { margin-top:0.85rem; font-size:0.95rem; }
+  .detail { margin-bottom:1rem; }
+  .detail figcaption { font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase;
+                        color:var(--sage); margin-top:0.45rem; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media (max-width:560px) { .two { grid-template-columns:1fr; } }
+  .warn { border-left:4px solid var(--rust); }
+  h2.h { margin-top:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="crumbs"><a href="/admin/">&larr; Dashboard</a></span>
+    <button class="link-btn" onclick="signOut()">Sign out</button>
+  </div>
+  <h1>Log store</h1>
+  <p class="sub">Build guide for the beech log store along the garage. Every diagram here is a
+  render of the 3D model, so the drawings and the model cannot drift apart.</p>
+
+  <div class="actions">
+    <a class="btn" href="build-guide.pdf">Download the PDF</a>
+    <a class="btn secondary" href="https://claude.ai/artifact/LozMzHvr7kTrpnvu63MFY2" target="_blank" rel="noopener">Open the 3D model</a>
+  </div>
+
+  <div class="panel">
+    <div class="facts">
+      <div><b>2000</b><span>long, mm</span></div>
+      <div><b>900</b><span>deep, mm</span></div>
+      <div><b>1600</b><span>high, access end</span></div>
+      <div><b>1000</b><span>high, open end</span></div>
+      <div><b>16.7°</b><span>roof pitch</span></div>
+      <div><b>32</b><span>slates, 8 courses</span></div>
+    </div>
+  </div>
+
+  <h2 class="h">Cut list</h2>
+  <div class="panel">
+    <div class="scroll"><table>
+      <tr><th>Part</th><th>No.</th><th>Material</th><th>Cut to</th><th>Notes</th></tr>
+      <tr><td class='b'>Tall post</td><td>2</td><td>45 × 95 C24</td><td>1600</td><td>Access end</td></tr>
+<tr><td class='b'>Low post</td><td>2</td><td>45 × 95 C24</td><td>1000</td><td>Open end</td></tr>
+<tr><td class='b'>End rail</td><td>4</td><td>45 × 95 C24</td><td>710</td><td>Fits <b>between</b> the posts</td></tr>
+<tr><td class='b'>Corner brace</td><td>8</td><td>45 × 70 C24</td><td>352 long face</td><td>212 short face, 45° both ends</td></tr>
+<tr><td class='b'>Bottom long rail</td><td>2</td><td>45 × 95 C24</td><td>2000</td><td>Outside faces of the posts</td></tr>
+<tr><td class='b'>Sloping top rail</td><td>2</td><td>45 × 145 C24</td><td>2088 along edge</td><td>Both ends cut plumb (16.7°)</td></tr>
+<tr><td class='b'>Roof joist</td><td>9</td><td>45 × 95 C24</td><td>990</td><td>Laid flat, 230 centres</td></tr>
+<tr><td class='b'>Floor bearer</td><td>9</td><td>45 × 95 C24</td><td>990</td><td>Laid flat, 227 centres</td></tr>
+<tr><td class='b'>Floor slat</td><td>9</td><td>25 × 50</td><td>1910</td><td>117.5 centres, 67 mm gaps</td></tr>
+<tr><td class='b'>Roof batten</td><td>10</td><td>25 × 50</td><td>1200</td><td>230 gauge up the slope</td></tr>
+<tr><td class='b'>Roof deck</td><td>1</td><td>18 mm OSB3</td><td>2200 × 1200</td><td>From one 2440 × 1220 sheet</td></tr>
+<tr><td class='b'>Felt</td><td>1</td><td>Shed felt</td><td>2200 × 1200</td><td>Two strips, 100 mm lap</td></tr>
+<tr><td class='b'>Slate</td><td>32</td><td>Reclaimed</td><td>600 × 300</td><td>8 courses of 4</td></tr>
+<tr><td class='b'>Adjustable foot</td><td>4</td><td>Bought</td><td>40–140 lift</td><td>Under each post</td></tr>
+    </table></div>
+    <p class="note" style="margin-top:0.9rem">All in millimetres. Brush Cuprinol on every cut end
+    before the piece goes in. The sloping top rails are the awkward cut — set a sliding bevel to
+    16.7° off square for both ends.</p>
+  </div>
+
+  <h2 class="h">What to buy</h2>
+  <div class="panel">
+    <div class="scroll"><table>
+      <tr><th>Item</th><th>Qty</th><th>For</th></tr>
+      <tr><td class='b'>45 x 95 treated C24, 3.0 m</td><td>7</td><td>Posts, end rails, bottom long rails, joists and floor bearers. Your two 3000 mm and two 2400 mm spares cover about 10.8 m of the 29.9 m needed.</td></tr>
+<tr><td class='b'>45 x 145 treated C24, 2.4 m</td><td>2</td><td>The two sloping top rails only. 95 mm deep sagged 10.4 mm under the slate; 145 mm brings that to 3.2 mm.</td></tr>
+<tr><td class='b'>45 x 70 treated C24, 2.4 m</td><td>1</td><td>Eight braces. Your 2400 mm spare does it if you nest the mitres; this is the spare length in case you do not.</td></tr>
+<tr><td class='b'>25 x 50 treated batten, 4.2 m</td><td>5</td><td>Floor slats, two per length.</td></tr>
+<tr><td class='b'>25 x 50 treated batten, 3.6 m</td><td>4</td><td>Roof battens, three per length.</td></tr>
+<tr><td class='b'>18 mm OSB3, 2440 x 1220 sheet</td><td>1</td><td>Trim to 2200 x 1200. Ask the yard to cut it if it will not fit in the car.</td></tr>
+<tr><td class='b'>Shed felt, 1 m wide roll</td><td>1</td><td>At least 5 m. Two strips across the 2200 mm slope with a 100 mm lap.</td></tr>
+<tr><td class='b'>Cuprinol Clear Wood Preserver</td><td>—</td><td>You have this. Every cut end and mitre gets a brushed coat before assembly.</td></tr>
+<tr><td class='b'>5.0 x 100 mm exterior screws</td><td>200</td><td>Frame joints, joists and bearers.</td></tr>
+<tr><td class='b'>4.5 x 80 mm exterior screws</td><td>100</td><td>Braces and battens.</td></tr>
+<tr><td class='b'>4.0 x 50 mm exterior screws</td><td>200</td><td>Floor slats and the OSB deck.</td></tr>
+<tr><td class='b'>20 mm galvanised clout nails</td><td>100</td><td>Felt.</td></tr>
+<tr><td class='b'>Aluminium or copper slate nails</td><td>80</td><td>Two per slate.</td></tr>
+    </table></div>
+  </div>
+
+  <h2 class="h">The joint to get right</h2>
+  <div class="panel">
+    <div class="two">
+      <figure class="detail"><img src="img/detail_tallframe.jpg" alt="End frame seen face on" loading="lazy">
+        <figcaption>End frame, face on</figcaption></figure>
+      <figure class="detail"><img src="img/detail_brace.jpg" alt="Brace bedded on post and rail" loading="lazy">
+        <figcaption>Brace, bedded on both members</figcaption></figure>
+    </div>
+    <p><b>The end rails go between the posts, not across their faces.</b> A 710&nbsp;mm rail butted
+    between two 95&nbsp;mm posts makes up the full 900&nbsp;mm depth. Lap them over the post faces
+    instead and the rails sit 45&nbsp;mm proud — a brace can then only ever touch one of them, and
+    will float clear of the other however you cut it. Butting the rails between puts posts, rails
+    and braces in one 45&nbsp;mm plane, which is the whole reason the braces work.</p>
+    <p style="margin-top:0.8rem"><b>Each brace is mitred 45° at both ends</b>, set 150&nbsp;mm back
+    from the corner along post and rail. Both mitres should close up tight. Two 80&nbsp;mm screws
+    per end, eight braces, four in each end frame.</p>
+  </div>
+
+  <h2 class="h">Cross-section</h2>
+  <div class="panel">
+    <figure class="detail"><img src="img/detail_section.jpg" alt="Cross-section through the store" loading="lazy">
+      <figcaption>Cut through the middle, looking towards the open end</figcaption></figure>
+    <p style="margin-top:0.9rem"><b>Roof, top down.</b> Slate 600&nbsp;×&nbsp;300 at 230 gauge →
+    batten 25&nbsp;×&nbsp;50 → felt → 18&nbsp;mm OSB3 → joist 45&nbsp;×&nbsp;95 flat at 230 centres
+    → sloping rail 45&nbsp;×&nbsp;145.</p>
+    <p style="margin-top:0.6rem"><b>Floor, top down.</b> Slat 25&nbsp;×&nbsp;50 at 117.5 centres →
+    bearer 45&nbsp;×&nbsp;95 flat at 227 centres → bottom rail 45&nbsp;×&nbsp;95 → adjustable foot
+    → gravel.</p>
+  </div>
+
+  <h2 class="h">Steps</h2>
+  <div class="jump"><a href="#s1">1</a> <a href="#s2">2</a> <a href="#s3">3</a> <a href="#s4">4</a> <a href="#s5">5</a> <a href="#s6">6</a> <a href="#s7">7</a> <a href="#s8">8</a> <a href="#s9">9</a> <a href="#s10">10</a> <a href="#s11">11</a> <a href="#s12">12</a> <a href="#s13">13</a> <a href="#s14">14</a> <a href="#s15">15</a></div>
+  <ol class="steps">
+    <li class="step" id="s1">
+  <div class="sh"><span class="num">1</span><h3>Lay the first tall post out flat</h3></div>
+  <img src="img/step01.jpg" alt="Step 1: Lay the first tall post out flat" loading="lazy" width="880">
+  <p>Work on the drive or a flat bit of lawn, not the gravel. This is one of the 1600 mm pair, for the access end.</p>
+</li>
+    <li class="step" id="s2">
+  <div class="sh"><span class="num">2</span><h3>Screw the end rails between both posts</h3></div>
+  <img src="img/step02.jpg" alt="Step 2: Screw the end rails between both posts" loading="lazy" width="880">
+  <p>The 710 mm rails go BETWEEN the posts, not across their faces. That is what puts posts, rails and braces in one 45 mm plane, so a brace can bed on both. Two 100 mm screws through each post into the rail end, then bring the second post up to the other ends.</p>
+</li>
+    <li class="step" id="s3">
+  <div class="sh"><span class="num">3</span><h3>Fit four braces in the tall frame</h3></div>
+  <img src="img/step03.jpg" alt="Step 3: Fit four braces in the tall frame" loading="lazy" width="880">
+  <p>Each brace is mitred 45 degrees at both ends and sits 150 mm back from the corner along each member. It should sit flat on the frame with no gap at either mitre. Two 80 mm screws per end.</p>
+</li>
+    <li class="step" id="s4">
+  <div class="sh"><span class="num">4</span><h3>Build the low end frame the same way</h3></div>
+  <img src="img/step04.jpg" alt="Step 4: Build the low end frame the same way" loading="lazy" width="880">
+  <p>Same again with the 1000 mm posts and the other two 710 mm rails.</p>
+</li>
+    <li class="step" id="s5">
+  <div class="sh"><span class="num">5</span><h3>Brace the low end frame</h3></div>
+  <img src="img/step05.jpg" alt="Step 5: Brace the low end frame" loading="lazy" width="880">
+  
+</li>
+    <li class="step" id="s6">
+  <div class="sh"><span class="num">6</span><h3>Stand both frames and join the bottom rails</h3></div>
+  <img src="img/step06.jpg" alt="Step 6: Stand both frames and join the bottom rails" loading="lazy" width="880">
+  <p>Tall frame at the access end. The 2000 mm bottom rails screw to the OUTSIDE faces of the posts, flush with the post bottoms. Two 100 mm screws per post. Easier with someone holding.</p>
+</li>
+    <li class="step" id="s7">
+  <div class="sh"><span class="num">7</span><h3>Add the two sloping top rails</h3></div>
+  <img src="img/step07.jpg" alt="Step 7: Add the two sloping top rails" loading="lazy" width="880">
+  <p>The 45 x 145 pair, again on the outside faces, top edges flush with the post tops. They pick up the slope on their own because the posts differ by 600 mm.</p>
+</li>
+    <li class="step" id="s8">
+  <div class="sh"><span class="num">8</span><h3>Level it, then fit the four feet</h3></div>
+  <img src="img/step08.jpg" alt="Step 8: Level it, then fit the four feet" loading="lazy" width="880">
+  <p>Check square by measuring both diagonals, and plumb each post before you tighten anything. Then wind the feet to take up the last of the fall.</p>
+</li>
+    <li class="step" id="s9">
+  <div class="sh"><span class="num">9</span><h3>Lay the nine floor bearers across</h3></div>
+  <img src="img/step09.jpg" alt="Step 9: Lay the nine floor bearers across" loading="lazy" width="880">
+  <p>Flat side down on the bottom rails, at 227 mm centres, the first and last hard against the posts. One 100 mm screw into each rail. Nine rather than seven: at seven the solver showed 4.1 mm of sag under a full store of beech, past the 3.6 mm limit.</p>
+</li>
+    <li class="step" id="s10">
+  <div class="sh"><span class="num">10</span><h3>Screw down the nine floor slats</h3></div>
+  <img src="img/step10.jpg" alt="Step 10: Screw down the nine floor slats" loading="lazy" width="880">
+  <p>Along the length, at 117.5 mm centres, leaving about 67 mm between them. Air gets up through the stack and no split log drops between. One 50 mm screw at each bearer, 81 in all.</p>
+</li>
+    <li class="step" id="s11">
+  <div class="sh"><span class="num">11</span><h3>Fit the nine roof joists</h3></div>
+  <img src="img/step11.jpg" alt="Step 11: Fit the nine roof joists" loading="lazy" width="880">
+  <p>Flat in the roof plane at 230 mm centres, starting 50 mm down from the top corner. Each one must bed on BOTH sloping rails. Two 100 mm screws per end, skewed down into the rail.</p>
+</li>
+    <li class="step" id="s12">
+  <div class="sh"><span class="num">12</span><h3>Screw down the OSB deck</h3></div>
+  <img src="img/step12.jpg" alt="Step 12: Screw down the OSB deck" loading="lazy" width="880">
+  <p>2200 x 1200, overhanging all round. 50 mm screws at about 150 mm round the edges and 300 mm across the middle.</p>
+</li>
+    <li class="step" id="s13">
+  <div class="sh"><span class="num">13</span><h3>Lay and nail the felt</h3></div>
+  <img src="img/step13.jpg" alt="Step 13: Lay and nail the felt" loading="lazy" width="880">
+  <p>Start at the low edge and work up so each strip laps the one below by 100 mm. Clout nails along the laps and edges only, never in the open field.</p>
+</li>
+    <li class="step" id="s14">
+  <div class="sh"><span class="num">14</span><h3>Fix the ten battens on the gauge</h3></div>
+  <img src="img/step14.jpg" alt="Step 14: Fix the ten battens on the gauge" loading="lazy" width="880">
+  <p>230 mm centres, the first 100 mm down from the top. Nine of them land on a joist, so drive 80 mm screws through batten, felt and deck into the joist. The tenth, at the eaves, is the tilting batten and screws to the deck alone.</p>
+</li>
+    <li class="step" id="s15">
+  <div class="sh"><span class="num">15</span><h3>Slate from the eaves upward</h3></div>
+  <img src="img/step15.jpg" alt="Step 15: Slate from the eaves upward" loading="lazy" width="880">
+  <p>Start at the low edge with four slates across, two nails each, and work up. Stagger the joints in each course against the one below. Eight courses, 32 slates, 140 mm headlap.</p>
+</li>
+  </ol>
+
+  <h2 class="h">What the model says it will take</h2>
+  <div class="panel">
+    <div class="scroll"><table>
+      <tr><th>Member</th><th>Load tested</th><th>Factor</th><th>Sag</th><th>Limit</th></tr>
+      <tr><td class='b'>Sloping top rail</td><td>163 kg roof + snow over 1910 mm</td><td>5.14</td><td>3.16 mm</td><td>8 mm</td></tr>
+<tr><td class='b'>Roof joist</td><td>33.5 kg strip over 900 mm</td><td>12.8</td><td>1.18 mm</td><td>3.75 mm</td></tr>
+<tr><td class='b'>Floor bearer</td><td>95 kg of beech over 900 mm</td><td>4.72</td><td>3.22 mm</td><td>3.6 mm</td></tr>
+    </table></div>
+  </div>
+  <div class="panel warn">
+    <p>Each of those is an estimate for <b>one part</b> under a steady load, with allowances for wet,
+    long-term timber. They leave out heat, tipping, repeated or sudden loads, and the screws
+    themselves — which is usually where a structure this size gives first. Don't take a safe working
+    load from them, and have the design checked by someone qualified before building.</p>
+  </div>
+</div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
