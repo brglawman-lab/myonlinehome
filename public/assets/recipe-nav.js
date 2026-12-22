@@ -1,10 +1,13 @@
 /* Recipe book navigation — the row of big buttons under the header on
- * /recipes/ and its sub-pages (Meal Builder, Food Storage, Cocktail Menu,
- * Bar Stock, Winter Solstice). Benicity Cloake moved to /admin/benicity/ (signed in only)
- * and is deliberately not listed here.
+ * /recipes/ and its sub-pages.
  *
- * Items marked `signedIn: true` live under /admin/ (the Jodie page and the
- * Dashboard, moved there in November 2026) and are only drawn for a browser
+ * Only Recipes, Drinks, Cocktail Menu and Meal Builder are listed. In December
+ * 2026 the links to Bar Stock, Winter Solstice, Seasonal, Foraging, Inspiration,
+ * Food Storage and the Jodie page moved to the "Food" cards on the Dashboard
+ * (public/admin/index.html). Those pages kept their addresses and still show
+ * this menu, with no button highlighted.
+ *
+ * Items marked `signedIn: true` live under /admin/ and are only drawn for a browser
  * that is signed in: on any /admin/ page that is certain; elsewhere the last
  * known answer (localStorage) is used for first paint and /api/session then
  * confirms or corrects it. Showing one by mistake is harmless — the link just
@@ -18,9 +21,9 @@
  * The script must come straight after the <nav> so the buttons are drawn
  * before first paint. The colours come from each page's own CSS variables.
  *
- * Drinks, Seasonal and Foraging are tabs inside /recipes/. From another page
- * they link to /recipes/#drinks etc.; on /recipes/ itself a click calls the
- * page's switchToPage() instead of reloading. */
+ * Recipes and Drinks are tabs inside /recipes/ (so are Seasonal and Foraging,
+ * reached at /recipes/#seasonal and #foraging). On /recipes/ itself a click
+ * calls the page's switchToPage() instead of reloading. */
 (function () {
   const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   const ITEMS = [
@@ -30,22 +33,8 @@
       icon: svg('<path d="M5 4h14l-7 8z"/><path d="M12 12v7"/><path d="M8 20h8"/>') },
     { id: 'menu',       label: 'Cocktail Menu', href: '/recipes/cocktail-menu/',
       icon: svg('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/>') },
-    { id: 'barstock',   label: 'Bar Stock',    href: '/recipes/bar-stock/',
-      icon: svg('<path d="M10 2h4v4l1.5 2.5V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z"/><path d="M8.5 13h7"/>') },
-    { id: 'solstice',   label: 'Winter Solstice', href: '/recipes/winter-solstice/',
-      icon: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><path d="M17 3v3M15.5 4.5h3"/>') },
-    { id: 'seasonal',   label: 'Seasonal',     href: '/recipes/#seasonal',   tab: true,
-      icon: svg('<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14Z"/><path d="M5 19 13 11"/>') },
-    { id: 'foraging',   label: 'Foraging',     href: '/recipes/#foraging',   tab: true,
-      icon: svg('<path d="M4 12a8 5 0 0 1 16 0Z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/>') },
     { id: 'combinator', label: 'Meal Builder', href: '/recipes/combinator/',
       icon: svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>') },
-    { id: 'inspiration', label: 'Inspiration', href: '/recipes/inspiration/',
-      icon: svg('<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/>') },
-    { id: 'jodie',      label: 'What does Jodie want?', href: '/admin/jodie/', signedIn: true,
-      icon: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/>') },
-    { id: 'storage',    label: 'Food Storage', href: '/recipes/storage/',
-      icon: svg('<path d="M4 4h16v4H4z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/>') },
     { id: 'dashboard',  label: 'Dashboard',    href: '/admin/', signedIn: true,
       icon: svg('<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/>') },
   ];
@@ -59,12 +48,9 @@
   .recipe-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .recipe-nav a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .recipe-nav a.active svg { color: #fff; }
-  @media (max-width: 1000px) {
-    .recipe-nav-inner { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  }
   @media (max-width: 720px) {
     .recipe-nav { padding: 10px 1rem; }
-    .recipe-nav-inner { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .recipe-nav-inner { grid-template-columns: repeat(var(--nav-cols-phone, 3), minmax(0, 1fr)); gap: 6px; }
     .recipe-nav a { min-height: 68px; padding: 8px 4px; font-size: 12px; gap: 5px; }
     .recipe-nav a svg { width: 22px; height: 22px; }
   }
@@ -85,7 +71,7 @@
 
   function draw(signedIn) {
     const items = ITEMS.filter(it => signedIn || !it.signedIn);
-    nav.innerHTML = '<div class="recipe-nav-inner" style="--nav-cols:' + items.length + '">' + items.map(it =>
+    nav.innerHTML = '<div class="recipe-nav-inner" style="--nav-cols:' + items.length + ';--nav-cols-phone:' + (items.length === 4 ? 4 : 3) + '">' + items.map(it =>
       '<a href="' + it.href + '" data-id="' + it.id + '"' + (it.tab ? ' data-tab="1"' : '') + '>' + it.icon + '<span>' + it.label + '</span></a>'
     ).join('') + '</div>';
     setCurrent(nav.dataset.current);

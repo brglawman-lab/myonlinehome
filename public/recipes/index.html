@@ -1541,7 +1541,7 @@ function setSpirit(spirit, btn) {
 function getCocktailPreview(d) {
   if (d.preview) return d.preview;
   return d.ingredients.slice(0, 3).map(i =>
-    i.replace(/^\d+[\w.–\-\/]*\s*(ml|tsp|tbsp|parts?|oz|dash(?:es)?|g|cup|tins?|handful|pinch|squeeze)\s*/i, '')
+    i.replace(/^[\d¼½¾][\w.–\-\/¼½¾]*\s*(ml|tsp|tbsp|parts?|oz|dash(?:es)?|g|cup|tins?|handful|pinch|squeeze)\b\s*/i, '')
      .replace(/^\d+\s*/, '').trim()
   ).join(', ');
 }

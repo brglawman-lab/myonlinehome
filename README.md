@@ -158,8 +158,11 @@ site. It follows the same offline-first pattern as the recipes.
 The home page (`/`) is deliberately just a few words: Food goes straight
 to the recipe book and Photos straight to the gallery; the footer's Dashboard
 link goes to `/admin/`. The recipe nav
-shows its Jodie and Dashboard buttons only to a signed-in browser (items
-marked `signedIn: true` in `recipe-nav.js`). The Dashboard (`/admin/`) widgets
+lists Recipes, Drinks, Cocktail Menu and Meal Builder, plus a Dashboard button
+shown only to a signed-in browser (marked `signedIn: true` in `recipe-nav.js`).
+The other food pages (Jodie, Inspiration, Seasonal, Foraging, Food Storage, Bar
+Stock, Winter Solstice) are linked from the Dashboard's **Food** cards; their
+addresses didn't change. The Dashboard (`/admin/`) widgets
 are read-only: they scrape
 `/recipes/` and `/markets/` the same way the Meal Builder and Food Storage
 pages do (fetch the page, lift a named array out of its `<script>`), reads
