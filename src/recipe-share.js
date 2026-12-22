@@ -81,17 +81,17 @@ function previewPage(r, shareUrl, bookUrl, imageUrl) {
   const facts = [r.serves && r.serves !== "—" ? "Serves " + r.serves : "", r.time && r.time !== "—" ? r.time : ""]
     .filter(Boolean)
     .join(" · ");
-  const desc = r.description || (facts ? facts + ". " : "") + "A recipe from Chef Claude.";
+  const desc = r.description || (facts ? facts + ". " : "") + "A recipe from Chef Wolfe.";
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(r.title)} — Chef Claude</title>
+<title>${esc(r.title)} — Chef Wolfe</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(shareUrl)}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Chef Claude · My Online Home">
+<meta property="og:site_name" content="Chef Wolfe · My Online Home">
 <meta property="og:title" content="${esc(r.title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(shareUrl)}">

@@ -1,6 +1,6 @@
 # The Cookbook — ways to make it better
 
-**Author:** the book is published under the pen name Wilf Harker. Nothing on its
+**Author:** the book is published under the pen name Wolfe Harker. Nothing on its
 pages, or in its page source, should name Ben or mention AI or Claude.
 
 `/admin/cookbook/` (sign-in only until it's ready to show) is built live from the recipe book, so it improves on its own as
@@ -40,7 +40,7 @@ difference they would make.
 
 ## Decisions to make
 
-- **Title.** "Cooked at Home" is a placeholder. Alternatives: "Chef Claude",
+- **Title.** "Cooked at Home" is a placeholder. Alternatives: "Chef Wolfe",
   "My Online Home: The Cookbook", or something personal.
 - **Chapter order and names.** The chapters follow the recipe book's sections.
   A real book might group by occasion instead: weeknights, weekends, the BBQ,

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Recipe Book</title>
-<meta name="description" content="Chef Claude's recipe book: everyday dinners, starters, sides, bakes and drinks, plus what's in season and what to forage.">
+<meta name="description" content="Chef Wolfe's recipe book: everyday dinners, starters, sides, bakes and drinks, plus what's in season and what to forage.">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -1176,7 +1176,7 @@ function setRecipeHash(id, title, fromLink) {
   const url = location.pathname + location.search + '#recipe-' + encodeURIComponent(id);
   if (fromLink) history.replaceState(history.state, '', url);
   else setModalEntry({ modal: 'recipe', id: id }, url);
-  document.title = title + ' — Chef Claude';
+  document.title = title + ' — Chef Wolfe';
 }
 function clearRecipeHash() {
   if (/^#recipe-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
@@ -1646,7 +1646,7 @@ function openCocktailDetail(idx, fromHistory) {
   if (!d) return;
   if (!fromHistory) setModalEntry({ modal: 'cocktail', idx: idx }, location.pathname + location.search);
   else clearRecipeHash();
-  document.title = d.name + ' — Chef Claude';
+  document.title = d.name + ' — Chef Wolfe';
   const m = document.getElementById('detailModal');
   const tagCls = spiritTagClass(d.spirits);
   const ingHtml = d.ingredients.map(parseCocktailIngredient).join('');
