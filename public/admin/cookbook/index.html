@@ -8,7 +8,7 @@
 <meta name="description" content="Ben Lawman's recipe book as a cookbook you can flick through — chapters, photographs, notes and an index.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
   /* ===================================================================
    * The Cookbook. Every recipe in /recipes/ (plus the database overlay)
@@ -20,10 +20,11 @@
   :root {
     --desk: #2b2622;
     --desk-2: #3a332d;
-    --paper: #fbf7ef;
+    --paper: #fffefb;
+    --sans: 'Bricolage Grotesque', system-ui, sans-serif;
     --paper-edge: #efe7d8;
-    --ink: #2a2622;
-    --ink-soft: #6d655d;
+    --ink: #1b1713;
+    --ink-soft: #655d55;
     --ink-faint: #a69d92;
     --rule: #e3d9c8;
     --forest: #2d4a3e;
@@ -38,7 +39,7 @@
   body {
     background: radial-gradient(ellipse at 50% 40%, var(--desk-2) 0%, var(--desk) 70%);
     color: var(--ink);
-    font-family: 'Lora', Georgia, serif;
+    font-family: 'Newsreader', Georgia, serif;
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -51,21 +52,21 @@
     position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 50;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 0 14px; padding-top: env(safe-area-inset-top);
-    color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    color: var(--cream); font-family: var(--sans); font-size: 13px;
   }
   .topbar .grp { display: flex; align-items: center; gap: 6px; }
   .chip {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(245,240,232,0.22);
     background: rgba(245,240,232,0.06); color: var(--cream); text-decoration: none; cursor: pointer;
-    font: 500 13px/1.2 'DM Sans', sans-serif; white-space: nowrap; transition: background .15s, border-color .15s;
+    font: 500 13px/1.2 var(--sans); white-space: nowrap; transition: background .15s, border-color .15s;
   }
   .chip:hover { background: rgba(245,240,232,0.16); border-color: rgba(245,240,232,0.4); }
   .topbar .where { opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; flex: 1; min-width: 0; }
   .bottombar {
     position: fixed; left: 0; right: 0; bottom: 0; height: 56px; z-index: 50;
     display: flex; align-items: center; gap: 12px; padding: 0 16px; padding-bottom: env(safe-area-inset-bottom);
-    color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 12px;
+    color: var(--cream); font-family: var(--sans); font-size: 12px;
   }
   .navbtn {
     width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(245,240,232,0.22);
@@ -79,7 +80,7 @@
   .scrub-tip {
     position: absolute; bottom: 30px; transform: translateX(-50%);
     background: var(--paper); color: var(--ink); padding: 6px 10px; border-radius: 6px;
-    font: 500 12px/1.3 'DM Sans', sans-serif; white-space: nowrap; pointer-events: none;
+    font: 500 12px/1.3 var(--sans); white-space: nowrap; pointer-events: none;
     box-shadow: 0 4px 18px rgba(0,0,0,0.35); opacity: 0; transition: opacity .12s; max-width: 70vw; overflow: hidden; text-overflow: ellipsis;
   }
   .scrub-tip.show { opacity: 1; }
@@ -115,201 +116,179 @@
   .stack.r { left: 100%; background: repeating-linear-gradient(to left, #e8dfcf 0 1px, #f6f0e4 1px 3px); border-radius: 0 3px 3px 0; box-shadow: 4px 6px 14px rgba(0,0,0,0.35); }
   .bookshadow { position: absolute; inset: 0; box-shadow: 0 22px 60px rgba(0,0,0,0.5); pointer-events: none; transition: left .6s, right .6s; }
 
-  /* ---------- a page ---------- */
+  /* ---------- a page ----------
+   * The look: white paper, big plain type, big photographs, one strong colour
+   * per chapter. newPage() sets --tint (accent on white), --block and --on
+   * (the chapter's colour block and the ink that sits on it). */
   .page {
+    --tint: #c8321f; --block: #c8321f; --on: #fff;
     position: relative; width: var(--pw); height: var(--ph); overflow: hidden;
     background-color: var(--paper);
-    background-image:
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    font-size: 13.5px; line-height: 1.58; color: var(--ink);
+    font-size: 14.5px; line-height: 1.5; color: var(--ink);
   }
-  .page.side-r { box-shadow: inset 18px 0 22px -18px rgba(70,50,30,0.32); }
-  .page.side-l { box-shadow: inset -18px 0 22px -18px rgba(70,50,30,0.32); }
-  .single .page.side-r, .single .page.side-l, .page.side-s { box-shadow: inset 8px 0 12px -10px rgba(70,50,30,0.25); }
-  .pbody { position: absolute; top: 56px; bottom: 54px; left: 46px; right: 46px; overflow: hidden; }
-  .page.side-r .pbody { left: 52px; right: 42px; }
-  .page.side-l .pbody { left: 42px; right: 52px; }
-  .runhead {
-    position: absolute; top: 24px; left: 46px; right: 46px;
-    font: 500 9.5px/1 'DM Sans', sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-faint);
-  }
+  .page.side-r { box-shadow: inset 18px 0 22px -18px rgba(40,30,20,0.28); }
+  .page.side-l { box-shadow: inset -18px 0 22px -18px rgba(40,30,20,0.28); }
+  .single .page.side-r, .single .page.side-l, .page.side-s { box-shadow: inset 8px 0 12px -10px rgba(40,30,20,0.2); }
+  .pbody { position: absolute; top: 52px; bottom: 54px; left: 40px; right: 40px; overflow: hidden; }
+  .page.side-r .pbody { left: 48px; right: 38px; }
+  .page.side-l .pbody { left: 38px; right: 48px; }
+  .runhead { position: absolute; top: 24px; left: 40px; right: 40px; font: 600 11px/1 var(--sans); color: var(--tint); }
   .page.side-r .runhead { text-align: right; }
-  .folio { position: absolute; bottom: 22px; font: 400 11px/1 'Lora', serif; color: var(--ink-soft); }
-  .page.side-r .folio { right: 42px; }
-  .page.side-l .folio { left: 42px; }
+  .folio { position: absolute; bottom: 22px; font: 700 12px/1 var(--sans); color: var(--ink); }
+  .page.side-r .folio { right: 38px; }
+  .page.side-l .folio { left: 38px; }
   .page.side-s .folio { left: 0; right: 0; text-align: center; }
-  .page.side-s .runhead { text-align: center; }
+  .page.side-s .runhead { text-align: left; }
   .folio.hide, .runhead:empty { display: none; }
-  .blank-back { background: var(--paper-edge); }
 
   /* typographic pieces */
-  .kicker { font: 500 9.5px/1.3 'DM Sans', sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--rust); margin-bottom: 8px; }
-  h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; font-weight: 400; color: var(--ink); }
-  .r-title { font-size: 28px; line-height: 1.12; letter-spacing: -0.01em; margin-bottom: 8px; }
-  .r-meta { font: 400 10.5px/1.4 'DM Sans', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 12px; }
-  .r-head { font-style: italic; color: var(--ink-soft); margin-bottom: 14px; }
-  .r-rule { height: 1px; background: var(--rule); margin: 0 0 12px; }
-  .lbl { font: 500 9.5px/1 'DM Sans', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin: 4px 0 8px; }
-  ul.ing { list-style: none; columns: 2; column-gap: 22px; margin-bottom: 14px; }
-  ul.ing li { break-inside: avoid; font-size: 12.5px; line-height: 1.4; padding: 2.5px 0; }
-  ul.ing li b { font-weight: 500; color: var(--rust); font-family: 'DM Sans', sans-serif; font-size: 11.5px; margin-right: 5px; }
+  h1, h2, h3 { font-family: var(--sans); font-weight: 800; color: var(--ink); letter-spacing: -0.03em; }
+  .kicker { font: 600 13px/1.3 var(--sans); color: var(--tint); margin-bottom: 6px; }
+  .r-title { font-size: 33px; line-height: 1; margin-bottom: 8px; text-wrap: balance; }
+  .r-name { font: 500 15px/1.3 var(--sans), 'Noto Sans Thai', 'Noto Sans SC', 'PingFang SC', sans-serif; color: var(--tint); margin-bottom: 8px; }
+  .r-meta { font: 600 12px/1.4 var(--sans); color: var(--ink-soft); margin-bottom: 12px; }
+  .r-head { font-size: 15.5px; line-height: 1.48; color: var(--ink); margin-bottom: 16px; text-wrap: pretty; }
+  .lbl { font: 800 14px/1 var(--sans); letter-spacing: -0.01em; color: var(--tint); margin: 4px 0 8px; }
+  ul.ing { list-style: none; columns: 2; column-gap: 24px; margin-bottom: 16px; font-family: var(--sans); }
+  ul.ing li { break-inside: avoid; font-size: 12.5px; line-height: 1.35; padding: 3px 0; }
+  ul.ing li b { font-weight: 700; margin-right: 5px; }
   .single ul.ing { columns: 1; }
-  .step { display: flex; gap: 10px; margin-bottom: 7px; }
-  .step .n { font: 700 15px/1.35 'Playfair Display', serif; color: var(--rust); min-width: 16px; }
-  .notes { background: rgba(214,182,118,0.16); border-left: 2px solid var(--gold); padding: 9px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); margin-top: 10px; }
-  .notes .lbl { color: var(--rust); margin: 0 0 5px; }
-  .cont { font: italic 400 12px/1 'Lora', serif; color: var(--ink-faint); margin-bottom: 12px; }
-  .online { font: 400 10px/1 'DM Sans', sans-serif; letter-spacing: 0.06em; color: var(--ink-faint); margin-top: 12px; }
-  .online a { text-decoration: none; border-bottom: 1px solid var(--rule); }
-  .online a:hover { color: var(--rust); }
-  .ornament { text-align: center; color: var(--gold); font-size: 15px; letter-spacing: 0.6em; margin: 12px 0 14px; }
-  .hero-photo { margin: -56px -46px 16px; height: 270px; position: relative; overflow: hidden; background: var(--paper-edge); }
-  .page.side-r .hero-photo { margin-left: -52px; margin-right: -42px; }
-  .page.side-l .hero-photo { margin-left: -42px; margin-right: -52px; }
+  .step { display: flex; gap: 12px; margin-bottom: 8px; }
+  .step .n { font: 800 16px/1.32 var(--sans); color: var(--tint); min-width: 16px; }
+  .notes { border-top: 3px solid var(--tint); padding: 10px 0 0; font-size: 13.5px; line-height: 1.45; margin-top: 14px; }
+  .notes .lbl { margin: 0 0 6px; }
+  .notes.more, .tight .notes.more { border: 0; padding: 0; margin-top: 6px; }
+  .cont { font: 600 12px/1 var(--sans); color: var(--ink-soft); margin-bottom: 14px; }
+  .online { font: 500 11px/1.2 var(--sans); color: var(--ink-soft); margin-top: 12px; }
+  .online a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+  .online a:hover { color: var(--tint); }
+  .ornament { height: 3px; width: 44px; background: var(--tint); margin: 18px 0; }
+  /* A page that opens with a photo: the body runs to the edges so the photo can. */
+  .page.hero-page .pbody { top: 0; left: 0; right: 0; padding: 0 40px; }
+  .page.hero-page.side-r .pbody { padding: 0 38px 0 48px; }
+  .page.hero-page.side-l .pbody { padding: 0 48px 0 38px; }
+  .page.hero-page .runhead { display: none; }
+  .hero-photo { margin: 0 -48px 18px; height: min(320px, calc(var(--ph) * 0.38)); overflow: hidden; background: var(--paper-edge); }
   .hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .insets { display: flex; gap: 14px; justify-content: center; padding: 10px 0 4px; }
-  .inset { background: #fff; padding: 6px 6px 18px; box-shadow: 0 3px 10px rgba(60,40,20,0.22); width: 150px; transform: rotate(-2deg); position: relative; }
-  .inset:nth-child(2n) { transform: rotate(2.4deg); }
-  .inset img { width: 100%; height: 118px; object-fit: cover; display: block; }
-  .inset figcaption { position: absolute; left: 6px; right: 6px; bottom: 3px; font: italic 10px/1.2 'Lora', serif; color: var(--ink-soft); text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .insets { display: flex; gap: 10px; padding: 12px 0 4px; }
+  .inset { flex: 1; max-width: 50%; }
+  .inset img { width: 100%; height: 130px; object-fit: cover; display: block; }
+  .inset figcaption { font: 500 11px/1.3 var(--sans); color: var(--ink-soft); padding-top: 4px; }
+  .inset figcaption:empty { display: none; }
 
   /* full-bleed photo page */
   .photo-page { background: #1d1a17; }
   .photo-page img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .photo-page .cap {
-    position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 34px 26px;
-    background: linear-gradient(to top, rgba(15,12,10,0.72), rgba(15,12,10,0));
-    color: #f5efe4; font: italic 400 13px/1.45 'Lora', serif;
-  }
-  .photo-page .cap .t { font: 400 20px/1.2 'Playfair Display', serif; font-style: normal; display: block; margin-bottom: 3px; }
-  .photo-page .cap .loc { font: 500 9.5px/1 'DM Sans', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; font-style: normal; opacity: 0.7; display: block; margin-top: 8px; }
+  .photo-page .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 34px 28px; background: linear-gradient(to top, rgba(12,10,8,0.78), rgba(12,10,8,0)); color: #fff; font-size: 14px; line-height: 1.4; }
+  .photo-page .cap .t { font: 800 24px/1.05 var(--sans); letter-spacing: -0.02em; display: block; margin-bottom: 5px; }
+  .photo-page .cap .loc { font: 500 12px/1.3 var(--sans); opacity: 0.8; display: block; margin-top: 6px; }
 
-  /* cover */
-  .cover {
-    background: var(--forest);
-    background-image:
-      repeating-linear-gradient(45deg, rgba(255,255,255,0.022) 0 2px, transparent 2px 5px),
-      repeating-linear-gradient(-45deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 6px),
-      linear-gradient(to right, rgba(0,0,0,0.28), rgba(0,0,0,0) 7%, rgba(255,255,255,0.04) 8.5%, rgba(0,0,0,0) 12%);
-    color: var(--gold); text-align: center;
-  }
-  .cover .frame { position: absolute; inset: 26px 26px 26px 40px; border: 1px solid rgba(214,182,118,0.55); outline: 1px solid rgba(214,182,118,0.25); outline-offset: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; }
-  .cover .eyebrow { font: 500 10px/1 'DM Sans', sans-serif; letter-spacing: 0.4em; text-transform: uppercase; opacity: 0.85; }
-  .cover h1 { color: var(--gold); font-size: 54px; line-height: 1; font-weight: 400; margin: 18px 0 14px; letter-spacing: -0.01em; }
-  .cover h1 i { display: block; font-size: 30px; margin-bottom: 6px; opacity: 0.9; }
-  .cover .sub { font: italic 400 14px/1.5 'Lora', serif; color: rgba(245,240,232,0.75); max-width: 290px; }
-  .cover .medal { width: 210px; height: 210px; border-radius: 50%; margin: 26px 0; overflow: hidden; border: 3px solid rgba(214,182,118,0.7); box-shadow: 0 0 0 7px rgba(214,182,118,0.12), inset 0 0 30px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; }
-  .cover .medal img { width: 100%; height: 100%; object-fit: cover; }
-  .cover .author { font: 500 11px/1 'DM Sans', sans-serif; letter-spacing: 0.32em; text-transform: uppercase; margin-top: auto; }
-  .back-cover .blurb { font: italic 400 15px/1.6 'Lora', serif; color: rgba(245,240,232,0.85); max-width: 330px; margin: 0 auto; }
-  .back-cover .frame { inset: 26px 40px 26px 26px; }
-  .endpaper {
-    background-color: #e9dfc9;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 70 70'><g fill='none' stroke='%232d4a3e' stroke-opacity='.28' stroke-width='1.1'><path d='M12 52c6-14 14-22 26-26M24 33c-2-6 0-10 4-13M31 29c4-4 9-5 13-3'/><circle cx='52' cy='16' r='5'/><circle cx='52' cy='16' r='2'/><path d='M50 58l9-9M54 58l5-5'/></g></svg>");
-  }
+  /* cover: the photograph takes whatever the title doesn't need */
+  .cover { background: #f4b42c; color: #1b1713; display: flex; flex-direction: column; }
+  .cover .cv-photo { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .cover .cv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover .cv-text { flex: none; padding: 26px 34px 32px 40px; }
+  .cover h1 { font-size: 78px; line-height: 0.86; letter-spacing: -0.05em; color: inherit; }
+  .cover .sub { font: 600 15px/1.35 var(--sans); margin-top: 16px; max-width: 330px; text-wrap: balance; }
+  .cover .author { font: 800 15px/1 var(--sans); margin-top: 22px; }
+  .single .cover h1 { font-size: 62px; }
+  .back-cover { justify-content: flex-end; padding: 40px; }
+  .back-cover .blurb { font: 800 27px/1.12 var(--sans); letter-spacing: -0.025em; text-wrap: balance; }
+  .back-cover .author { margin-top: 34px; }
+  .endpaper { background: #c8321f; }
 
   /* title / front matter */
-  .center-col { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px; }
-  .title-page h1 { font-size: 46px; line-height: 1.05; }
-  .title-page h1 i { display: block; font-size: 24px; color: var(--ink-soft); margin-bottom: 8px; }
-  .title-page .sub { font-style: italic; color: var(--ink-soft); margin-top: 14px; max-width: 300px; }
-  .title-page .by { font: 500 10.5px/1 'DM Sans', sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: var(--rust); margin-top: 40px; }
-  .title-page .imprint { position: absolute; bottom: 40px; font: 400 10px/1.5 'DM Sans', sans-serif; letter-spacing: 0.08em; color: var(--ink-faint); }
-  .fm-title { font-size: 34px; line-height: 1.1; margin: 18px 0 22px; }
-  .prose p { margin-bottom: 11px; text-indent: 1.4em; }
-  .prose p:first-of-type { text-indent: 0; }
-  .prose p.dropcap::first-letter { float: left; font: 400 54px/0.82 'Playfair Display', serif; color: var(--rust); padding: 5px 7px 0 0; }
-  .sign { text-align: right; font-style: italic; color: var(--ink-soft); margin-top: 14px; }
-  .toc { list-style: none; margin-top: 6px; }
-  .toc li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; font-size: 14.5px; }
-  .toc li .num { font: 500 10px/1 'DM Sans', sans-serif; letter-spacing: 0.15em; color: var(--rust); width: 22px; }
-  .toc li a { text-decoration: none; cursor: pointer; }
-  .toc li a:hover { color: var(--rust); }
-  .toc li .dots { flex: 1; border-bottom: 1px dotted var(--ink-faint); transform: translateY(-4px); }
-  .toc li .pn { font-variant-numeric: tabular-nums; color: var(--ink-soft); min-width: 22px; text-align: right; }
-  .toc li.minor { font-size: 12.5px; color: var(--ink-soft); padding: 3px 0 3px 30px; font-style: italic; }
+  .center-col { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 48px; }
+  .title-page h1 { font-size: 62px; line-height: 0.88; letter-spacing: -0.05em; }
+  .title-page .sub { font-size: 16px; margin-top: 18px; max-width: 300px; }
+  .title-page .by { font: 800 14px/1 var(--sans); color: var(--tint); margin-top: 28px; }
+  .title-page .imprint { position: absolute; bottom: 40px; left: 48px; font: 500 11px/1.5 var(--sans); color: var(--ink-soft); }
+  .fm-title { font-size: 40px; line-height: 0.95; margin: 4px 0 20px; text-wrap: balance; }
+  .prose p { margin-bottom: 12px; font-size: 15.5px; line-height: 1.5; }
+  .sign { font: 800 15px/1 var(--sans); color: var(--tint); margin-top: 16px; }
+  .toc { --tp: 6px; list-style: none; margin-top: 4px; }
+  .toc li { display: flex; align-items: baseline; gap: 10px; padding: var(--tp) 0; font: 700 calc(11.5px + var(--tp))/1.15 var(--sans); letter-spacing: -0.02em; }
+  .toc li .num { font: 700 11px/1 var(--sans); letter-spacing: 0; color: var(--row, var(--tint)); width: 18px; }
+  .toc li a { flex: 1; text-decoration: none; cursor: pointer; }
+  .toc li a:hover { color: var(--row, var(--tint)); }
+  .toc li .pn { font-variant-numeric: tabular-nums; min-width: 22px; text-align: right; }
+  .toc li.minor { font-weight: 500; font-size: calc(9px + var(--tp)); color: var(--ink-soft); padding: calc(var(--tp) * 0.6) 0 calc(var(--tp) * 0.6) 28px; }
   .notes-list { list-style: none; }
-  .notes-list li { margin-bottom: 11px; padding-left: 16px; position: relative; }
-  .notes-list li::before { content: '·'; position: absolute; left: 2px; top: -3px; font-size: 20px; color: var(--rust); }
-  .notes-list b { font-weight: 500; }
-  .portrait { width: 190px; height: 230px; margin: 0 auto 22px; background: #fff; padding: 9px 9px 34px; box-shadow: 0 4px 16px rgba(60,40,20,0.25); transform: rotate(-2.5deg); position: relative; }
-  .portrait .ph { width: 100%; height: 100%; background: var(--forest); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .portrait .ph img { width: 100%; height: 100%; object-fit: cover; }
-  .portrait .ph span { font: 400 64px/1 'Playfair Display', serif; color: var(--gold); font-style: italic; }
-  .portrait .pc { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font: italic 12px/1 'Lora', serif; color: var(--ink-soft); }
+  .notes-list li { margin-bottom: 12px; }
+  .notes-list b { font: 800 14.5px/1.3 var(--sans); display: block; color: var(--tint); }
+  .about { font: 700 25px/1.16 var(--sans); letter-spacing: -0.02em; text-wrap: pretty; }
+  .cook-photo { width: 100%; height: 300px; object-fit: cover; display: block; margin-bottom: 20px; }
 
-  /* chapter opener */
-  .opener .op-photo { position: absolute; top: 0; left: 0; right: 0; height: 46%; overflow: hidden; }
-  .opener .op-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .opener .op-text { position: absolute; left: 52px; right: 46px; bottom: 60px; top: 70px; display: flex; flex-direction: column; justify-content: flex-end; }
-  .opener.has-photo .op-text { top: 50%; justify-content: flex-start; padding-top: 18px; }
-  .opener .op-num { font: 400 82px/0.9 'Playfair Display', serif; color: var(--rust); opacity: 0.9; }
-  .opener.has-photo .op-num { font-size: 46px; }
-  .opener .op-title { font-size: 40px; line-height: 1.05; margin: 8px 0 14px; letter-spacing: -0.01em; }
-  .opener.has-photo .op-title { font-size: 32px; margin: 4px 0 10px; }
-  .opener .op-intro { font-style: italic; color: var(--ink-soft); font-size: 14px; line-height: 1.6; max-width: 400px; }
-  .opener .op-list { margin-top: 16px; columns: 2; column-gap: 20px; list-style: none; font: 400 11px/1.3 'DM Sans', sans-serif; color: var(--ink-soft); }
-  .opener .op-list li { break-inside: avoid; padding: 2.5px 0; display: flex; gap: 6px; }
+  /* chapter opener: a block of colour, with the photograph above if there is one */
+  .opener { background: var(--block); color: var(--on); display: flex; flex-direction: column; justify-content: flex-end; }
+  .opener .op-photo { flex: 1 1 0; min-height: 0; overflow: hidden; }
+  .opener .op-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .opener .op-text { flex: none; padding: 26px 38px 34px 46px; }
+  .opener .op-title { font-size: 60px; line-height: 0.88; letter-spacing: -0.05em; color: inherit; margin-bottom: 14px; text-wrap: balance; }
+  .opener:not(.has-photo) .op-title { font-size: 84px; }
+  .single .opener .op-title { font-size: 46px; }
+  .single .opener:not(.has-photo) .op-title { font-size: 62px; }
+  .opener .op-intro { font-size: 15.5px; line-height: 1.42; max-width: 420px; text-wrap: pretty; }
+  .opener .op-list { margin-top: 16px; columns: 2; column-gap: 22px; list-style: none; font: 600 11.5px/1.25 var(--sans); }
+  .opener .op-list li { break-inside: avoid; padding: 2.5px 0; display: flex; gap: 8px; }
   .opener .op-list li a { text-decoration: none; cursor: pointer; flex: 1; }
-  .opener .op-list li a:hover { color: var(--rust); }
-  .opener .op-list .pn { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .opener .op-list li a:hover { text-decoration: underline; }
+  .opener .op-list .pn { font-variant-numeric: tabular-nums; }
   .single .opener .op-list { columns: 1; }
 
   /* fillers */
-  .rule-page .center-col { padding: 70px; }
-  .rule-page .no { font: 500 10px/1 'DM Sans', sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: var(--rust); }
-  .rule-page blockquote { font: italic 400 27px/1.3 'Playfair Display', serif; color: var(--ink); margin: 22px 0; }
-  .rule-page .ornament { margin: 0; }
-  .lined .pbody { background: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(122,158,142,0.35) 27px 28px); background-position: 0 40px; }
-  .lined h3 { font: italic 400 22px/1 'Playfair Display', serif; color: var(--ink-soft); height: 40px; }
-  .scribble { font: italic 400 15px/28px 'Lora', serif; color: #4a6b8a; transform: rotate(-1deg); padding-left: 6px; }
+  .rule-page { background: var(--block); color: var(--on); }
+  .rule-page blockquote { font: 800 46px/0.98 var(--sans); letter-spacing: -0.04em; text-wrap: balance; }
+  .rule-page .folio { color: inherit; }
+  .lined .pbody { background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--rule) 27px 28px); background-position: 0 40px; }
+  .lined h3 { font-size: 22px; line-height: 1; height: 40px; }
 
   /* seasons + foraging */
-  .season-h { font-size: 22px; margin: 6px 0 2px; }
-  .season-m { font: 500 9.5px/1 'DM Sans', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 9px; }
-  .produce { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-bottom: 16px; }
-  .produce span { font: 400 11.5px/1 'DM Sans', sans-serif; padding: 5px 9px 5px 7px; border-radius: 999px; background: rgba(122,158,142,0.14); color: var(--forest); white-space: nowrap; }
-  .produce span.fruit { background: rgba(182,90,42,0.1); color: #8b3a20; }
-  .produce span.fungi { background: rgba(214,182,118,0.22); color: #7a5717; }
-  .forage { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; font-size: 12.5px; margin-bottom: 14px; }
-  .forage .rng { font: 400 10.5px/1.6 'DM Sans', sans-serif; color: var(--ink-faint); text-align: right; }
-  .warn { font: italic 400 11.5px/1.5 'Lora', serif; color: var(--rust); border-top: 1px solid var(--rule); padding-top: 9px; margin-top: 6px; }
+  .season-h { font-size: 24px; line-height: 1; margin: 8px 0 3px; }
+  .season-m { font: 500 12px/1 var(--sans); color: var(--ink-soft); margin-bottom: 8px; }
+  .produce { font: 500 13px/1.6 var(--sans); margin-bottom: 16px; }
+  .produce span { white-space: nowrap; margin-right: 12px; display: inline-block; }
+  .forage { display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; font: 500 13px/1.4 var(--sans); margin-bottom: 14px; }
+  .forage .rng { font-size: 12px; color: var(--ink-soft); text-align: right; }
+  .warn { font-size: 13.5px; line-height: 1.45; border-top: 3px solid var(--tint); padding-top: 10px; margin-top: 8px; }
+
+  /* A recipe that would spill a few lines onto a second page is set tighter instead. */
+  .tight .r-title { font-size: 28px; }
+  .tight .r-meta { margin-bottom: 8px; }
+  .tight .r-head { margin-bottom: 10px; font-size: 14px; line-height: 1.42; }
+  .tight ul.ing { margin-bottom: 10px; }
+  .tight ul.ing li { font-size: 11.5px; padding: 1.5px 0; }
+  .tight .step { font-size: 13.5px; line-height: 1.4; margin-bottom: 4px; }
+  .tight .step .n { font-size: 14px; }
+  .tight .notes { font-size: 12.5px; padding-top: 7px; margin-top: 8px; }
+  .tight .hero-photo { height: min(220px, calc(var(--ph) * 0.3)); margin-bottom: 12px; }
 
   /* drinks */
-  /* A recipe that would spill a few lines onto a second page is set tighter instead. */
-  .tight .r-title { font-size: 24px; }
-  .tight .r-meta { margin-bottom: 8px; }
-  .tight .r-head { margin-bottom: 9px; font-size: 12.5px; }
-  .tight ul.ing { margin-bottom: 9px; }
-  .tight ul.ing li { font-size: 11.5px; padding: 1.5px 0; }
-  .tight .step { font-size: 12.5px; line-height: 1.45; margin-bottom: 4px; }
-  .tight .notes { font-size: 11.5px; padding: 7px 10px; margin-top: 7px; }
-  .tight .hero-photo { height: 190px; margin-bottom: 12px; }
   .drink { border-top: 1px solid var(--rule); padding: 12px 0 10px; }
-  .drink h3 { font-size: 20px; line-height: 1.2; }
-  .drink .sp { font: 500 9px/1 'DM Sans', sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rust); margin: 3px 0 7px; }
-  .drink .di { font-size: 12px; color: var(--ink-soft); margin-bottom: 5px; }
-  .drink .dm { font-size: 12.5px; }
-  .drink .dg { font: italic 400 11.5px/1.4 'Lora', serif; color: var(--ink-faint); margin-top: 4px; }
+  .drink h3 { font-size: 21px; line-height: 1.1; }
+  .drink .sp { font: 600 12px/1.3 var(--sans); color: var(--tint); margin: 2px 0 6px; }
+  .drink .di { font: 500 12.5px/1.4 var(--sans); margin-bottom: 5px; }
+  .drink-more { margin-bottom: 7px; }
+  .drink .dm, .drink-more.dm { font-size: 14px; }
+  .drink .dg, .drink-more.dg { font-size: 13px; line-height: 1.4; color: var(--ink-soft); margin-top: 4px; }
 
   /* index */
-  .index-cols { position: absolute; top: 56px; bottom: 54px; left: 46px; right: 46px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .page.side-r .index-cols { left: 52px; right: 42px; }
-  .page.side-l .index-cols { left: 42px; right: 52px; }
-  .index-cols { grid-template-rows: minmax(0, 1fr); }
+  .index-cols { position: absolute; top: 52px; bottom: 54px; left: 40px; right: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; grid-template-rows: minmax(0, 1fr); }
+  .page.side-r .index-cols { left: 48px; right: 38px; }
+  .page.side-l .index-cols { left: 38px; right: 48px; }
   .index-cols .col { overflow: hidden; height: 100%; min-height: 0; }
-  .ix-letter { font: 400 18px/1 'Playfair Display', serif; color: var(--rust); margin: 8px 0 4px; }
-  .ix { display: flex; gap: 6px; font-size: 11.5px; line-height: 1.35; padding: 2px 0; }
+  .ix-letter { font: 800 20px/1 var(--sans); color: var(--tint); margin: 9px 0 4px; }
+  .ix { display: flex; gap: 6px; font: 500 12px/1.3 var(--sans); padding: 2px 0; }
   .ix a { flex: 1; text-decoration: none; cursor: pointer; }
-  .ix a:hover { color: var(--rust); }
-  .ix .pn { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .ix a:hover { color: var(--tint); }
+  .ix .pn { font-variant-numeric: tabular-nums; }
   .single .index-cols { grid-template-columns: 1fr; }
   .single .index-cols .col + .col { display: none; }
 
   /* loading */
-  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--cream); font: italic 400 16px 'Lora', serif; opacity: .8; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--cream); font: 600 16px var(--sans); opacity: .8; }
   #measure { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
-  .hint { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 40; font: 400 12px 'DM Sans', sans-serif; color: rgba(245,240,232,0.6); transition: opacity .6s; pointer-events: none; }
+  .hint { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 40; font: 400 12px var(--sans); color: var(--cream); background: rgba(27,23,19,0.88); padding: 8px 14px; border-radius: 6px; width: max-content; max-width: 88vw; text-align: center; transition: opacity .6s; pointer-events: none; }
 
   @media (max-width: 600px) {
     .topbar .where { display: none; }
@@ -349,6 +328,7 @@
 
 <div id="measure"></div>
 
+<script src="/admin/cookbook/headnotes.js"></script>
 <script>
 /* ===========================================================================
  * Content that only exists in the cookbook — the words around the recipes.
@@ -358,56 +338,57 @@
  * ======================================================================== */
 const BOOK = {
   title: 'Cooked at Home',
-  titleLead: 'Recipes & notes',
-  subtitle: 'Recipes, notes and seasons from a home kitchen',
+  subtitle: 'Big flavours, no fuss, and enough for two or three',
   author: 'Ben Lawman',
   // A photo of the cook for the "About the cook" page. Leave null for the monogram.
   cookPhoto: null,
   // The cover's round photo. null = use the first recipe that has one.
   coverPhoto: '/recipes/photos/crispy-tofu-khao-soi-1.jpg',
   intro: [
-    'This book started life as a list — things that had worked and were worth doing again. A short rib that fell off the bone. The hummus that finally came out smooth. A pan sauce scribbled down before I forgot what had gone into it.',
-    'Over time the list became a website, and the website has become this: a recipe book I can actually sit and flick through. It is a working book, not a precious one. Most of the recipes were developed the same way — cooked once, talked through with Claude, tweaked, and cooked again until they were right. Some are borrowed from the cooks I keep coming back to, and they say so. Others are simply what happens on a Tuesday when there is a tin of chickpeas and not much else.',
-    'Quantities are mostly for two or three. Ovens vary, pans vary, and the notes at the bottom of a recipe are often more useful than the method above them. Cook from it, adapt it, spill things on it.',
+    'Food should taste of something. Lime squeezed over at the last second. Chilli that creeps up on you. Meat left alone in a hot pan until it has a crust worth fighting over. That is what this book is about.',
+    'It began as a list of things that had worked and were worth doing again. The list became a website, and the website became this. Nearly everything here was made the same way: cooked once, talked through with Claude, taken apart, and cooked again until it was right.',
+    'Some of it is borrowed, and says so. There is a burger from Thomas Straker, carnitas after Thomasina Miers, arepas from Felicity Cloake, and a lemon drizzle from Mary Berry that nobody in their right mind would change. Where a dish has a home, I have tried to say where, and to give it its proper name. Khao soi belongs to Chiang Mai. Carnitas belong to Michoacán. You can cook them in Leeds, but it is good manners to know.',
+    'Most of it feeds two or three. Very little of it is difficult. Read the note at the end of each recipe, because that is usually where the thing that matters is hiding. Then put the book down, get the pan hot, and trust your nose.',
   ],
-  about: 'Ben cooks at home, shops at the farmers’ markets when he can, and spends the rest of his spare time outdoors with a camera — usually somewhere between the coast and the nearest reedbed. The wildlife photographs between the chapters are his too.',
+  about: 'Ben cooks at home in Leeds, shops at the farmers’ markets when he can, and grows his own herbs. The rest of the time he is outdoors with a camera, somewhere between the coast and the nearest reedbed. The wildlife photographs in this book are his.',
   beforeYouStart: [
-    ['Servings', 'Most recipes serve two or three. The online recipe book will scale any of them up or down for you.'],
-    ['Ovens', 'Every oven runs a little hot or cold. Use the times as a guide and trust what you can see, smell and probe — a meat thermometer earns its keep.'],
-    ['Salt', 'Fine sea salt for cooking, flaky salt for finishing, and always taste before you add more — marinades, stocks and cheeses bring their own.'],
-    ['Pans', 'A heavy cast-iron skillet does a lot of the work in this book. If a recipe says not to use non-stick, it means it: caramel and fond need a pan that browns.'],
-    ['Leftovers', 'Every recipe on the website has storage and reheating advice. When in doubt: cool it quickly, fridge it, and eat it within three days.'],
-    ['Seasons', 'There is a guide to what is in season, and what is worth foraging, in the middle of the book. Use it — it is the easiest way to cook better.'],
+    ['Salt', 'Fine salt for cooking, flakes for finishing. Season as you go and taste every time. Stock, cheese, capers and curry paste all bring their own, so hold back until they are in.'],
+    ['Heat', 'Get the pan properly hot, then leave the food alone. Colour is flavour. If something sticks, it is usually not ready to be turned.'],
+    ['Acid', 'If a dish tastes flat, it probably wants lemon, lime or vinegar rather than more salt. Add it at the end, when it still sings.'],
+    ['Chilli', 'Most of the heat in this book is served on the side. Nobody should have to be brave to enjoy their dinner.'],
+    ['Pans', 'A heavy cast-iron skillet does most of the work. When a recipe says not to use non-stick, it means it.'],
+    ['Ovens', 'Yours is not the same as mine. Use the times as a guide, and trust your eyes, your nose and a meat thermometer.'],
+    ['How many', 'Two or three, unless it says otherwise. The recipe book online will scale things up or down.'],
   ],
+  // tint: accent colour on white pages. block / on: the opener's colour and the ink on it.
+  // `recipes` picks recipes by id, in this order, and takes them out of the chapter their section would put them in.
   chapters: [
-    { id: 'starters', sections: ['starters'], title: 'Small Plates', intro: 'Things to put out while everyone is still standing around in the kitchen. Most of these are quick, most can be made ahead, and several of them — the chilli nuts especially — are dangerously easy to keep eating.' },
-    { id: 'fish', sections: ['fish'], title: 'From the Sea', intro: 'Salmon more ways than is probably reasonable, prawns with plenty of garlic, and a few sandwiches that have earned their place. Buy the best fish you can and do not overcook it; that is most of the battle.' },
-    { id: 'beef', sections: ['beef'], title: 'Beef', intro: 'From a Christmas rib of beef to a steak sandwich at the end of a long week. The slow things here reward patience; the quick things reward a very hot pan.' },
-    { id: 'pork', sections: ['pork'], title: 'Pork', intro: 'Belly, shoulder, chops and cured things. Pork is the most forgiving meat in the book and probably the one cooked most often — slow and sticky, or fast and charred.' },
-    { id: 'chicken', sections: ['chicken'], title: 'Chicken', intro: 'The weeknight workhorse. Wraps and nachos, noodles, a proper Caesar, and a shawarma roast that is worth turning the oven on for.' },
-    // `recipes` picks recipes by id, in this order, and takes them out of the chapter their section would put them in.
-    { id: 'noodles', recipes: ['homemade-egg-noodles', 'crispy-tofu-khao-soi'], title: 'Noodles', intro: 'Start with the noodles themselves: flour, eggs, a pinch of alkali and a pasta machine. Then put them to work in a bowl of khao soi, the coconut curry noodle soup of Chiang Mai.' },
-    { id: 'seasons', interlude: 'seasons', title: 'The Year in the Kitchen' },
-    { id: 'veg', sections: ['veg'], title: 'From the Garden', intro: 'No meat and no apology. Beans, halloumi and a good deal of cheese — the dishes that get made when the fridge is looking thin and still turn out to be the best thing all week.' },
-    { id: 'sides', sections: ['sides'], title: 'On the Side', intro: 'Potatoes, mostly, in every form worth having. Plus the greens, corn and rice that turn a piece of meat or fish into dinner.' },
-    { id: 'dips', sections: ['dips'], title: 'Dips, Butters & Sauces', intro: 'The small jars and bowls that make everything else better. Make double; most of them keep.', compact: true },
-    { id: 'baking', sections: ['baking'], title: 'Bread & Baking', intro: 'Flatbreads, pizza dough, arepas, palmiers and one very good lemon drizzle. Nothing here needs special kit — a hot oven and a little patience will do.' },
-    { id: 'foraging', interlude: 'foraging', title: 'Free Food' },
-    { id: 'drinks', sections: ['soft-drinks'], cocktails: true, title: 'Drinks', intro: 'A shrub for whoever is driving, and a short list of cocktails that get made rather more often than they should.', compact: true },
+    { id: 'starters', tint: '#c2255c', block: '#d9336b', on: '#fff', sections: ['starters'], title: 'Small plates', intro: 'Salty, spicy, molten things to eat with your fingers while someone finds the corkscrew. Put them all out at once and call it dinner.' },
+    { id: 'fish', tint: '#17657f', block: '#17657f', on: '#fff', sections: ['fish'], title: 'From the sea', intro: 'Crisp skin, sweet prawns, plenty of lemon. Buy the best fish you can, get the pan hot, and take it off a moment before you think you should.' },
+    { id: 'beef', tint: '#8a1c1c', block: '#7a1a1a', on: '#fff', sections: ['beef'], title: 'Beef', intro: 'Two speeds. Fast, in a pan so hot it frightens you a little. Or slow, for hours, until a spoon will do. Rest it either way.' },
+    { id: 'pork', tint: '#b3422c', block: '#f09a80', on: '#1b1713', sections: ['pork'], title: 'Pork', intro: 'Crackling, sticky edges, fat that melts and bastes as it goes. Pork loves spice, sugar, vinegar and time, and cooks from Michoacán to Canton have known it for centuries.' },
+    { id: 'chicken', tint: '#b84a0e', block: '#e2621b', on: '#1b1713', sections: ['chicken'], title: 'Chicken', intro: 'Spice it hard, roast it until the skin blisters, and never throw away what is left in the tin. That is the best bit.' },
+    { id: 'noodles', tint: '#c8321f', block: '#c8321f', on: '#fff', recipes: ['homemade-egg-noodles', 'crispy-tofu-khao-soi', 'pad-thai', 'pork-belly-ramen'], title: 'Noodles', intro: 'Begin with flour, eggs and a pinch of alkali. End with your face in the steam of a bowl from Chiang Mai, Bangkok or Tokyo. Slurping is not rude. It cools the noodles and wakes up the broth.' },
+    { id: 'seasons', tint: '#3b7034', interlude: 'seasons', title: 'What’s good now' },
+    { id: 'veg', tint: '#3b7034', block: '#3b7034', on: '#fff', sections: ['veg'], title: 'From the garden', intro: 'No meat, no apology. Smoky beans, charred aubergine, squeaking halloumi and a frankly heroic amount of cheese.' },
+    { id: 'sides', tint: '#8a6500', block: '#f4b42c', on: '#1b1713', sections: ['sides'], title: 'On the side', intro: 'Potatoes, mostly. Crisp ones, creamy ones, filthy ones. Plus the greens and corn that stop you feeling bad about it.' },
+    { id: 'dips', tint: '#6b4a94', block: '#6b4a94', on: '#fff', sections: ['dips'], title: 'Dips, butters & sauces', intro: 'The jar in the fridge that rescues a Tuesday. Make double.', compact: true },
+    { id: 'baking', tint: '#8f5520', block: '#e3b27a', on: '#1b1713', sections: ['baking'], title: 'Bread & baking', intro: 'Dough under your nails, scorched flatbreads, a cake with a crunchy lid. Weigh everything, then relax.' },
+    { id: 'foraging', tint: '#3b7034', interlude: 'foraging', title: 'Free food' },
+    { id: 'drinks', tint: '#0d6e66', block: '#0d6e66', on: '#fff', sections: ['soft-drinks'], cocktails: true, title: 'Drinks', intro: 'Something sharp and pink for whoever is driving. Something stronger for everyone else.', compact: true },
   ],
   rules: [
     'Taste it. Then taste it again.',
-    'A hot pan and a bit of nerve fixes most things.',
-    'If the recipe says leave it alone, leave it alone.',
-    'Make double. Future you will be grateful.',
-    'Let the meat rest. Nobody has ever complained about a steak that waited five minutes.',
-    'Too rich? It needs acid. Usually a squeeze of lime.',
-    'Read the whole recipe before you start. Especially the bit about marinating overnight.',
+    'Hot pan. Hold your nerve.',
+    'Leave it alone. It will tell you when it’s ready.',
+    'Make double.',
+    'Rest the meat. Longer than that.',
+    'Too rich? Squeeze a lime over it.',
+    'More butter. Go on.',
+    'Read to the end before you start.',
   ],
-  noteScribbles: ['Try with smoked paprika next time', 'Double the sauce!', 'Good with the flatbreads'],
 };
 
-const NUMBER_WORDS = ['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -484,6 +465,7 @@ const measure = document.getElementById('measure');
 function sideFor(i) { return MODE === 'single' ? 's' : (i % 2 === 0 ? 'r' : 'l'); }
 function nextIndex() { return PAGES.length; }
 
+let TINT = null;         // the current chapter's colours, put on every page it makes
 function newPage(cls, opts) {
   opts = opts || {};
   const i = PAGES.length;
@@ -492,6 +474,7 @@ function newPage(cls, opts) {
   el.innerHTML = (opts.inner != null ? opts.inner
     : '<div class="runhead">' + esc(opts.runhead || '') + '</div><div class="pbody"></div>')
     + (opts.folio === false ? '' : '<div class="folio">' + i + '</div>');
+  if (TINT) ['tint', 'block', 'on'].forEach(k => TINT[k] && el.style.setProperty('--' + k, TINT[k]));
   measure.appendChild(el);
   const p = { el, body: el.querySelector('.pbody'), label: opts.label || '', anchors: [] };
   PAGES.push(p);
@@ -573,12 +556,11 @@ function filler(label) {
   }
   if (k === 1 || !galleryQueue.length && k === 0) {
     const rule = BOOK.rules[(fillerN - 1) % BOOK.rules.length];
-    newPage('rule-page', { label, inner: '<div class="center-col"><div class="no">Kitchen rule no. ' + ((fillerN % BOOK.rules.length) + 1) + '</div><blockquote>' + esc(rule) + '</blockquote><div class="ornament">✦ ✦ ✦</div></div>' });
+    newPage('rule-page', { label, inner: '<div class="center-col"><blockquote>' + esc(rule) + '</blockquote></div>' });
     return;
   }
   const p = newPage('lined', { label, runhead: '' });
-  const s = BOOK.noteScribbles[(fillerN - 1) % BOOK.noteScribbles.length];
-  p.body.innerHTML = '<h3>Kitchen notes</h3><div class="scribble">' + esc(s) + '</div>';
+  p.body.innerHTML = '<h3>Your notes</h3>';
 }
 function startOnRight(label) {
   if (MODE === 'single') return;
@@ -614,29 +596,32 @@ function setRecipe(r, ch, compact, tight) {
   flow.opts.cont = () => '<div class="cont">' + esc(r.title) + ', continued</div>';
   if (compact) {
     setRecipe.flow = flow;
-    if (flow.page && flow.placed.length) flow.add({ html: '<div class="ornament">✦ ✦ ✦</div>', keepWithNext: true });
+    if (flow.page && flow.placed.length) flow.add({ html: '<div class="ornament"></div>', keepWithNext: true });
   }
   if (hero) flow.add({ html: '<figure class="hero-photo"><img src="' + esc(hero.src) + '" alt="' + esc(r.title) + '"></figure>', keepWithNext: true });
+  if (hero) flow.page.el.classList.add('hero-page');
   flow.add({ html: '<h2 class="r-title">' + esc(r.title) + '</h2>', keepWithNext: true, anchor: 'recipe-' + r.id });
+  if ((HEADNOTES[r.id] || {}).name) flow.add({ html: '<div class="r-name">' + esc(HEADNOTES[r.id].name) + '</div>', keepWithNext: true });
   const meta = recipeMeta(r);
   if (meta) flow.add({ html: '<div class="r-meta">' + esc(meta) + '</div>', keepWithNext: true });
-  if (r.description) flow.add({ html: '<p class="r-head">' + esc(r.description) + '</p>', keepWithNext: true });
+  const head = HEADNOTES[r.id] || {};
+  if (head.text || r.description) flow.add({ html: '<p class="r-head">' + esc(head.text || r.description) + '</p>' });
   if (r.ingredients && r.ingredients.length) {
-    flow.add({ html: '<div class="lbl">You will need</div>', keepWithNext: true });
+    flow.add({ html: '<div class="lbl">Ingredients</div>', keepWithNext: true });
     r.ingredients.forEach(i => flow.add(ingItem(i)));
   }
   if (r.steps && r.steps.length) {
     flow.add({ html: '<div class="lbl">Method</div>', keepWithNext: true });
     r.steps.forEach((s, n) => flow.add(stepItem(s, n + 1)));
   }
-  if (r.notes) flow.add({ html: '<div class="notes"><div class="lbl">Cook’s notes</div>' + esc(r.notes) + '</div>' });
+  if (r.notes) chunks(r.notes, 420).forEach((t, k) => flow.add({ html: k ? '<div class="notes more">' + esc(t) + '</div>' : '<div class="notes"><div class="lbl">Worth knowing</div>' + esc(t) + '</div>' }));
   const extra = compact ? photos : photos.slice(1);
   if (extra.length) {
     for (let k = 0; k < extra.length; k += 2) {
       flow.add({ html: '<div class="insets">' + extra.slice(k, k + 2).map(p => '<figure class="inset"><img src="' + esc(p.src) + '" alt=""><figcaption>' + esc(p.caption || '') + '</figcaption></figure>').join('') + '</div>' });
     }
   }
-  flow.add({ html: '<div class="online"><a href="/recipes/#recipe-' + encodeURIComponent(r.id) + '">Open in the recipe book — scale it, print it, storage advice ›</a></div>' });
+  flow.add({ html: '<div class="online"><a href="/recipes/#recipe-' + encodeURIComponent(r.id) + '">Scale it, print it or see how to store it in the recipe book</a></div>' });
   if (compact) return;
   flow.end();
   if (!tight && PAGES.length - startLen >= 2 && bodyFill(PAGES[PAGES.length - 1]) < 0.4) {
@@ -646,14 +631,31 @@ function setRecipe(r, ch, compact, tight) {
   }
 }
 
+/* Break long text at sentence ends into pieces of about n characters, so it can run over a page. */
+function chunks(text, n) {
+  const out = [];
+  for (const t of String(text).split(/(?<=[.!?])\s+(?=[^a-z])/)) {
+    if (out.length && (out[out.length - 1] + ' ' + t).length <= n) out[out.length - 1] += ' ' + t; else out.push(t);
+  }
+  return out;
+}
 function setCocktail(d, flow) {
-  const ing = (d.ingredients || []).join(' · ');
-  flow.add({ anchor: 'drink-' + slug(d.name), html: '<div class="drink"><h3>' + esc(d.name) + '</h3>'
-    + (d.spirit ? '<div class="sp">' + esc(d.spirit) + '</div>' : '')
-    + '<div class="di">' + esc(ing) + '</div>'
-    + (d.method ? '<div class="dm">' + esc(d.method) + '</div>' : '')
-    + ((d.garnish || d.notes) ? '<div class="dg">' + [d.garnish ? 'Garnish: ' + d.garnish : '', d.notes || ''].filter(Boolean).map(esc).join(' — ') + '</div>' : '')
-    + '</div>' });
+  // Most drinks have one line of method; the long ones hold a list of steps.
+  const line = x => Array.isArray(x) ? x.join(' ') : (x || '');
+  d = Object.assign({}, d, { method: line(d.method), notes: line(d.notes) });
+  const head = '<h3>' + esc(d.name) + '</h3>' + (d.spirit ? '<div class="sp">' + esc(d.spirit) + '</div>' : '')
+    + '<div class="di">' + esc((d.ingredients || []).join(' · ')) + '</div>';
+  const foot = [d.garnish ? 'Garnish: ' + d.garnish : '', d.notes || ''].filter(Boolean);
+  const id = 'drink-' + slug(d.name);
+  if ((d.method || '').length + foot.join('').length < 700) {
+    flow.add({ anchor: id, html: '<div class="drink">' + head
+      + (d.method ? '<div class="dm">' + esc(d.method) + '</div>' : '')
+      + (foot.length ? '<div class="dg">' + foot.map(esc).join('. ').replace('..', '.') + '</div>' : '') + '</div>' });
+    return;
+  }
+  flow.add({ anchor: id, html: '<div class="drink">' + head + '</div>', keepWithNext: true });
+  chunks(d.method || '', 260).forEach(t => flow.add({ html: '<div class="drink-more dm">' + esc(t) + '</div>' }));
+  foot.forEach(f => chunks(f, 260).forEach(t => flow.add({ html: '<div class="drink-more dg">' + esc(t) + '</div>' })));
 }
 function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
@@ -662,10 +664,10 @@ function rangeText(p) { return MONTHS[p.startMonth - 1] + ' – ' + MONTHS[p.end
 
 function setSeasons(data, ch) {
   startOnRight(ch.title);
-  const flow = new Flow({ runhead: ch.title, label: () => ch.title, cont: () => '<div class="cont">The year in the kitchen, continued</div>' });
+  const flow = new Flow({ runhead: ch.title, label: () => ch.title, cont: () => '<div class="cont">What’s good now, continued</div>' });
   flow.add({ anchor: 'chapter-' + ch.id, html: '<div class="kicker">An interlude</div>', keepWithNext: true });
   flow.add({ html: '<h2 class="fm-title">' + esc(ch.title) + '</h2>', keepWithNext: true });
-  flow.add({ html: '<p class="r-head">Buying what is in season is not virtue, it is just better food — cheaper, too. This is what to look out for at the markets, season by season. Each list is what is at its best in the middle month.</p>' });
+  flow.add({ html: '<p class="r-head">A tomato in August needs nothing but salt. The same tomato in January needs a miracle. Buy what is good now, and buy too much of it. Each list is what is at its best in the middle of the season.</p>' });
   const seasons = [['Spring', 'March to May', 4], ['Summer', 'June to August', 7], ['Autumn', 'September to November', 10], ['Winter', 'December to February', 1]];
   seasons.forEach(([name, span, mid]) => {
     const items = data.seasonal.filter(p => inSeasonMonth(p, mid));
@@ -682,7 +684,7 @@ function setForaging(data, ch) {
   const flow = new Flow({ runhead: ch.title, label: () => ch.title, cont: () => '<div class="cont">Free food, continued</div>' });
   flow.add({ anchor: 'chapter-' + ch.id, html: '<div class="kicker">An interlude</div>', keepWithNext: true });
   flow.add({ html: '<h2 class="fm-title">' + esc(ch.title) + '</h2>', keepWithNext: true });
-  flow.add({ html: '<p class="r-head">Hedgerows, woods and verges around here are full of things to eat, if you know when to look. These are the ones worth the walk, and the months to go looking.</p>' });
+  flow.add({ html: '<p class="r-head">The hedgerows are full of dinner, if you know when to look. Take a bag, wear long sleeves, and go early. These are the ones worth the walk.</p>' });
   const groups = [['green', 'Leaves, flowers & greens'], ['berry', 'Berries, fruit & nuts'], ['fungi', 'Fungi']];
   groups.forEach(([id, label]) => {
     const items = data.foraging.filter(p => p.type === id);
@@ -694,21 +696,21 @@ function setForaging(data, ch) {
   flow.end();
 }
 
-function setOpener(ch, n, recipes, photoSrc) {
+function setOpener(ch, recipes, photoSrc) {
   startOnRight(ch.title);
+  const more = recipes.length > 14 ? recipes.length - 12 : 0;
+  if (more) recipes = recipes.slice(0, 12);
   const listHtml = recipes.length
-    ? '<ul class="op-list">' + recipes.map(r => '<li><a data-go="' + esc(r.anchor) + '">' + esc(r.title) + '</a><span class="pn" data-pn="' + esc(r.anchor) + '"></span></li>').join('') + '</ul>'
+    ? '<ul class="op-list">' + recipes.map(r => '<li><a data-go="' + esc(r.anchor) + '">' + esc(r.title) + '</a><span class="pn" data-pn="' + esc(r.anchor) + '"></span></li>').join('') + (more ? '<li><a data-go="index">and ' + more + ' more, all in the index</a></li>' : '') + '</ul>'
     : '';
   newPage('opener' + (photoSrc ? ' has-photo' : ''), { folio: false, label: ch.title, anchor: 'chapter-' + ch.id, inner:
     (photoSrc ? '<div class="op-photo"><img src="' + esc(photoSrc) + '" alt=""></div>' : '')
-    + '<div class="op-text"><div class="kicker">Chapter ' + NUMBER_WORDS[n - 1] + '</div>'
-    + '<div class="op-num">' + String(n).padStart(2, '0') + '</div>'
-    + '<h2 class="op-title">' + esc(ch.title) + '</h2>'
+    + '<div class="op-text"><h2 class="op-title">' + esc(ch.title) + '</h2>'
     + '<p class="op-intro">' + esc(ch.intro || '') + '</p>' + listHtml + '</div>' });
 }
 
 function typeset(data) {
-  PAGES = []; ANCHORS = {}; fillerN = 0; setRecipe.flow = null;
+  PAGES = []; ANCHORS = {}; fillerN = 0; TINT = null; setRecipe.flow = null;
   measure.innerHTML = '';
   galleryQueue = data.gallery.slice();
   const recipesWithPhotos = data.recipes.filter(r => recipePhotos(r).length);
@@ -717,56 +719,54 @@ function typeset(data) {
 
   // Cover, endpaper, title page.
   newPage('cover', { folio: false, label: 'Cover', anchor: 'cover', inner:
-    '<div class="frame"><div class="eyebrow">' + esc(BOOK.titleLead) + '</div><h1>' + esc(BOOK.title) + '</h1><div class="sub">' + esc(BOOK.subtitle) + '</div>'
-    + '<div class="medal">' + (coverSrc ? '<img src="' + esc(coverSrc) + '" alt="">' : '<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#d6b676" stroke-width="0.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="M2.5 4v5a1.5 1.5 0 0 0 3 0V4M4 9v11M21 4c-1.6 0-2.5 2-2.5 5s1 3 2.5 3v8"/></svg>') + '</div>'
-    + '<div class="author">' + esc(BOOK.author) + '</div></div>' });
+    (coverSrc ? '<div class="cv-photo"><img src="' + esc(coverSrc) + '" alt=""></div>' : '')
+    + '<div class="cv-text"><h1>' + esc(BOOK.title) + '</h1><div class="sub">' + esc(BOOK.subtitle) + '</div><div class="author">' + esc(BOOK.author) + '</div></div>' });
   newPage('endpaper', { folio: false, label: 'Endpaper', inner: '' });
   newPage('title-page', { folio: false, label: 'Title page', inner:
-    '<div class="center-col"><h1><i>' + esc(BOOK.titleLead) + '</i>' + esc(BOOK.title) + '</h1><div class="sub">' + esc(BOOK.subtitle) + '</div><div class="by">' + esc(BOOK.author) + '</div>'
+    '<div class="center-col"><h1>' + esc(BOOK.title) + '</h1><div class="sub">' + esc(BOOK.subtitle) + '</div><div class="by">' + esc(BOOK.author) + '</div>'
     + '<div class="imprint">' + total + ' recipes · typeset ' + new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' from myonlinehome.co.uk</div></div>' });
 
   // Contents — page numbers are filled in once everything is set.
   const chapterList = BOOK.chapters.filter(ch => ch.interlude || chapterRecipes(data, ch).length || ch.cocktails && data.drinks.length);
   let num = 0;
   const tocRows = [
-    '<li><span class="num"></span><a data-go="intro">Introduction</a><span class="dots"></span><span class="pn" data-pn="intro"></span></li>',
-    '<li><span class="num"></span><a data-go="before">Before you start</a><span class="dots"></span><span class="pn" data-pn="before"></span></li>',
+    '<li><span class="num"></span><a data-go="intro">Introduction</a><span class="pn" data-pn="intro"></span></li>',
+    '<li><span class="num"></span><a data-go="before">Before you start</a><span class="pn" data-pn="before"></span></li>',
   ].concat(chapterList.map(ch => ch.interlude
-    ? '<li class="minor"><a data-go="chapter-' + ch.id + '">' + esc(ch.title) + '</a><span class="dots"></span><span class="pn" data-pn="chapter-' + ch.id + '"></span></li>'
-    : '<li><span class="num">' + String(++num).padStart(2, '0') + '</span><a data-go="chapter-' + ch.id + '">' + esc(ch.title) + '</a><span class="dots"></span><span class="pn" data-pn="chapter-' + ch.id + '"></span></li>'))
-    .concat(['<li><span class="num"></span><a data-go="index">Index</a><span class="dots"></span><span class="pn" data-pn="index"></span></li>']);
+    ? '<li class="minor"><a data-go="chapter-' + ch.id + '">' + esc(ch.title) + '</a><span class="pn" data-pn="chapter-' + ch.id + '"></span></li>'
+    : '<li style="--row:' + ch.tint + '"><span class="num">' + (++num) + '</span><a data-go="chapter-' + ch.id + '">' + esc(ch.title) + '</a><span class="pn" data-pn="chapter-' + ch.id + '"></span></li>'))
+    .concat(['<li><span class="num"></span><a data-go="index">Index</a><span class="pn" data-pn="index"></span></li>']);
   const toc = newPage('', { label: 'Contents', anchor: 'contents' });
   toc.body.innerHTML = '<div class="kicker">Contents</div><ul class="toc">' + tocRows.join('') + '</ul>';
 
   // Introduction + about the cook.
-  const intro = new Flow({ runhead: 'Introduction', label: () => 'Introduction' });
+  const intro = new Flow({ runhead: '', label: () => 'Introduction' });
   intro.add({ anchor: 'intro', html: '<div class="kicker">Introduction</div>', keepWithNext: true });
-  intro.add({ html: '<h2 class="fm-title">How this book came about</h2>', keepWithNext: true });
-  BOOK.intro.forEach((p, i) => intro.add({ html: '<div class="prose"><p' + (i === 0 ? ' class="dropcap"' : '') + '>' + esc(p) + '</p></div>' }));
-  intro.add({ html: '<div class="sign">— ' + esc(BOOK.author.split(' ')[0]) + '</div>' });
+  intro.add({ html: '<h2 class="fm-title">Food worth cooking twice</h2>', keepWithNext: true });
+  BOOK.intro.forEach(p => intro.add({ html: '<div class="prose"><p>' + esc(p) + '</p></div>' }));
+  intro.add({ html: '<div class="sign">' + esc(BOOK.author.split(' ')[0]) + '</div>' });
   intro.end();
   const about = newPage('', { label: 'About the cook', anchor: 'about' });
-  about.body.innerHTML = '<div style="padding-top:40px;text-align:center">'
-    + '<div class="portrait"><div class="ph">' + (BOOK.cookPhoto ? '<img src="' + esc(BOOK.cookPhoto) + '" alt="' + esc(BOOK.author) + '">' : '<span>' + esc(BOOK.author.split(' ').map(w => w[0]).join('')) + '</span>') + '</div><div class="pc">The cook</div></div>'
-    + '<div class="kicker">About the cook</div><p style="font-style:italic;color:var(--ink-soft);max-width:360px;margin:10px auto 0">' + esc(BOOK.about) + '</p></div>';
+  about.body.innerHTML = (BOOK.cookPhoto ? '<img class="cook-photo" src="' + esc(BOOK.cookPhoto) + '" alt="' + esc(BOOK.author) + '">' : '')
+    + '<div class="kicker">The cook</div><h2 class="fm-title">' + esc(BOOK.author) + '</h2><p class="about">' + esc(BOOK.about) + '</p>';
 
   const before = new Flow({ runhead: 'Before you start', label: () => 'Before you start' });
-  before.add({ anchor: 'before', html: '<div class="kicker">A few notes</div>', keepWithNext: true });
+  before.add({ anchor: 'before', html: '<div class="kicker">The short version</div>', keepWithNext: true });
   before.add({ html: '<h2 class="fm-title">Before you start</h2>', keepWithNext: true });
-  BOOK.beforeYouStart.forEach(([k, v]) => before.add({ html: '<ul class="notes-list"><li><b>' + esc(k) + '.</b> ' + esc(v) + '</li></ul>' }));
+  BOOK.beforeYouStart.forEach(([k, v]) => before.add({ html: '<ul class="notes-list"><li><b>' + esc(k) + '</b> ' + esc(v) + '</li></ul>' }));
   before.end();
 
   // Chapters.
-  let chNum = 0;
   chapterList.forEach(ch => {
+    TINT = null; if (ch.interlude) TINT = { tint: ch.tint };
     if (ch.interlude === 'seasons') { setSeasons(data, ch); return; }
     if (ch.interlude === 'foraging') { setForaging(data, ch); return; }
-    chNum++;
+    TINT = ch;
     const recs = chapterRecipes(data, ch);
     const listing = recs.map(r => ({ title: r.title, anchor: 'recipe-' + r.id }))
       .concat(ch.cocktails ? data.drinks.map(d => ({ title: d.name, anchor: 'drink-' + slug(d.name) })) : []);
     const withPhoto = recs.find(r => recipePhotos(r).length);
-    setOpener(ch, chNum, listing, withPhoto ? recipePhotos(withPhoto)[recipePhotos(withPhoto).length > 1 ? 1 : 0].src : null);
+    setOpener(ch, listing, withPhoto ? recipePhotos(withPhoto)[recipePhotos(withPhoto).length > 1 ? 1 : 0].src : null);
     setRecipe.flow = null;
     recs.forEach(r => setRecipe(r, ch, !!ch.compact));
     if (ch.cocktails && data.drinks.length) {
@@ -774,15 +774,16 @@ function typeset(data) {
       if (!flow) flow = new Flow({ runhead: ch.title, label: () => 'Cocktails' });
       flow.opts.label = () => 'Cocktails';
       flow.opts.cont = null;
-      flow.add({ html: '<div class="ornament">✦ ✦ ✦</div>', keepWithNext: true });
+      flow.add({ html: '<div class="ornament"></div>', keepWithNext: true });
       flow.add({ anchor: 'cocktails', html: '<h2 class="r-title">Cocktails</h2>', keepWithNext: true });
-      flow.add({ html: '<p class="r-head">Measures are what works for us; adjust to taste and to how the evening is going.</p>', keepWithNext: true });
+      flow.add({ html: '<p class="r-head">Cold glasses, fresh citrus, plenty of ice. Taste before you pour, and adjust for the sort of evening you are having.</p>', keepWithNext: true });
       data.drinks.forEach(d => setCocktail(d, flow));
     }
     if (setRecipe.flow) { setRecipe.flow.end(); setRecipe.flow = null; }
   });
 
   // Index, in two columns.
+  TINT = null;
   startOnRight('Index');
   const entries = data.recipes.map(r => ({ t: r.title, a: 'recipe-' + r.id }))
     .concat(data.drinks.map(d => ({ t: d.name, a: 'drink-' + slug(d.name) })))
@@ -818,10 +819,13 @@ function typeset(data) {
   if (MODE === 'spread' && nextIndex() % 2 === 1) newPage('', { folio: false, label: 'Notes', inner: '' });
   newPage('endpaper', { folio: false, label: 'Endpaper', inner: '' });
   newPage('cover back-cover', { folio: false, label: 'Back cover', inner:
-    '<div class="frame"><div class="eyebrow">' + esc(BOOK.title) + '</div><div style="height:30px"></div>'
-    + '<p class="blurb">' + total + ' recipes, cooked and re-cooked at home — from small plates and Sunday roasts to dips, bread and a short list of cocktails. With notes on what is in season, what is worth foraging, and a few photographs from away from the stove.</p>'
-    + '<div class="author">myonlinehome.co.uk</div></div>' });
+    '<p class="blurb">' + total + ' recipes. Hot pans, sharp limes, slow pork and good butter. Everything in here has earned its place at the table.</p>'
+    + '<div class="author">myonlinehome.co.uk</div>' });
   if (MODE === 'spread' && PAGES.length % 2 === 1) { /* never happens: back cover is always odd */ }
+
+  // The contents must fit one page: close the rows up until it does.
+  const tocEl = toc.body.querySelector('.toc');
+  for (let t = 5; t >= 1 && toc.body.scrollHeight > toc.body.clientHeight + 1; t--) tocEl.style.setProperty('--tp', t + 'px');
 
   // Fill in page numbers now that everything has a place.
   measure.querySelectorAll('[data-pn]').forEach(el => { const i = ANCHORS[el.dataset.pn]; el.textContent = i != null ? i : ''; });
@@ -994,7 +998,7 @@ const Book = (() => {
   async function init() {
     const h = decodeURIComponent(location.hash.slice(1));   // read before the first render rewrites it
     data = await loadData();
-    try { await document.fonts.load('400 28px "Playfair Display"'); await document.fonts.load('400 13px "Lora"'); await document.fonts.load('italic 400 13px "Lora"'); await document.fonts.load('500 10px "DM Sans"'); await document.fonts.ready; } catch (e) {}
+    try { await Promise.all(['800 28px "Bricolage Grotesque"', '600 12px "Bricolage Grotesque"', '500 12px "Bricolage Grotesque"', '400 14px "Newsreader"'].map(f => document.fonts.load(f))); await document.fonts.ready; } catch (e) {}
     build();
     document.getElementById('loading').remove();
     // Deep links: #recipe-<id>, #page-<n>, #contents, #index — or carry on where you left off.

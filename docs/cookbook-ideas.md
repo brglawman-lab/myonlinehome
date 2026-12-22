@@ -21,16 +21,16 @@ difference they would make.
    chosen hero shot, ideally an overhead of a table of food, would look better
    — set `BOOK.coverPhoto`.
 4. **The introduction in Ben's own words.** The intro, "About the cook" and
-   chapter blurbs were written by Claude from what is on the site. They are
-   plausible but generic. Even a few personal details would make it his book:
-   where he learned to cook, the dish he makes most, who he cooks for. They
-   all live in the `BOOK` object at the top of the page's script.
-5. **A headnote for each recipe.** Real cookbooks have a paragraph above each
-   recipe about where it came from and when to make it. At the moment the
-   one-line description stands in. A `headnote` field on the recipe would be
-   easy to add to both the recipe book and the cookbook.
-6. **Real kitchen rules.** The "Kitchen rule no. N" filler pages are made up.
-   Ben's own sayings, or tips that actually come up, would be better.
+   chapter blurbs live in the `BOOK` object at the top of the page's script.
+   They were rewritten in December 2026 but are still Claude's. Even a few
+   personal details would make it his book: where he learned to cook, the dish
+   he makes most, who he cooks for.
+5. **Stories for the headnotes.** Every recipe has a headnote in
+   `public/admin/cookbook/headnotes.js`, by recipe id. They stick to what is in
+   the recipe and well-known food history, because nobody but Ben can supply
+   the memories. A new recipe shows its one-line description until it gets one.
+6. **Real kitchen rules.** The full-page rules between chapters
+   (`BOOK.rules`) are made up. Ben's own sayings would be better.
 7. **Photos of places.** Markets, the allotment, a foraging walk. The
    between-chapter filler pages currently borrow wildlife photos from the
    gallery, which works but is a step removed from food.
