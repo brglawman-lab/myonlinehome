@@ -385,8 +385,10 @@ const BOOK = {
     { id: 'beef', sections: ['beef'], title: 'Beef', intro: 'From a Christmas rib of beef to a steak sandwich at the end of a long week. The slow things here reward patience; the quick things reward a very hot pan.' },
     { id: 'pork', sections: ['pork'], title: 'Pork', intro: 'Belly, shoulder, chops and cured things. Pork is the most forgiving meat in the book and probably the one cooked most often — slow and sticky, or fast and charred.' },
     { id: 'chicken', sections: ['chicken'], title: 'Chicken', intro: 'The weeknight workhorse. Wraps and nachos, noodles, a proper Caesar, and a shawarma roast that is worth turning the oven on for.' },
+    // `recipes` picks recipes by id, in this order, and takes them out of the chapter their section would put them in.
+    { id: 'noodles', recipes: ['homemade-egg-noodles', 'crispy-tofu-khao-soi'], title: 'Noodles', intro: 'Start with the noodles themselves: flour, eggs, a pinch of alkali and a pasta machine. Then put them to work in a bowl of khao soi, the coconut curry noodle soup of Chiang Mai.' },
     { id: 'seasons', interlude: 'seasons', title: 'The Year in the Kitchen' },
-    { id: 'veg', sections: ['veg'], title: 'From the Garden', intro: 'No meat and no apology. Beans, halloumi, tofu and a good deal of cheese — the dishes that get made when the fridge is looking thin and still turn out to be the best thing all week.' },
+    { id: 'veg', sections: ['veg'], title: 'From the Garden', intro: 'No meat and no apology. Beans, halloumi and a good deal of cheese — the dishes that get made when the fridge is looking thin and still turn out to be the best thing all week.' },
     { id: 'sides', sections: ['sides'], title: 'On the Side', intro: 'Potatoes, mostly, in every form worth having. Plus the greens, corn and rice that turn a piece of meat or fish into dinner.' },
     { id: 'dips', sections: ['dips'], title: 'Dips, Butters & Sauces', intro: 'The small jars and bowls that make everything else better. Make double; most of them keep.', compact: true },
     { id: 'baking', sections: ['baking'], title: 'Bread & Baking', intro: 'Flatbreads, pizza dough, arepas, palmiers and one very good lemon drizzle. Nothing here needs special kit — a hot oven and a little patience will do.' },
@@ -826,7 +828,9 @@ function typeset(data) {
 }
 
 function chapterRecipes(data, ch) {
-  return ch.sections ? data.recipes.filter(r => ch.sections.includes(r.section)) : [];
+  if (ch.recipes) return ch.recipes.map(id => data.recipes.find(r => r.id === id)).filter(Boolean);
+  const placed = BOOK.chapters.flatMap(c => c.recipes || []);
+  return ch.sections ? data.recipes.filter(r => ch.sections.includes(r.section) && !placed.includes(r.id)) : [];
 }
 
 /* ---------------------------------------------------------------------------

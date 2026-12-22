@@ -197,6 +197,9 @@ const COURSE = { starters: 'Starter', sides: 'Side' };
 
 /* Protein for recipes outside the chicken / fish / veg sections. */
 const PROTEIN_OVERRIDE = {
+  // 'none' matches no tile: found by its other moods only.
+  'crispy-tofu-khao-soi': 'none',
+  'khao-soi-homemade-noodles': 'none',
   'gambas-al-ajillo': 'fish',
   'roast-tomato-whipped-feta-toast': 'other',
   'baked-camembert-chorizo-tomatoes': 'other',
@@ -233,6 +236,7 @@ const TAGS = {
   'cheesy-bean-burritos':          ['mexican', 'comfort', 'creamy', 'handheld', 'hearty', 'treat'],
   'black-bean-cheddar-quesadillas': ['mexican', 'creamy', 'handheld', 'treat'],
   'bbq-courgettes-asparagus':      ['bbq', 'fresh', 'light', 'healthy'],
+  'khao-soi-homemade-noodles':     ['asian', 'spicy', 'creamy', 'comfort', 'hearty'],
   'crispy-tofu-khao-soi':          ['asian', 'spicy', 'creamy', 'comfort', 'hearty'],
   'tahini-soy-mushroom-bagel':     ['handheld', 'asian', 'light'],
   'smooth-hummus':                 ['fresh', 'light', 'healthy'],
@@ -444,7 +448,7 @@ function dishCard({ d, hits }) {
   const protein = optionById(d.tags[0]);
   const thumb = d.photo
     ? '<div class="thumb" style="background-image:url(\'' + esc(d.photo) + '\')"></div>'
-    : '<div class="thumb">' + protein.emoji + '</div>';
+    : '<div class="thumb">' + (protein ? protein.emoji : '🍽️') + '</div>';
   const pills = hits.map(id => {
     const o = optionById(id);
     return '<span class="pill" style="--tint:' + o.tint + '">' + esc(o.label) + '</span>';
