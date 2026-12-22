@@ -99,6 +99,7 @@
     will-change: transform;
   }
   .leaf.flipped { transform: rotateY(-180deg); }
+  .leaf.far { display: none; }   /* only the leaves around the open page are drawn: see near() */
   .leaf.instant { transition: none !important; }
   .leaf.fast { transition-duration: .38s; }
   .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
@@ -546,7 +547,7 @@ class Flow {
 /* ---- pieces ---- */
 function photoPage(src, title, caption, loc, label) {
   newPage('photo-page', { folio: false, label, inner:
-    '<img src="' + esc(src) + '" alt="' + esc(title || '') + '">'
+    '<img loading="lazy" src="' + esc(src) + '" alt="' + esc(title || '') + '">'
     + ((title || caption) ? '<div class="cap">' + (title ? '<span class="t">' + esc(title) + '</span>' : '') + esc(caption || '') + (loc ? '<span class="loc">' + esc(loc) + '</span>' : '') + '</div>' : '') });
 }
 
@@ -604,7 +605,7 @@ function setRecipe(r, ch, compact, tight) {
     setRecipe.flow = flow;
     if (flow.page && flow.placed.length) flow.add({ html: '<div class="ornament"></div>', keepWithNext: true });
   }
-  if (hero) flow.add({ html: '<figure class="hero-photo"><img src="' + esc(hero.src) + '" alt="' + esc(r.title) + '"></figure>', keepWithNext: true });
+  if (hero) flow.add({ html: '<figure class="hero-photo"><img loading="lazy" src="' + esc(hero.src) + '" alt="' + esc(r.title) + '"></figure>', keepWithNext: true });
   if (hero) flow.page.el.classList.add('hero-page');
   flow.add({ html: '<h2 class="r-title">' + esc(r.title) + '</h2>', keepWithNext: true, anchor: 'recipe-' + r.id });
   if ((HEADNOTES[r.id] || {}).name) flow.add({ html: '<div class="r-name">' + esc(HEADNOTES[r.id].name) + '</div>', keepWithNext: true });
@@ -624,7 +625,7 @@ function setRecipe(r, ch, compact, tight) {
   const extra = compact ? photos : photos.slice(1);
   if (extra.length) {
     for (let k = 0; k < extra.length; k += 2) {
-      flow.add({ html: '<div class="insets">' + extra.slice(k, k + 2).map(p => '<figure class="inset"><img src="' + esc(p.src) + '" alt=""><figcaption>' + esc(p.caption || '') + '</figcaption></figure>').join('') + '</div>' });
+      flow.add({ html: '<div class="insets">' + extra.slice(k, k + 2).map(p => '<figure class="inset"><img loading="lazy" src="' + esc(p.src) + '" alt=""><figcaption>' + esc(p.caption || '') + '</figcaption></figure>').join('') + '</div>' });
     }
   }
   flow.add({ html: '<div class="online"><a href="/recipes/#recipe-' + encodeURIComponent(r.id) + '">Scale it, print it or see how to store it in the recipe book</a></div>' });
@@ -710,7 +711,7 @@ function setOpener(ch, recipes, photoSrc) {
     ? '<ul class="op-list">' + recipes.map(r => '<li><a data-go="' + esc(r.anchor) + '">' + esc(r.title) + '</a><span class="pn" data-pn="' + esc(r.anchor) + '"></span></li>').join('') + (more ? '<li><a data-go="index">and ' + more + ' more, all in the index</a></li>' : '') + '</ul>'
     : '';
   newPage('opener' + (photoSrc ? ' has-photo' : ''), { folio: false, label: ch.title, anchor: 'chapter-' + ch.id, inner:
-    (photoSrc ? '<div class="op-photo"><img src="' + esc(photoSrc) + '" alt=""></div>' : '')
+    (photoSrc ? '<div class="op-photo"><img loading="lazy" src="' + esc(photoSrc) + '" alt=""></div>' : '')
     + '<div class="op-text"><h2 class="op-title">' + esc(ch.title) + '</h2>'
     + '<p class="op-intro">' + esc(ch.intro || '') + '</p>' + listHtml + '</div>' });
 }
@@ -862,6 +863,15 @@ const Book = (() => {
     return { mode: 'single', pw, ph, aw, ah };
   }
 
+  /* Scale the set pages to the space there is. */
+  function fit(L) {
+    const bw = MODE === 'spread' ? PW * 2 : PW;
+    scale = Math.min(L.aw / bw, L.ah / PH);
+    book.style.width = bw + 'px'; book.style.height = PH + 'px';
+    book.style.transform = 'scale(' + scale + ')';
+    clip.style.width = bw * scale + 'px'; clip.style.height = PH * scale + 'px';
+  }
+
   function build(keepAnchor) {
     const L = layoutFor();
     MODE = L.mode; PW = L.pw; PH = L.ph;
@@ -881,7 +891,7 @@ const Book = (() => {
     shifter.append(sh, stL, stR);
     pairs.forEach(([f, b], k) => {
       const leaf = document.createElement('div');
-      leaf.className = 'leaf instant';
+      leaf.className = 'leaf instant far';
       leaf.style.left = (MODE === 'spread' ? PW : 0) + 'px';
       leaf.style.width = PW + 'px';
       const ff = document.createElement('div'); ff.className = 'face front'; ff.appendChild(f); ff.insertAdjacentHTML('beforeend', '<div class="shade"></div>');
@@ -894,11 +904,7 @@ const Book = (() => {
     });
     clip.classList.toggle('single', MODE === 'single');
     book.classList.toggle('single', MODE === 'single');
-    const bw = MODE === 'spread' ? PW * 2 : PW;
-    scale = Math.min(L.aw / bw, L.ah / PH);
-    book.style.width = bw + 'px'; book.style.height = PH + 'px';
-    book.style.transform = 'scale(' + scale + ')';
-    clip.style.width = bw * scale + 'px'; clip.style.height = PH * scale + 'px';
+    fit(L);
     measure.innerHTML = '';
 
     const target = keepAnchor != null && ANCHORS[keepAnchor] != null ? ANCHORS[keepAnchor] : null;
@@ -931,24 +937,43 @@ const Book = (() => {
     setTimeout(done, mode === 'fast' ? 400 : 780);
   }
 
+  /* Every leaf that is displayed is a 3D layer the phone has to hold in memory,
+   * and a book has hundreds: with all of them on, pages come up blank or the
+   * tab dies. So only the open page and its neighbours are displayed, plus
+   * whatever is turning. show() adds leaves before a turn; tidy() hides the
+   * rest once things have settled. */
+  let tidyTimer = null;
+  function near(k, pos) { return k >= pos - 2 && k <= pos + 1; }
+  function show(ks) {
+    ks.forEach(k => leaves[k] && leaves[k].classList.remove('far'));
+    void shifter.offsetWidth;   // so a leaf that was hidden starts its turn from where it lay
+  }
+  function tidy() { leaves.forEach((l, k) => l.classList.toggle('far', !near(k, current))); }
+  function tidyIn(ms) { clearTimeout(tidyTimer); tidyTimer = setTimeout(tidy, ms); }
+
   function setLeaf(pos, instant) {
     pos = Math.max(0, Math.min(maxPos(), pos));
     const from = current;
     current = pos;
     const diff = Math.abs(pos - from);
+    show([pos - 2, pos - 1, pos, pos + 1]);
     if (instant || diff === 0) {
       leaves.forEach((l, k) => applyState(k, k < pos, 'instant'));
+      clearTimeout(tidyTimer); tidy();
     } else if (diff === 1) {
       const k = pos > from ? from : pos;
       applyState(k, pos > from, 'normal');
+      tidyIn(900);
     } else {
-      // Riffle: turn the last dozen leaves visibly, the rest instantly.
+      // Riffle: turn the last few leaves visibly, the rest instantly.
       const forward = pos > from;
       const ks = [];
       if (forward) for (let k = from; k < pos; k++) ks.push(k); else for (let k = from - 1; k >= pos; k--) ks.push(k);
-      const animated = ks.slice(-12), instantKs = ks.slice(0, ks.length - animated.length);
+      const animated = ks.slice(MODE === 'spread' ? -8 : -5), instantKs = ks.slice(0, ks.length - animated.length);
+      show(animated);
       instantKs.forEach(k => applyState(k, forward, 'instant'));
       animated.forEach((k, j) => setTimeout(() => applyState(k, forward, 'fast'), j * 55));
+      tidyIn(animated.length * 55 + 600);
     }
     // The closed book sits centred; open, it spans the spread.
     if (MODE === 'spread') {
@@ -1004,6 +1029,7 @@ const Book = (() => {
   async function init() {
     const h = decodeURIComponent(location.hash.slice(1));   // read before the first render rewrites it
     data = await loadData();
+    if (!data.recipes.length) { document.getElementById('loading').textContent = 'Couldn’t load the recipes. Check your connection and reload.'; return; }
     try { await Promise.all(['800 28px "Bricolage Grotesque"', '600 12px "Bricolage Grotesque"', '500 12px "Bricolage Grotesque"', '400 14px "Newsreader"'].map(f => document.fonts.load(f))); await document.fonts.ready; } catch (e) {}
     build();
     document.getElementById('loading').remove();
@@ -1014,19 +1040,18 @@ const Book = (() => {
     if (target != null) setTimeout(() => goPage(target), 350);
     setTimeout(() => { const hint = document.getElementById('hint'); if (hint) hint.style.opacity = '0'; }, 4500);
 
-    let lastKey = layoutKey();
+    // A small change (a phone's address bar sliding away) only rescales the
+    // pages; the book is set again when the shape really changes, as on turning
+    // the phone round.
     let t = null;
     window.addEventListener('resize', () => {
       clearTimeout(t);
       t = setTimeout(() => {
-        const k = layoutKey();
-        const a = currentAnchor();
-        if (k !== lastKey) { lastKey = k; build(a); }
-        else build(a);
+        const L = layoutFor();
+        if (L.mode === MODE && (MODE === 'spread' || Math.abs(L.ph / PH - 1) < 0.2)) fit(L); else build(currentAnchor());
       }, 220);
     });
   }
-  function layoutKey() { const L = layoutFor(); return L.mode + ':' + L.pw + 'x' + L.ph; }
 
   return { init, next, prev, go, goPage, goAnchor, labelForPos, maxPos: () => maxPos(), mode: () => MODE, busy: () => busy };
 })();

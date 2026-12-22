@@ -29,7 +29,6 @@
       ['/admin/trips/', 'Trip planning', 'Checklists', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><path d="M8 8v12M16 8v12"/>'],
       ['/admin/storage/', 'Room storage tracker', 'Temperature and humidity', '<path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/>'],
       ['/admin/logstore/', 'Log store', 'Build guide', '<circle cx="7" cy="16" r="3.5"/><circle cx="17" cy="16" r="3.5"/><circle cx="12" cy="7.5" r="3.5"/>'],
-      ['/admin/minigolf/', 'Mini golf', 'Scorecard', '<path d="M9 20V4l9 3.5L9 11"/><path d="M5 20h11"/>'],
     ] },
     { id: 'site', label: 'Site', items: [
       ['/admin/recipes/', 'Edit recipes', 'Add, change or delete', '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="m13.5 7 3.5 3.5"/>'],
