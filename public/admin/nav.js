@@ -1,47 +1,41 @@
 /* The menu bar on every /admin/ page (except the Cookbook, which fills the
- * screen). Four menus that open on a tap, plus the Dashboard link.
+ * screen): menus that open on a tap, plus the Dashboard link.
  *
- * MENU is the one list of what is where: the Dashboard's directory
- * (public/admin/index.html) is drawn from it too, so add or rename a page here
- * and both change. Then add it to /admin/sitemap/.
+ * MENU is the one list of what is where: the Dashboard (public/admin/index.html)
+ * draws its buttons from it too. Each entry is [address, name, short note, icon].
+ * Add or rename a page here and both change; then add it to /admin/sitemap/.
+ * Leave out anything the public pages already link to (the recipe book, Drinks,
+ * Cocktail Menu, Meal Builder, Winter Solstice, the photo gallery).
  *
  * Usage: <script src="/admin/nav.js"></script> as the first thing in <body>.
  * It hides each page's own "← Dashboard" link and Sign out, which it replaces. */
 (function () {
   const MENU = window.ADMIN_MENU = [
     { id: 'food', label: 'Food', items: [
-      ['/recipes/', 'Recipe book', 'Every recipe'],
-      ['/admin/cookbook/', 'The Cookbook', 'The page-turning version'],
-      ['/recipes/combinator/', 'Meal Builder', 'Pair dishes into a meal'],
-      ['/admin/jodie/', 'What does Jodie want?', 'Pick a mood, get a ranked list'],
-      ['/admin/benicity/', 'Benicity Cloake', 'The testing kitchen'],
-      ['/admin/inspiration/', 'Inspiration', 'New from the Guardian, BBC and olive'],
-      ['/admin/seasonal/', 'Seasonal', 'Fruit and veg by month'],
-      ['/admin/foraging/', 'Foraging', 'What to pick, and when'],
-      ['/admin/food-storage/', 'Food Storage', 'Keeping things once opened'],
-      ['/markets/', 'UK Food Markets', 'Markets and festivals'],
-    ] },
-    { id: 'drinks', label: 'Drinks', items: [
-      ['/recipes/#drinks', 'Drinks recipes', 'Cocktails and soft drinks'],
-      ['/recipes/cocktail-menu/', 'Cocktail Menu', 'The one to send guests'],
-      ['/admin/bar-stock/', 'Bar Stock', 'Tick what\'s in'],
-      ['/recipes/winter-solstice/', 'Winter Solstice', 'The party menu for guests'],
+      ['/admin/cookbook/', 'The Cookbook', 'Open the book', '<path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z"/><path d="M12 6.5v13"/>'],
+      ['/admin/jodie/', 'What does Jodie want?', 'Pick a mood', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/>'],
+      ['/admin/benicity/', 'Benicity Cloake', 'The testing kitchen', '<path d="M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M3 11h18"/><path d="M9 4v3M12 3v4M15 4v3"/>'],
+      ['/admin/inspiration/', 'Inspiration', 'New recipes online', '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/>'],
+      ['/admin/seasonal/', 'Seasonal', 'Fruit and veg by month', '<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14Z"/><path d="M5 19 13 11"/>'],
+      ['/admin/foraging/', 'Foraging', 'What to pick, and when', '<path d="M4 12a8 5 0 0 1 16 0Z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/>'],
+      ['/admin/food-storage/', 'Food Storage', 'How to keep things', '<path d="M4 4h16v4H4z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/>'],
+      ['/admin/bar-stock/', 'Bar Stock', 'What\'s in', '<path d="M10 2h4v4l1.5 2.5V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z"/><path d="M8.5 13h7"/>'],
+      ['/markets/', 'UK Food Markets', 'Markets and festivals', '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/>'],
     ] },
     { id: 'household', label: 'Household', items: [
-      ['/admin/shopping/', 'Shopping list', 'Shared, with voice'],
-      ['/admin/cleaning/', 'Cleaning list', 'Who\'s doing what'],
-      ['/admin/trips/', 'Trip planning', 'Checklists for trips away'],
-      ['/admin/storage/', 'Room storage tracker', 'Temperature and humidity'],
-      ['/admin/logstore/', 'Log store', 'Build guide'],
-      ['/admin/minigolf/', 'Mini golf', 'Scorecard'],
+      ['/admin/shopping/', 'Shopping list', 'The shared list', '<path d="M3 4h2l2.4 11h10.2L20 7.5H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>'],
+      ['/admin/cleaning/', 'Cleaning list', 'Who\'s doing what', '<path d="m4 7 1.8 1.8L9 5.5"/><path d="M12.5 7H20"/><path d="m4 16.5 1.8 1.8L9 15"/><path d="M12.5 16.5H20"/>'],
+      ['/admin/#bins', 'Bin day', 'Which bin, and when', '<path d="M4 7h16"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/><path d="M10 11v5M14 11v5"/>'],
+      ['/admin/trips/', 'Trip planning', 'Checklists', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><path d="M8 8v12M16 8v12"/>'],
+      ['/admin/storage/', 'Room storage tracker', 'Temperature and humidity', '<path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/>'],
+      ['/admin/logstore/', 'Log store', 'Build guide', '<circle cx="7" cy="16" r="3.5"/><circle cx="17" cy="16" r="3.5"/><circle cx="12" cy="7.5" r="3.5"/>'],
+      ['/admin/minigolf/', 'Mini golf', 'Scorecard', '<path d="M9 20V4l9 3.5L9 11"/><path d="M5 20h11"/>'],
     ] },
     { id: 'site', label: 'Site', items: [
-      ['/admin/recipes/', 'Edit recipes', 'Add, change or delete'],
-      ['/admin/photos/', 'Photos', 'Gallery uploads'],
-      ['/admin/messages/', 'Messages', 'From the contact form'],
-      ['/admin/sitemap/', 'Site map', 'Every page, with a link checker'],
-      ['/gallery/', 'Photo gallery', 'The public page'],
-      ['/', 'Home page', 'Back to the site'],
+      ['/admin/recipes/', 'Edit recipes', 'Add, change or delete', '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="m13.5 7 3.5 3.5"/>'],
+      ['/admin/photos/', 'Photos', 'Add to the gallery', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 3 3-2.5L20 17"/>'],
+      ['/admin/messages/', 'Messages', 'From the contact form', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'],
+      ['/admin/sitemap/', 'Site map', 'Every page and link', '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>'],
     ] },
   ];
 
@@ -75,7 +69,7 @@
     .anav { font-size: 14.5px; }
     .anav-in { padding: 0 6px; gap: 0; justify-content: space-between; }
     .anav-home { margin-left: 0; }
-    .anav-home span, .anav-in > .anav-out { display: none; }
+    .anav-in > .anav-out { display: none; }
     .anav-top { padding: 0 9px !important; gap: 5px; }
     .anav-group { position: static; }
     .anav-panel, .anav-panel.two { left: 0; right: 0; width: auto; max-height: calc(100vh - 60px); max-height: calc(100dvh - 60px); overflow-y: auto; }
@@ -83,7 +77,7 @@
     .anav-panel a, .anav-panel button { padding: 10px; }
     .anav-panel .anav-out2 { display: block; }
   }
-  @media (max-width: 370px) { .anav-top { padding: 0 6px !important; } }
+  @media (max-width: 380px) { .anav-home span { display: none; } }
   @media print { .anav { display: none; } }
   /* What the bar replaces on the pages themselves. */
   #mohome-back, .recipe-nav, .topbar .crumbs a[href="/admin/"], .topbar > .link-btn, a.home[href="/admin/"], a.home[href="/"] { display: none !important; }
@@ -101,7 +95,7 @@
     + '<a class="anav-top anav-home' + (here === '/admin/' ? ' on' : '') + '" href="/admin/" aria-label="Dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg><span>Dashboard</span></a>'
     + MENU.map(m => '<div class="anav-group"><button type="button" class="anav-top' + (m.items.some(i => i[0] === here) ? ' on' : '') + '" aria-expanded="false" aria-controls="anav-' + m.id + '">' + m.label + caret + '</button>'
       + '<div class="anav-panel' + (m.items.length > 6 ? ' two' : '') + '" id="anav-' + m.id + '" hidden>' + m.items.map(link).join('')
-      + (m.id === 'site' ? '<button type="button" class="anav-out2" data-out><b>Sign out</b></button>' : '') + '</div></div>').join('')
+      + (m.id === 'site' ? '<a href="/"><b>Leave the dashboard</b><span>Back to the home page</span></a><button type="button" class="anav-out2" data-out><b>Sign out</b></button>' : '') + '</div></div>').join('')
     + '<button type="button" class="anav-top anav-out" data-out>Sign out</button></div>';
 
   // Sit flush with the edges whatever padding the page puts on <body>.
@@ -129,6 +123,7 @@
       location.href = '/';
     }
   });
+  nav.addEventListener('click', (e) => { if (e.target.closest('.anav-panel a')) open(null); });
   document.addEventListener('click', (e) => { if (!nav.contains(e.target)) open(null); });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

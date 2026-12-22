@@ -13,11 +13,11 @@
   h1 { margin-bottom: 0; }
   .dash-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; margin-bottom: 1.1rem; }
   .dash-head p { color: var(--mid-grey); }
-  .section-label { font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; font-weight: 700; color: var(--forest); margin: 2.4rem 0 0.8rem; }
+  .section-label { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; font-weight: 700; color: var(--forest); margin: 1.7rem 0 0.7rem; }
 
-  /* ---------- quick links ---------- */
+  /* ---------- the buttons ---------- */
   .quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8rem; }
-  .quick a { display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem; min-height: 106px; padding: 0.9rem 1rem;
+  .quick a { display: flex; flex-direction: column; gap: 0.7rem; min-height: 106px; padding: 0.9rem 1rem;
              background: var(--warm-white); border: 1px solid var(--border); border-radius: 14px; color: var(--forest); text-decoration: none; transition: border-color .15s, transform .15s; }
   .quick a:hover { border-color: var(--sage); transform: translateY(-2px); }
   .quick a.lead { background: #f4b42c; border-color: #f4b42c; color: #1b1713; }
@@ -25,19 +25,12 @@
   .quick b { display: block; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
   .quick span { display: block; font-size: 0.78rem; line-height: 1.3; color: var(--mid-grey); min-height: 1.3em; }
   .quick a.lead span { color: #1b1713; }
-
-  /* ---------- everything, in the menus' order ---------- */
-  .dir { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.1rem; align-items: start; }
-  .dir section { background: var(--warm-white); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 0.6rem 0.6rem; }
-  .dir h3 { font-size: 0.82rem; font-weight: 700; color: var(--rust); padding: 0 0.7rem 0.3rem; }
-  .dir a { display: flex; justify-content: space-between; align-items: baseline; gap: 0.7rem; padding: 0.5rem 0.7rem; border-radius: 9px; color: var(--forest); font-weight: 500; font-size: 0.95rem; text-decoration: none; }
-  .dir a:hover { background: rgba(45,74,62,0.07); }
-  .dir a span { font-weight: 400; font-size: 0.78rem; color: var(--mid-grey); text-align: right; flex-shrink: 0; }
+  .quick a span.soon { color: var(--rust); font-weight: 700; }
+  .quick a[aria-expanded="true"] { border-color: var(--forest); }
+  #binPanel { margin-top: 0.8rem; max-width: 460px; }
   a:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
 
-  /* ---------- dashboard widgets ---------- */
-  .dash-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .slot { display: contents; }
+  /* ---------- the bin day panel ---------- */
   .widget {
     background: var(--warm-white);
     border: 1px solid var(--border);
@@ -61,14 +54,6 @@
   .widget-foot { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--border); font-size: 0.82rem; font-weight: 500; color: var(--rust); }
   .widget a { color: inherit; }
   .widget-foot a::after { content: ' →'; }
-  .event-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
-  .event-row .day { color: var(--mid-grey); flex-shrink: 0; font-size: 0.82rem; }
-  .tag-chip { display: inline-block; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--cream); color: var(--earth); margin-left: 6px; }
-  .produce-list { display: flex; flex-wrap: wrap; gap: 6px; }
-  .produce-chip { font-size: 0.82rem; background: var(--cream); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
-  .room-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 0.88rem; }
-  .room-row .room-status { color: var(--mid-grey); font-size: 0.82rem; text-align: right; }
-
   /* ---------- bin day ---------- */
   .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; text-align: center; }
   .bin { display: flex; flex-direction: column; align-items: center; }
@@ -96,21 +81,12 @@
   .bin-msg { font-size: 0.8rem; color: var(--rust); margin-top: 0.5rem; min-height: 1em; }
   .bin-link { font: inherit; background: none; border: none; color: var(--rust); padding: 0; font-size: 0.82rem; cursor: pointer; }
 
-  /* ---------- cleaning list ---------- */
-  .clean-bar { height: 8px; border-radius: 999px; background: rgba(45,74,62,0.1); overflow: hidden; display: flex; margin: 0.2rem 0 0.7rem; }
-  .clean-bar span { display: block; height: 100%; }
-  .clean-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 0.88rem; }
-  .clean-row .who { font-weight: 500; }
-  .clean-row .left { color: var(--mid-grey); font-size: 0.82rem; text-align: right; }
-
   @media (max-width: 860px) { .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 560px) {
     .quick { gap: 0.55rem; }
     .quick a { min-height: 96px; padding: 0.7rem 0.75rem; }
     .quick b { font-size: 0.88rem; }
-    .dash-grid, .dir { gap: 0.8rem; }
     .widget { padding: 1.1rem 1.15rem; }
-    .section-label { margin-top: 1.9rem; }
   }
 </style>
 </head>
@@ -122,50 +98,20 @@
     <p id="today"></p>
   </div>
 
-  <!-- The pages used most. Everything is in the menu bar (/admin/nav.js) and the lists at the bottom. -->
-  <div class="quick">
-    <a class="lead" href="/admin/cookbook/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z"/><path d="M12 6.5v13"/></svg><div><b>The Cookbook</b><span>Open the book</span></div></a>
-    <a href="/admin/shopping/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7.5H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><div><b>Shopping list</b><span data-stat="/admin/shopping/"></span></div></a>
-    <a href="/admin/cleaning/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 1.8 1.8L9 5.5"/><path d="M12.5 7H20"/><path d="m4 16.5 1.8 1.8L9 15"/><path d="M12.5 16.5H20"/></svg><div><b>Cleaning list</b><span data-stat="/admin/cleaning/"></span></div></a>
-    <a href="/recipes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M3 11h18"/><path d="M9 4v3M12 3v4M15 4v3"/></svg><div><b>Recipe book</b><span>Find something to cook</span></div></a>
-    <a href="/admin/jodie/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/></svg><div><b>What does Jodie want?</b><span>Pick a mood</span></div></a>
-    <a href="/admin/bar-stock/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4l1.5 2.5V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z"/><path d="M8.5 13h7"/></svg><div><b>Bar Stock</b><span>What's in</span></div></a>
-  </div>
-
-  <!-- Each slot is filled when its data arrives. -->
-  <h2 class="section-label">At home</h2>
-  <div class="dash-grid">
-    <div class="slot" id="slot-bins"><div class="widget"><div class="widget-label">Bin day</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-shopping"><div class="widget"><div class="widget-label">Shopping list</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-cleaning"><div class="widget"><div class="widget-label">Cleaning list</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-storage"><div class="widget"><div class="widget-label">Storage watch</div><p class="widget-muted">Loading…</p></div></div>
-  </div>
-
-  <h2 class="section-label">Food and markets</h2>
-  <div class="dash-grid">
-    <div class="slot" id="slot-weekend"><div class="widget"><div class="widget-label">This weekend</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-festivals"><div class="widget"><div class="widget-label">Coming up</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-season"><div class="widget"><div class="widget-label">In season</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-foraging"><div class="widget"><div class="widget-label">Foraging</div><p class="widget-muted">Loading…</p></div></div>
-  </div>
-
-  <h2 class="section-label">Everything</h2>
-  <div class="dir" id="dir"></div>
+  <!-- One button per page, drawn from ADMIN_MENU in /admin/nav.js. -->
+  <div id="pad"></div>
 </div>
 
 <script src="/admin/admin.js"></script>
 <script>
 /* ===========================================================================
- * The Dashboard. The widgets pull live data from the recipe book and the
- * Farmer's Markets guide (fetch the page's HTML, lift a named const array
- * out of it — same approach as the Meal Builder and Food Storage pages), plus
- * bin day (/admin/api/bins), the shopping list, the cleaning list and the
- * storage watch. Top to bottom: quick links, "At home", "Food and markets",
- * then every page, listed from ADMIN_MENU in /admin/nav.js — the same list
- * the menu bar uses.
+ * The Dashboard: a launchpad. One button per page, grouped and ordered by
+ * ADMIN_MENU in /admin/nav.js, which the menu bar uses too. Where there is
+ * something live to say (things to buy, the next bin, what's in season) it
+ * replaces the button's short note once the data arrives. Bin day has no page
+ * of its own, so its button opens a panel here (/admin/#bins).
  *
- * This page is /admin/, behind the sign-in. Until December 2026 the widgets
- * were a separate page at /admin/dashboard/, which now redirects here.
+ * This page is /admin/, behind the sign-in.
  * ======================================================================== */
 function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
@@ -182,7 +128,6 @@ function fmtISODate(d) {
   const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), da = String(d.getDate()).padStart(2, '0');
   return y + '-' + m + '-' + da;
 }
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function isInSeasonForMonth(p, month) {
   if (p.startMonth <= p.endMonth) return month >= p.startMonth && month <= p.endMonth;
   return month >= p.startMonth || month <= p.endMonth;
@@ -192,8 +137,6 @@ function allDates(market) {
   for (const k in market) { if (/^dates\d{4}$/.test(k) && Array.isArray(market[k])) out.push(...market[k]); }
   return out;
 }
-const EVENT_TYPE_LABEL = { 'farmers-market': 'Market', 'food-festival': 'Food festival', 'beer-festival': 'Beer festival' };
-
 /* ---- data loaders ---- */
 async function loadMarkets() {
   try {
@@ -226,89 +169,13 @@ async function loadStorage() {
   } catch (e) { return { rooms: [], readings: [] }; }
 }
 
-/* ---- widget builders — each returns an HTML string for one .widget card ---- */
+/* ---- the card used for the bin day panel ---- */
 function widget(label, title, bodyHtml, footHtml) {
   return '<div class="widget"><div class="widget-label">' + label + '</div>'
     + (title ? '<div class="widget-title">' + title + '</div>' : '')
     + '<div class="widget-body">' + bodyHtml + '</div>'
     + (footHtml ? '<div class="widget-foot">' + footHtml + '</div>' : '')
     + '</div>';
-}
-
-function marketsWidget(markets) {
-  if (!markets) {
-    return widget('This weekend', "Markets &amp; festivals", '<p class="widget-muted">Could not reach the UK Food Markets guide.</p>', '<a href="/markets/">Open UK Food Markets</a>');
-  }
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const day = today.getDay();
-  const sat = new Date(today);
-  if (day === 0) sat.setDate(sat.getDate() - 1); else sat.setDate(sat.getDate() + (6 - day));
-  const sun = new Date(sat); sun.setDate(sun.getDate() + 1);
-  const satKey = fmtISODate(sat), sunKey = fmtISODate(sun);
-  const satLabel = sat.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  const sunLabel = sun.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-
-  const rows = [];
-  markets.forEach((m) => {
-    const dates = allDates(m);
-    if (dates.includes(satKey)) rows.push({ day: satLabel, m });
-    if (dates.includes(sunKey)) rows.push({ day: sunLabel, m });
-  });
-
-  const body = rows.length
-    ? rows.map((r) => '<div class="event-row"><span>' + escapeHtml(r.m.name) + '<span class="tag-chip">' + escapeHtml(EVENT_TYPE_LABEL[r.m.eventType] || r.m.eventType) + '</span></span><span class="day">' + r.day + '</span></div>').join('')
-    : '<p class="widget-muted">Nothing on this weekend.</p>';
-
-  return widget('This weekend', satLabel + ' &ndash; ' + sunLabel, body, '<a href="/markets/">Open UK Food Markets</a>');
-}
-
-function festivalsWidget(markets) {
-  if (!markets) return '';
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const cutoff = new Date(today); cutoff.setMonth(cutoff.getMonth() + 3);
-  const events = [];
-  markets.forEach((m) => {
-    if (m.eventType === 'farmers-market') return;
-    allDates(m).forEach((d) => {
-      const dt = new Date(d);
-      if (dt >= today && dt <= cutoff) events.push({ date: dt, m });
-    });
-  });
-  events.sort((a, b) => a.date - b.date);
-  const seen = new Set();
-  const upcoming = events.filter((e) => (seen.has(e.m.id) ? false : (seen.add(e.m.id), true))).slice(0, 4);
-
-  const body = upcoming.length
-    ? upcoming.map((e) => '<div class="event-row"><span>' + escapeHtml(e.m.name) + '</span><span class="day">' + e.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span></div>').join('')
-    : '<p class="widget-muted">Nothing in the next few months.</p>';
-
-  return widget('Coming up', 'Food &amp; drink festivals', body, '<a href="/markets/">See the full calendar</a>');
-}
-
-function seasonWidget(items, month, monthName, hashTarget, label) {
-  const inSeason = items.filter((p) => isInSeasonForMonth(p, month));
-  const shown = inSeason.slice(0, 9);
-  const body = inSeason.length
-    ? '<div class="produce-list">' + shown.map((p) => '<span class="produce-chip">' + p.icon + ' ' + escapeHtml(p.name) + '</span>').join('') + (inSeason.length > shown.length ? '<span class="produce-chip">+' + (inSeason.length - shown.length) + ' more</span>' : '') + '</div>'
-    : '<p class="widget-muted">Nothing listed for ' + monthName + '.</p>';
-  return widget(label, monthName, body, '<a href="/admin/' + hashTarget + '/">See the full calendar</a>');
-}
-
-function storageWidget(storage) {
-  if (!storage.rooms.length) {
-    return widget('Storage watch', 'No rooms set up yet', '<p class="widget-muted">Add a pantry, store or cellar to start tracking conditions.</p>', '<a href="/admin/storage/">Set up the room tracker</a>');
-  }
-  const now = Date.now();
-  const rows = storage.rooms.map((room) => {
-    const readings = storage.readings.filter((r) => r.roomId === room.id);
-    if (!readings.length) return '<div class="room-row"><span>' + escapeHtml(room.name) + '</span><span class="room-status">No readings yet</span></div>';
-    const latest = readings.reduce((a, b) => (new Date(a.recordedAt) > new Date(b.recordedAt) ? a : b));
-    const days = Math.floor((now - new Date(latest.recordedAt).getTime()) / 86400000);
-    const when = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago';
-    const readingBits = [latest.tempC != null ? latest.tempC + '°C' : '', latest.humidityPct != null ? latest.humidityPct + '%' : ''].filter(Boolean).join(', ');
-    return '<div class="room-row"><span>' + escapeHtml(room.name) + '</span><span class="room-status">' + when + (readingBits ? ' · ' + readingBits : '') + '</span></div>';
-  });
-  return widget('Storage watch', null, rows.join(''), '<a href="/admin/storage/">Log a reading</a>');
 }
 
 /* ---- signed-in only: bin day ---- */
@@ -426,7 +293,7 @@ async function saveBinAddress() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
-    await renderAdmin();
+    await showBins();
   } catch (e) { msg.textContent = e.message; }
 }
 
@@ -439,102 +306,46 @@ async function loadBins() {
     return data;
   } catch (e) { return null; }
 }
-async function loadCleaning() {
-  try {
-    const res = await fetch('/admin/api/cleaning', { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return Array.isArray(data.tasks) ? data.tasks : null;
-  } catch (e) { return null; }
-}
-/* The cleaning list (/admin/cleaning/): a job is done while it has a doneOn
- * date — ticks stay until "Untick everything" on that page. */
-function cleaningWidget(tasks) {
-  const foot = '<a href="/admin/cleaning/">Open the cleaning list</a>';
-  if (!tasks) return widget('Cleaning list', null, '<p class="widget-muted">Could not load the cleaning list.</p>', foot);
-  if (!tasks.length) return widget('Cleaning list', 'No jobs yet', '<p class="widget-muted">Add some jobs to the list.</p>', foot);
-  const groups = [['ben', 'Ben', 'var(--forest)'], ['jodie', 'Jodie', 'var(--rust)'], ['both', 'Both', 'var(--earth)'], [null, 'Nobody yet', 'var(--sage)']];
-  const total = tasks.length;
-  let doneAll = 0, bar = '', rows = '';
-  for (const [key, name, colour] of groups) {
-    const mine = tasks.filter(t => (t.owner || null) === key);
-    if (!mine.length) continue;
-    const done = mine.filter(t => t.doneOn).length;
-    doneAll += done;
-    bar += '<span style="width:' + (done / total * 100) + '%;background:' + colour + '"></span>';
-    const left = mine.length - done;
-    rows += '<div class="clean-row"><span class="who" style="color:' + colour + '">' + name + '</span><span class="left">'
-      + done + ' of ' + mine.length + (left ? ' · ' + left + ' to go' : ' · all done') + '</span></div>';
-  }
-  const title = doneAll === total ? 'All done' : doneAll + ' of ' + total + ' done';
-  return widget('Cleaning list', title, '<div class="clean-bar">' + bar + '</div>' + rows, foot);
-}
-/* The shopping list (/admin/shopping/): what is still to buy, oldest first. */
-async function loadShopping() {
-  try {
-    const res = await fetch('/admin/api/shopping', { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return Array.isArray(data) ? data : null;
-  } catch (e) { return null; }
-}
-function shoppingWidget(items) {
-  const foot = '<a href="/admin/shopping/">Open the shopping list</a>';
-  if (!items) return widget('Shopping list', null, '<p class="widget-muted">Could not load the shopping list.</p>', foot);
-  const toBuy = items.filter(i => !i.done);
-  if (!toBuy.length) return widget('Shopping list', 'Nothing to buy', '<p class="widget-muted">The list is empty.</p>', foot);
-  const shown = toBuy.slice(0, 10);
-  const body = '<div class="produce-list">'
-    + shown.map(i => '<span class="produce-chip">' + escapeHtml(i.name) + (i.qty ? ' <span style="color:var(--mid-grey)">' + escapeHtml(i.qty) + '</span>' : '') + '</span>').join('')
-    + (toBuy.length > shown.length ? '<span class="produce-chip">+' + (toBuy.length - shown.length) + ' more</span>' : '')
-    + '</div>';
-  return widget('Shopping list', toBuy.length + (toBuy.length === 1 ? ' thing' : ' things') + ' to buy', body, foot);
-}
-
-function fillSlot(id, html) {
-  const el = document.getElementById('slot-' + id);
-  if (el) el.innerHTML = html || '';
-}
-
-/* Bin day, the shopping list, the cleaning list and the storage watch. Each
- * fills its own slot as soon as its data arrives. */
-async function renderAdmin() {
-  await Promise.all([
-    loadBins().then(d => fillSlot('bins', binsWidget(d))),
-    loadShopping().then(d => fillSlot('shopping', shoppingWidget(d))),
-    loadCleaning().then(d => fillSlot('cleaning', cleaningWidget(d))),
-    loadStorage().then(d => fillSlot('storage', storageWidget(d))),
-  ]);
-}
-
-/* ---- init ---- */
-(async function init() {
-  renderAdmin();
-
-  const [markets, recipeData] = await Promise.all([loadMarkets(), loadRecipeData()]);
-
-  const now = new Date();
-  const month = now.getMonth() + 1;
-  const monthName = MONTH_NAMES[month - 1];
-
-  fillSlot('weekend', marketsWidget(markets));
-  fillSlot('season', seasonWidget(recipeData ? recipeData.seasonal : [], month, monthName, 'seasonal', 'In season'));
-  fillSlot('foraging', seasonWidget(recipeData ? recipeData.foraging : [], month, monthName, 'foraging', 'Foraging'));
-  fillSlot('festivals', festivalsWidget(markets));
-})();
-</script>
-<script>
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const getJson = (u) => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
 
 document.getElementById('today').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-document.getElementById('dir').innerHTML = ADMIN_MENU.map(m => '<section><h3>' + m.label + '</h3>'
-  + m.items.map(([href, label]) => '<a href="' + href + '">' + label + '<span data-stat="' + href + '"></span></a>').join('') + '</section>').join('');
+document.getElementById('pad').innerHTML = ADMIN_MENU.map(m => '<h2 class="section-label">' + m.label + '</h2><div class="quick">'
+  + m.items.map(([href, label, note, icon]) => '<a href="' + href + '"' + (href === '/admin/cookbook/' ? ' class="lead"' : '') + (href === '/admin/#bins' ? ' id="binTile" role="button" aria-expanded="false" aria-controls="binPanel"' : '') + '>'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>'
+    + '<div><b>' + label + '</b><span data-stat="' + href + '">' + note + '</span></div></a>').join('')
+  + '</div>' + (m.id === 'household' ? '<div id="binPanel" hidden></div>' : '')).join('');
 
-/* A short live note beside a page's name, wherever it is listed. */
-function stat(href, text) { document.querySelectorAll('[data-stat="' + href + '"]').forEach(el => { el.textContent = text; }); }
+/* Put something live under a button's name. */
+function stat(href, text, soon) {
+  const el = document.querySelector('[data-stat="' + href + '"]');
+  if (el) { el.textContent = text; el.classList.toggle('soon', Boolean(soon)); }
+}
 
-getJson('/admin/api/contact').then(d => { if (Array.isArray(d) && d.length) stat('/admin/messages/', plural(d.length, 'message')); });
+/* ---- bin day: the button says which bin is next, the panel has the rest ---- */
+const binPanel = document.getElementById('binPanel'), binTile = document.getElementById('binTile');
+async function showBins() {
+  const d = await loadBins();
+  binPanel.innerHTML = binsWidget(d);
+  if (!d || d.error) return;
+  if (!d.configured) return stat('/admin/#bins', 'Set your address');
+  if (!d.nextMain) return;
+  const n = daysFrom(d.today, d.nextMain.date);
+  const bins = [d.nextMain].concat(d.nextBrown && d.nextBrown.date === d.nextMain.date ? [d.nextBrown] : []).map(c => BIN_INFO[c.bin].name.replace(' bin', ''));
+  const when = n <= 0 ? 'today' : n === 1 ? 'tomorrow' : new Date(d.nextMain.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  stat('/admin/#bins', bins.join(' and ').replace(/ and B/, ' and b') + (n <= 1 ? ' ' : ', ') + when, n <= 1);
+}
+function openBins(on) {
+  binPanel.hidden = !on;
+  binTile.setAttribute('aria-expanded', on);
+  if (on) binPanel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+binTile.addEventListener('click', (e) => { e.preventDefault(); openBins(binPanel.hidden); });
+function binsFromHash() { if (location.hash === '#bins') { openBins(true); history.replaceState(null, '', '/admin/'); } }
+window.addEventListener('hashchange', binsFromHash);
+showBins().then(binsFromHash);
+
+/* ---- the other live notes ---- */
 getJson('/admin/api/shopping').then(d => {
   if (!Array.isArray(d)) return;
   const n = d.filter(i => !i.done).length;
@@ -546,9 +357,34 @@ getJson('/admin/api/cleaning').then(d => {
   stat('/admin/cleaning/', !d.tasks.length ? 'No jobs yet' : left ? left + ' to do' : 'All done');
 });
 getJson('/admin/api/trips').then(d => {
-  if (d && Array.isArray(d.trips) && d.trips.length) stat('/admin/trips/', plural(d.trips.length, 'trip'));
+  if (!d || !Array.isArray(d.trips) || !d.trips.length) return;
+  const t = d.trips[0];
+  stat('/admin/trips/', d.trips.length > 1 ? plural(d.trips.length, 'trip') : t.title + (t.total ? ', ' + t.done + ' of ' + t.total + ' done' : ''));
 });
-getJson('/admin/api/storage-rooms').then(d => { if (Array.isArray(d) && d.length) stat('/admin/storage/', plural(d.length, 'room')); });
+getJson('/admin/api/contact').then(d => { if (Array.isArray(d)) stat('/admin/messages/', d.length ? plural(d.length, 'message') : 'No messages'); });
+loadStorage().then(({ rooms, readings }) => {
+  if (!rooms.length) return;
+  const last = readings.reduce((a, b) => !a || new Date(b.recordedAt) > new Date(a.recordedAt) ? b : a, null);
+  if (!last) return stat('/admin/storage/', 'No readings yet');
+  const days = Math.floor((Date.now() - new Date(last.recordedAt)) / 86400000);
+  stat('/admin/storage/', 'Last reading ' + (days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'));
+});
+loadRecipeData().then(d => {
+  if (!d) return;
+  const month = new Date().getMonth() + 1;
+  const now = (list) => list.filter(p => isInSeasonForMonth(p, month)).length;
+  if (d.seasonal.length) stat('/admin/seasonal/', now(d.seasonal) + ' in season now');
+  if (d.foraging.length) stat('/admin/foraging/', now(d.foraging) ? now(d.foraging) + ' to find now' : 'Nothing this month');
+});
+loadMarkets().then(markets => {
+  if (!markets) return;
+  const sat = new Date(), day = sat.getDay();
+  sat.setDate(sat.getDate() + (day === 0 ? -1 : 6 - day));
+  const sun = new Date(sat); sun.setDate(sun.getDate() + 1);
+  const days = [fmtISODate(sat), fmtISODate(sun)];
+  const n = markets.filter(m => allDates(m).some(d => days.includes(d))).length;
+  stat('/markets/', n ? n + ' this weekend' : 'None this weekend');
+});
 </script>
 </body>
 </html>

@@ -28,7 +28,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/contact/` | Contact form. Messages are stored in D1 (`contact_messages`) and read at `/admin/messages/` — no email address is published | authored here |
 | `/admin/sitemap/` | Site map — every page and endpoint grouped by who can reach it, with a link checker. Signed in only (it was public at `/sitemap/` until October 2026). **Add new pages to its list** | authored here |
 | `/signin/` | Sign-in for the owner. A normal username/password form so Chrome's password manager saves it, plus the Credential Management API so Chrome signs straight in next time. Goes to `/admin/` | authored here |
-| `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. Quick links first (the Cookbook, shopping list, cleaning list, recipe book, Jodie, Bar Stock), then live widgets under **At home** (bin day, shopping list, cleaning list, storage watch) and **Food and markets** (this weekend, coming up, in season, foraging), then every page under **Everything**. The menu bar comes from `public/admin/nav.js`. The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
+| `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. A launchpad: one button per page, with a live note where there is one (things to buy, next bin, what's in season). Bin day opens a panel on the page. Buttons and the menu bar both come from `MENU` in `public/admin/nav.js`, which leaves out anything the public pages already link to. The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
 | `/privacy/` | Privacy notice. Update it if the site starts collecting anything new or loads a new third-party service | authored here |
 | `/admin/trips/` | Trip planning — checklists for trips away. `/admin/trips/` lists them; `/admin/trips/?t=<trip>` opens one: sections, to-dos (tick, note, "Who?") and reference notes. Everything is in D1 (`trip_items`); no trip's details are in this repository. Behind the sign-in | authored here |
 | `/admin/minigolf/` | Mini golf scorecard — players and number of holes are editable (defaults: Ben and Constance, 6 holes); strokes per hole, running totals, leader, result, last 10 games. Kept in the browser's localStorage (`minigolf.v1`) — no database. Behind the sign-in | authored here |
@@ -166,22 +166,17 @@ still tabs of `public/recipes/index.html`: the Worker serves that page at
 `/admin/seasonal/` and `/admin/foraging/`, so their data is in its public source.
 
 Every `/admin/` page except the Cookbook starts with the menu bar from
-`public/admin/nav.js`. Its `MENU` list also draws the Dashboard's "Everything"
-section, so a new page is added there once (and to `/admin/sitemap/`).
-The Dashboard (`/admin/`) widgets
-are read-only: they scrape
-`/recipes/` and `/markets/` the same way the Meal Builder and Food Storage
-pages do (fetch the page, lift a named array out of its `<script>`), reads
-and shows what's relevant right now —
-markets this weekend, upcoming festivals, what's in season and what's worth
-foraging. An "At home" section below has **Bin day** and the **Storage
-watch** (room conditions). Bin day comes from Leeds City Council's own
-bin-day API via `src/bins.js` — the address is picked once on the widget and
-kept in D1 (`site_settings`), never in this public repository — plus buttons into the recipe book, Meal Builder, What does Jodie want to eat?, Food
-Storage and UK Food Markets. `/photos/`, the old photography hub, redirects
+`public/admin/nav.js`. Its `MENU` list also draws the Dashboard's buttons,
+so a new page is added there once (and to `/admin/sitemap/`).
+The Dashboard's live notes are
+read-only: they scrape `/recipes/` and `/markets/` the same way the Meal Builder
+and Food Storage pages do (fetch the page, lift a named array out of its
+`<script>`) and read the signed-in APIs. Bin day comes from Leeds City Council's
+own bin-day API via `src/bins.js` — the address is picked once in the bin panel
+and kept in D1 (`site_settings`), never in this public repository. `/photos/`, the old photography hub, redirects
 to `/gallery/` (December 2026). The recipe
 book supports `#recipe-<id>` and `#drinks` in its URL
-so the dashboard's widgets can link straight into the right recipe or tab.
+so other pages can link straight to a recipe or tab.
 
 Recipes can carry several photos: `photos: [{src, caption}]`, the first being
 the main photo used as the thumbnail in the list, on the dashboard and in the
