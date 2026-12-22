@@ -519,6 +519,12 @@ class Flow {
     if (!this.page) this.start();
     const rec = this.place(item);
     if (!this.overflowing()) return;
+    // The title and headnote stay on the page with the photo: trim the photo to make room.
+    const top = item.withPhoto && this.page.el.querySelector('.hero-photo');
+    if (top) {
+      for (let h = top.offsetHeight - 10; h >= 110 && this.overflowing(); h -= 10) top.style.height = h + 'px';
+      if (!this.overflowing()) return;
+    }
     if (this.placed.length === 1) return;          // too big for any page — let it clip rather than loop
     this.unplace(rec);
     const carry = [];
@@ -605,7 +611,7 @@ function setRecipe(r, ch, compact, tight) {
   const meta = recipeMeta(r);
   if (meta) flow.add({ html: '<div class="r-meta">' + esc(meta) + '</div>', keepWithNext: true });
   const head = HEADNOTES[r.id] || {};
-  if (head.text || r.description) flow.add({ html: '<p class="r-head">' + esc(head.text || r.description) + '</p>' });
+  if (head.text || r.description) flow.add({ html: '<p class="r-head">' + esc(head.text || r.description) + '</p>', withPhoto: true });
   if (r.ingredients && r.ingredients.length) {
     flow.add({ html: '<div class="lbl">Ingredients</div>', keepWithNext: true });
     r.ingredients.forEach(i => flow.add(ingItem(i)));
