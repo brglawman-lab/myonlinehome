@@ -9,7 +9,7 @@
  * Christmas Bar planner and are harmless.
  *
  * Used by /recipes/winter-solstice/ (the menu), the Drinks tab of /recipes/
- * (the recipes) and /recipes/bar-stock/ (the Winter Solstice stock list).
+ * (the recipes) and /admin/bar-stock/ (the Winter Solstice stock list).
  *
  * Usage: <script src="/assets/winter-solstice-drinks.js"></script> -> window.XMAS
  */

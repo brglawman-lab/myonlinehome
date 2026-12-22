@@ -28,7 +28,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/contact/` | Contact form. Messages are stored in D1 (`contact_messages`) and read at `/admin/messages/` — no email address is published | authored here |
 | `/admin/sitemap/` | Site map — every page and endpoint grouped by who can reach it, with a link checker. Signed in only (it was public at `/sitemap/` until October 2026). **Add new pages to its list** | authored here |
 | `/signin/` | Sign-in for the owner. A normal username/password form so Chrome's password manager saves it, plus the Credential Management API so Chrome signs straight in next time. Goes to `/admin/` | authored here |
-| `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. Live widgets first, in this order: bin day, the shopping list, markets this weekend, in season, foraging, festivals, the cleaning list, the storage watch, then cards for **Photos** (`/admin/photos/` — upload to and remove from the gallery), **Recipes** (`/admin/recipes/` — delete here; add and edit open the recipe book's own form), the **Shopping list** (`/admin/shopping/`), the **Cleaning list** (`/admin/cleaning/`), the **Room storage tracker** (`/admin/storage/`), **Messages** (`/admin/messages/`) and **The Cookbook** (`/admin/cookbook/`). The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
+| `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. Quick links first (the Cookbook, shopping list, cleaning list, recipe book, Jodie, Bar Stock), then live widgets under **At home** (bin day, shopping list, cleaning list, storage watch) and **Food and markets** (this weekend, coming up, in season, foraging), then every page under **Everything**. The menu bar comes from `public/admin/nav.js`. The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
 | `/privacy/` | Privacy notice. Update it if the site starts collecting anything new or loads a new third-party service | authored here |
 | `/admin/trips/` | Trip planning — checklists for trips away. `/admin/trips/` lists them; `/admin/trips/?t=<trip>` opens one: sections, to-dos (tick, note, "Who?") and reference notes. Everything is in D1 (`trip_items`); no trip's details are in this repository. Behind the sign-in | authored here |
 | `/admin/minigolf/` | Mini golf scorecard — players and number of holes are editable (defaults: Ben and Constance, 6 holes); strokes per hole, running totals, leader, result, last 10 games. Kept in the browser's localStorage (`minigolf.v1`) — no database. Behind the sign-in | authored here |
@@ -36,12 +36,12 @@ prefix has to be added there or it will just get the 404 page.
 | `/admin/benicity/` | Benicity Cloake — the testing kitchen: each dish researched (how other cooks do it), then a recipe builder with effort presets; "Add to the recipe book" writes the chosen version to the database. Behind the sign-in; it was public at `/recipes/benicity/` until October 2026, which now redirects here. Add a dish by appending to `DISHES` | authored here |
 | `/recipes/` | Recipe Book — 65+ recipes, with photos in `public/recipes/photos/`. The row of big buttons under the header on it and its sub-pages comes from `public/assets/recipe-nav.js` — change destinations there, not in the pages | from `Desktop\Claude\Chef Claude` (canonical copy) |
 | `/recipes/r/<id>` | Shareable link to one recipe, handed out by the recipe's **Share link** button. Link-preview crawlers (WhatsApp, iMessage, Slack…) get a page with the recipe's title, description and main photo as Open Graph tags; everyone else is redirected to `/recipes/#recipe-<id>`. Unknown or deleted recipes go to `/recipes/`. `src/recipe-share.js`; listed in `run_worker_first` | authored here |
-| `/recipes/inspiration/` | Inspiration — a handful of recipes recently published by The Guardian, BBC Good Food and olive, read from their RSS feeds by `/api/inspiration` (`src/inspiration.js`) and cached for 3 hours | authored here |
+| `/admin/inspiration/` | Inspiration — a handful of recipes recently published by The Guardian, BBC Good Food and olive, read from their RSS feeds by `/api/inspiration` (`src/inspiration.js`) and cached for 3 hours | authored here |
 | `/recipes/combinator/` | Meal Builder — pairs recipes into a meal | authored here |
 | `/admin/jodie/` | What does Jodie want to eat? — behind the sign-in (public at `/recipes/jodie/` until November 2026, which now redirects here). A mood board of up to 5 picks (chicken, spicy, really hungry, healthy, …) that ranks mains, starters and sides by how many they match | authored here |
-| `/recipes/storage/` | Food Storage — how to store each ingredient once opened. (The room temperature/humidity tracker moved to `/admin/storage/`) | authored here |
+| `/admin/food-storage/` | Food Storage — how to store each ingredient once opened. (The room temperature/humidity tracker moved to `/admin/storage/`) | authored here |
 | `/recipes/cocktail-menu/` | Cocktail Menu — the guest-facing menu to send visitors. Reads `/api/bar-stock` and crosses out any drink the bar can't make, saying what's missing. Drinks and what each needs are in `public/assets/bar-data.js` | authored here |
-| `/recipes/bar-stock/` | Bar Stock — what's in, synced through `/api/bar-stock` (D1 `bar_stock`). Anyone can view it; ticking needs the sign-in. "Add missing to shopping list" sends unticked items to `/admin/shopping/`. The item list is in `public/assets/bar-data.js` A **Winter Solstice** section at the top lists everything the guest menu's batches need, with quantities from `public/assets/winter-solstice-drinks.js` (`BATCHES`, `stockList()`); its ticks are saved separately as `ws-<ingredient>` and it has its own shopping-list button | authored here |
+| `/admin/bar-stock/` | Bar Stock — what's in, synced through `/api/bar-stock` (D1 `bar_stock`). Signed in only since December 2026. "Add missing to shopping list" sends unticked items to `/admin/shopping/`. The item list is in `public/assets/bar-data.js` A **Winter Solstice** section at the top lists everything the guest menu's batches need, with quantities from `public/assets/winter-solstice-drinks.js` (`BATCHES`, `stockList()`); its ticks are saved separately as `ws-<ingredient>` and it has its own shopping-list button | authored here |
 | `/recipes/winter-solstice/` | Winter Solstice Cocktails — a guest menu to send visitors: each drink's name and ingredient line only, no recipes. The full recipes are in the recipe book's Drinks tab, in a Winter Solstice section above Cocktails. Both read `public/assets/winter-solstice-drinks.js`, where `FINAL.picks` is the line-up | authored here |
 | `/markets/` | UK Food Markets (was WY Farmer's Markets at `/wyfood/`, which now redirects here) — farmers markets across the UK, plus food festivals around West Yorkshire; default radius 35 miles. Two data sources: `MARKETS` in the page is the hand-checked West Yorkshire list (each entry keeps one `datesYYYY` array per year; swept October 2026, and the dashboard reads it straight from the page), and `public/markets/uk-markets.json` is 305 markets across England, Scotland, Wales and Northern Ireland, collected from regional directories with Firecrawl in November 2026. Those carry a `rule` (weekday, which week of the month, months active) instead of dates, and the page works the dates out; 45 have no reliable schedule and appear only under All markets | from `Desktop\Claude\Farmers Market`; UK list collected here |
 | `/gallery/` | Wildlife Photography — portfolio gallery. Photos committed in `PHOTOS`, plus any uploaded or removed at `/admin/photos/` | authored here |
@@ -145,7 +145,7 @@ Every recipe shows storage and reheating advice for leftovers — either its own
 `storage` field, or sensible category-based default guidance when it doesn't
 have one (see `defaultStorageAdvice()` in `public/recipes/index.html`).
 
-Food Storage (`/recipes/storage/`) lists every
+Food Storage (`/admin/food-storage/`) lists every
 distinct ingredient across the book (same seed + database merge as the recipe
 book) and matches it against a hand-written storage guide — general
 food-safety guidance on how to store something once it's opened, not
@@ -157,12 +157,18 @@ site. It follows the same offline-first pattern as the recipes.
 
 The home page (`/`) is deliberately just a few words: Food goes straight
 to the recipe book and Photos straight to the gallery; the footer's Dashboard
-link goes to `/admin/`. The recipe nav
-lists Recipes, Drinks, Cocktail Menu and Meal Builder, plus a Dashboard button
-shown only to a signed-in browser (marked `signedIn: true` in `recipe-nav.js`).
-The other food pages (Jodie, Inspiration, Seasonal, Foraging, Food Storage, Bar
-Stock, Winter Solstice) are linked from the Dashboard's **Food** cards; their
-addresses didn't change. The Dashboard (`/admin/`) widgets
+link goes to `/admin/`, and is the only public link to it. The recipe nav lists
+Recipes, Drinks, Cocktail Menu and Meal Builder and nothing else. The other food
+pages are signed in only: Jodie, Inspiration, Seasonal, Foraging, Food Storage
+and Bar Stock are under `/admin/`, and old addresses redirect there. Winter
+Solstice stays public because it is sent to guests. Seasonal and Foraging are
+still tabs of `public/recipes/index.html`: the Worker serves that page at
+`/admin/seasonal/` and `/admin/foraging/`, so their data is in its public source.
+
+Every `/admin/` page except the Cookbook starts with the menu bar from
+`public/admin/nav.js`. Its `MENU` list also draws the Dashboard's "Everything"
+section, so a new page is added there once (and to `/admin/sitemap/`).
+The Dashboard (`/admin/`) widgets
 are read-only: they scrape
 `/recipes/` and `/markets/` the same way the Meal Builder and Food Storage
 pages do (fetch the page, lift a named array out of its `<script>`), reads
@@ -174,7 +180,7 @@ bin-day API via `src/bins.js` — the address is picked once on the widget and
 kept in D1 (`site_settings`), never in this public repository — plus buttons into the recipe book, Meal Builder, What does Jodie want to eat?, Food
 Storage and UK Food Markets. `/photos/`, the old photography hub, redirects
 to `/gallery/` (December 2026). The recipe
-book supports `#recipe-<id>` and `#seasonal`/`#foraging`/`#drinks` in its URL
+book supports `#recipe-<id>` and `#drinks` in its URL
 so the dashboard's widgets can link straight into the right recipe or tab.
 
 Recipes can carry several photos: `photos: [{src, caption}]`, the first being

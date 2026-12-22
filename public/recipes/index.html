@@ -274,6 +274,10 @@
 </style>
 </head>
 <body>
+<script>
+/* At /admin/seasonal/ and /admin/foraging/ this page gets the Dashboard's menu bar. */
+if (/^\/admin\//.test(location.pathname)) document.write('<script src="/admin/nav.js"><\/script>');
+</script>
 <a href="/" id="mohome-back" aria-label="Back to My Online Home">&#8592; Home</a>
 <style>
 #mohome-back{position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;
@@ -707,7 +711,7 @@ function storageSectionHtml(r) {
     sf.reheat ? '<div><strong>Reheating:</strong> ' + escapeHtml(sf.reheat) + '</div>' : '',
   ].filter(Boolean).join('');
   if (!rows) return '';
-  const genericNote = sf.isCustom ? '' : '<div class="storage-generic-note">General guidance for this type of dish — see the <a href="/recipes/storage/">Food Storage</a> page for ingredient-level detail, or edit this recipe to add specifics.</div>';
+  const genericNote = sf.isCustom ? '' : '<div class="storage-generic-note">General guidance for this type of dish.</div>';
   return '<p class="section-label">Storage &amp; Reheating</p><div class="storage-box">' + rows + genericNote + '</div>';
 }
 
@@ -840,7 +844,11 @@ function adjustServes(delta) {
   const picker = document.getElementById('shopPicker');
   if (picker && !picker.hidden) { picker.hidden = true; openShopPicker(); }
 }
-let currentPage = 'recipes'; // 'recipes' | 'drinks' | 'seasonal' | 'foraging'
+/* Seasonal and Foraging are for the signed-in owner: the Worker serves this
+ * same page at /admin/seasonal/ and /admin/foraging/, opened on that tab. */
+const ADMIN_TAB = (location.pathname.match(/^\/admin\/(seasonal|foraging)\/?$/) || [])[1];
+if (ADMIN_TAB) document.title = (ADMIN_TAB === 'seasonal' ? 'Seasonal' : 'Foraging') + ' — My Online Home';
+let currentPage = ADMIN_TAB || 'recipes'; // 'recipes' | 'drinks' | 'seasonal' | 'foraging'
 
 function switchToPage(page) {
   if (currentPage === page) { window.scrollTo(0, 0); return; }
@@ -2069,7 +2077,8 @@ const sessionReady = fetch('/api/session', { cache: 'no-store', credentials: 'sa
 
 /* Deep links for the Food dashboard and anywhere else that wants to jump
  * straight to a recipe or a tab: #recipe-<id> opens that recipe's detail
- * modal, #seasonal / #foraging / #drinks switches to that page. Re-run after
+ * modal, #drinks switches to that tab (#seasonal and #foraging, now signed in
+ * only, go to /admin/seasonal/ and /admin/foraging/). Re-run after
  * RecipeSync settles in case the link points at a recipe that only exists in
  * the database overlay (e.g. one just added through the form).
  *
@@ -2102,7 +2111,8 @@ async function openFromHash() {
     if (hit) { switchToPage(isDrinkRecipe(hit) ? 'drinks' : 'recipes'); openDetail(m[1], true); }
     return;
   }
-  if (['seasonal', 'foraging', 'drinks'].includes(hash)) switchToPage(hash);
+  if (hash === 'drinks') switchToPage(hash);
+  if (hash === 'seasonal' || hash === 'foraging') location.replace('/admin/' + hash + '/');   // old links; asks for the sign-in
 }
 
 /* The seed recipes are fetched rather than built into this page, so it stays

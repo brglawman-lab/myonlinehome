@@ -87,9 +87,10 @@
 </style>
 </head>
 <body>
+<script src="/admin/nav.js"></script>
 <main class="main">
   <div class="topbar">
-    <span class="crumbs"><a href="/admin/">&larr; Dashboard</a><a href="/recipes/storage/">Food Storage guide</a></span>
+    <span class="crumbs"><a href="/admin/">&larr; Dashboard</a><a href="/admin/food-storage/">Food Storage guide</a></span>
     <button class="link-btn" onclick="signOut()">Sign out</button>
   </div>
   <div class="intro">
@@ -120,7 +121,7 @@
  * offline-first way the recipe book handles its data —
  * readings taken with no signal are queued and sync once back online.
  *
- * This used to be the Room Monitor tab on /recipes/storage/; it moved here,
+ * This used to be the Room Monitor tab on /admin/food-storage/; it moved here,
  * behind the sign-in, in October 2026. The localStorage keys are unchanged,
  * so anything queued on the old page still syncs from this one.
  * ======================================================================== */

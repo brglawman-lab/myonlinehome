@@ -1,4 +1,4 @@
-/* Bar stock — which bottles and ingredients are in, for /recipes/bar-stock/
+/* Bar stock — which bottles and ingredients are in, for /admin/bar-stock/
  * and the guest cocktail menu at /recipes/cocktail-menu/.
  *
  *   GET  /api/bar-stock         public — {have: [item ids], updatedAt}

@@ -49,6 +49,9 @@ const MOVED = {
   "/admin/dashboard": "/admin/",           // merged into the Dashboard at /admin/, December 2026
   "/admin/dashboard/index.html": "/admin/",
   "/recipes/jodie": "/admin/jodie/",       // moved behind the sign-in, November 2026
+  "/recipes/inspiration": "/admin/inspiration/", // these three moved behind the sign-in, December 2026
+  "/recipes/storage": "/admin/food-storage/",
+  "/recipes/bar-stock": "/admin/bar-stock/",
   "/wyfood": "/markets/",                  // WY Farmer's Markets became UK Food Markets, November 2026
   "/wyfood/index.html": "/markets/",
   "/food": "/admin/",                      // the old food dashboard; the page there was a redirect until December 2026
@@ -111,7 +114,9 @@ async function route(request, env, ctx) {
   // ---- the owner's area: pages ----
   if ((path === "/admin" || path.startsWith("/admin/")) && !path.startsWith("/admin/api/")) {
     if (!(await isSignedIn(request, env))) return signInRedirect(url);
-    const res = await env.ASSETS.fetch(request);
+    // Seasonal and Foraging are tabs of the recipe book page, which reads the address to pick one.
+    const asset = path === "/admin/seasonal" || path === "/admin/foraging" ? new Request(new URL("/recipes/", url), request) : request;
+    const res = await env.ASSETS.fetch(asset);
     const out = new Response(res.body, res);
     out.headers.set("cache-control", "private, no-store");
     out.headers.set("x-robots-tag", "noindex");

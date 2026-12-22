@@ -115,7 +115,7 @@ backdrop-filter:blur(6px);transition:background .15s ease,color .15s ease}
 <script>
 /* Guest cocktail menu. Drinks and what each needs come from
  * /assets/bar-data.js; what's in comes from /api/bar-stock (ticked on
- * /recipes/bar-stock/). A drink with anything missing is crossed out with a
+ * /admin/bar-stock/). A drink with anything missing is crossed out with a
  * note, and moved below the ones that can be made. If the stock can't be
  * read, or has never been saved, nothing is crossed out. */
 const { DRINKS, missing, listLabels } = window.BAR;
@@ -165,7 +165,7 @@ fetch('/api/session', { cache: 'no-store', credentials: 'same-origin' })
   .then(s => {
     if (!(s && s.signedIn)) return;
     const o = document.getElementById('owner');
-    o.innerHTML = 'You\'re signed in. Guests can\'t see this line. What\'s crossed out comes from <a href="/recipes/bar-stock/">Bar Stock</a>.';
+    o.innerHTML = 'You\'re signed in. Guests can\'t see this line. What\'s crossed out comes from <a href="/admin/bar-stock/">Bar Stock</a>.';
     o.hidden = false;
   })
   .catch(() => {});

@@ -93,6 +93,7 @@
 </style>
 </head>
 <body>
+<script src="/admin/nav.js"></script>
 <a href="/" id="mohome-back" aria-label="Back to My Online Home">&#8592; Home</a>
 <style>
 #mohome-back{position:fixed;top:12px;left:12px;z-index:99999;display:inline-block;
@@ -135,7 +136,7 @@ transition:background .15s ease,color .15s ease}
       </span>
       <span class="msg" id="msg" role="status"></span>
     </div>
-    <p class="note" id="readonlyNote" hidden>View only. <a href="/signin/?next=/recipes/bar-stock/">Sign in</a> to tick items.</p>
+    <p class="note" id="readonlyNote" hidden>View only. <a href="/signin/?next=/admin/bar-stock/">Sign in</a> to tick items.</p>
   </div>
 
   <section class="solstice" id="solstice" hidden>
@@ -259,7 +260,7 @@ document.getElementById('wsShop').addEventListener('click', async () => {
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ source: 'recipe', items: want.map(it => ({ name: it.label, qty: it.sub ? it.qty + ' (' + it.sub + ')' : it.qty, recipe: 'Winter Solstice' })) }),
     });
-    if (res.status === 401) { msgEl.innerHTML = 'You\u2019ve been signed out. <a href="/signin/?next=/recipes/bar-stock/">Sign in</a>'; return; }
+    if (res.status === 401) { msgEl.innerHTML = 'You\u2019ve been signed out. <a href="/signin/?next=/admin/bar-stock/">Sign in</a>'; return; }
     const r = await res.json();
     if (!res.ok) throw new Error(r.error || 'HTTP ' + res.status);
     const bits = [];
@@ -311,7 +312,7 @@ async function toggle(id, on) {
     if (on) have.delete(id); else have.add(id);
     render();
     msg.innerHTML = e.message === 'signed out'
-      ? 'You\'ve been signed out. <a href="/signin/?next=/recipes/bar-stock/">Sign in</a>'
+      ? 'You\'ve been signed out. <a href="/signin/?next=/admin/bar-stock/">Sign in</a>'
       : 'Couldn\'t save: ' + escapeHtml(navigator.onLine ? e.message : 'no connection');
   }
 }
@@ -384,7 +385,7 @@ shopBtn.addEventListener("click", async () => {
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ source: 'recipe', items: want.map(it => ({ name: it.name.replace(/\s*\(.*\)\s*$/, ''), recipe: 'Bar stock' })) }),
     });
-    if (res.status === 401) { msg.innerHTML = 'You\'ve been signed out. <a href="/signin/?next=/recipes/bar-stock/">Sign in</a>'; return; }
+    if (res.status === 401) { msg.innerHTML = 'You\'ve been signed out. <a href="/signin/?next=/admin/bar-stock/">Sign in</a>'; return; }
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || 'HTTP ' + res.status);
     const bits = [];

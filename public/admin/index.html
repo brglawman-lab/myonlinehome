@@ -10,19 +10,33 @@
 <link rel="stylesheet" href="/admin/admin.css">
 <style>
   :root { --earth:#8b6f47; --amber:#d4a853; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:1rem; }
-  a.card { display:block; background:var(--warm-white); border:1px solid var(--border); border-radius:14px;
-           padding:1.25rem 1.4rem; text-decoration:none; color:inherit; transition:border-color .15s, transform .15s; }
-  a.card:hover { border-color:var(--sage); transform:translateY(-2px); }
-  a.card h2 { font-family:'Playfair Display',Georgia,serif; font-size:1.2rem; color:var(--forest); margin-bottom:0.3rem; }
-  a.card p { font-size:0.9rem; color:var(--mid-grey); }
-  a.card .stat { display:block; margin-top:0.6rem; font-size:0.82rem; color:var(--forest); }
-  .sub + .section-label { margin-top:0; }
-  .section-label { font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--sage);
-                   font-weight:500; margin:2rem 0 0.75rem; }
+  h1 { margin-bottom: 0; }
+  .dash-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; margin-bottom: 1.1rem; }
+  .dash-head p { color: var(--mid-grey); }
+  .section-label { font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; font-weight: 700; color: var(--forest); margin: 2.4rem 0 0.8rem; }
+
+  /* ---------- quick links ---------- */
+  .quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.8rem; }
+  .quick a { display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem; min-height: 106px; padding: 0.9rem 1rem;
+             background: var(--warm-white); border: 1px solid var(--border); border-radius: 14px; color: var(--forest); text-decoration: none; transition: border-color .15s, transform .15s; }
+  .quick a:hover { border-color: var(--sage); transform: translateY(-2px); }
+  .quick a.lead { background: #f4b42c; border-color: #f4b42c; color: #1b1713; }
+  .quick svg { width: 24px; height: 24px; }
+  .quick b { display: block; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+  .quick span { display: block; font-size: 0.78rem; line-height: 1.3; color: var(--mid-grey); min-height: 1.3em; }
+  .quick a.lead span { color: #1b1713; }
+
+  /* ---------- everything, in the menus' order ---------- */
+  .dir { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.1rem; align-items: start; }
+  .dir section { background: var(--warm-white); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 0.6rem 0.6rem; }
+  .dir h3 { font-size: 0.82rem; font-weight: 700; color: var(--rust); padding: 0 0.7rem 0.3rem; }
+  .dir a { display: flex; justify-content: space-between; align-items: baseline; gap: 0.7rem; padding: 0.5rem 0.7rem; border-radius: 9px; color: var(--forest); font-weight: 500; font-size: 0.95rem; text-decoration: none; }
+  .dir a:hover { background: rgba(45,74,62,0.07); }
+  .dir a span { font-weight: 400; font-size: 0.78rem; color: var(--mid-grey); text-align: right; flex-shrink: 0; }
+  a:focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
 
   /* ---------- dashboard widgets ---------- */
-  .dash-grid { margin-top: 1.5rem; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .dash-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .slot { display: contents; }
   .widget {
     background: var(--warm-white);
@@ -88,123 +102,55 @@
   .clean-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 0.88rem; }
   .clean-row .who { font-weight: 500; }
   .clean-row .left { color: var(--mid-grey); font-size: 0.82rem; text-align: right; }
+
+  @media (max-width: 860px) { .quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .quick { gap: 0.55rem; }
+    .quick a { min-height: 96px; padding: 0.7rem 0.75rem; }
+    .quick b { font-size: 0.88rem; }
+    .dash-grid, .dir { gap: 0.8rem; }
+    .widget { padding: 1.1rem 1.15rem; }
+    .section-label { margin-top: 1.9rem; }
+  }
 </style>
 </head>
 <body>
+<script src="/admin/nav.js"></script>
 <div class="wrap wide">
-  <div class="topbar">
-    <a href="/">&larr; Back to the site</a>
-    <button class="link-btn" onclick="signOut()">Sign out</button>
+  <div class="dash-head">
+    <h1>Dashboard</h1>
+    <p id="today"></p>
   </div>
-  <h1>Dashboard</h1>
-  <p class="sub">What's on, what's in season, and everything that changes the site.</p>
 
-  <!-- One grid, in this order. Each slot is filled when its data arrives. -->
-  <div class="dash-grid" id="dashGrid">
+  <!-- The pages used most. Everything is in the menu bar (/admin/nav.js) and the lists at the bottom. -->
+  <div class="quick">
+    <a class="lead" href="/admin/cookbook/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z"/><path d="M12 6.5v13"/></svg><div><b>The Cookbook</b><span>Open the book</span></div></a>
+    <a href="/admin/shopping/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7.5H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg><div><b>Shopping list</b><span data-stat="/admin/shopping/"></span></div></a>
+    <a href="/admin/cleaning/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 1.8 1.8L9 5.5"/><path d="M12.5 7H20"/><path d="m4 16.5 1.8 1.8L9 15"/><path d="M12.5 16.5H20"/></svg><div><b>Cleaning list</b><span data-stat="/admin/cleaning/"></span></div></a>
+    <a href="/recipes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M3 11h18"/><path d="M9 4v3M12 3v4M15 4v3"/></svg><div><b>Recipe book</b><span>Find something to cook</span></div></a>
+    <a href="/admin/jodie/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/></svg><div><b>What does Jodie want?</b><span>Pick a mood</span></div></a>
+    <a href="/admin/bar-stock/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4l1.5 2.5V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z"/><path d="M8.5 13h7"/></svg><div><b>Bar Stock</b><span>What's in</span></div></a>
+  </div>
+
+  <!-- Each slot is filled when its data arrives. -->
+  <h2 class="section-label">At home</h2>
+  <div class="dash-grid">
     <div class="slot" id="slot-bins"><div class="widget"><div class="widget-label">Bin day</div><p class="widget-muted">Loading…</p></div></div>
     <div class="slot" id="slot-shopping"><div class="widget"><div class="widget-label">Shopping list</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-weekend"><div class="widget"><div class="widget-label">This weekend</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-season"><div class="widget"><div class="widget-label">In season</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-foraging"><div class="widget"><div class="widget-label">Foraging</div><p class="widget-muted">Loading…</p></div></div>
-    <div class="slot" id="slot-festivals"><div class="widget"><div class="widget-label">Coming up</div><p class="widget-muted">Loading…</p></div></div>
     <div class="slot" id="slot-cleaning"><div class="widget"><div class="widget-label">Cleaning list</div><p class="widget-muted">Loading…</p></div></div>
     <div class="slot" id="slot-storage"><div class="widget"><div class="widget-label">Storage watch</div><p class="widget-muted">Loading…</p></div></div>
   </div>
 
-  <p class="section-label">Food</p>
-  <div class="cards">
-    <a class="card" href="/admin/jodie/">
-      <h2>What does Jodie want?</h2>
-      <p>Pick a mood and it ranks the recipe book's dishes to match.</p>
-    </a>
-    <a class="card" href="/recipes/inspiration/">
-      <h2>Inspiration</h2>
-      <p>Recent recipes from the Guardian, BBC Good Food and olive.</p>
-    </a>
-    <a class="card" href="/recipes/#seasonal">
-      <h2>Seasonal</h2>
-      <p>What fruit and veg is in season, month by month.</p>
-    </a>
-    <a class="card" href="/recipes/#foraging">
-      <h2>Foraging</h2>
-      <p>What to pick in the wild, and when.</p>
-    </a>
-    <a class="card" href="/recipes/storage/">
-      <h2>Food Storage</h2>
-      <p>How to keep each ingredient once it's opened.</p>
-    </a>
-    <a class="card" href="/recipes/bar-stock/">
-      <h2>Bar Stock</h2>
-      <p>Tick what's in. The Cocktail Menu crosses out what you can't make.</p>
-    </a>
-    <a class="card" href="/recipes/winter-solstice/">
-      <h2>Winter Solstice</h2>
-      <p>The guest cocktail menu: names and ingredients only.</p>
-    </a>
+  <h2 class="section-label">Food and markets</h2>
+  <div class="dash-grid">
+    <div class="slot" id="slot-weekend"><div class="widget"><div class="widget-label">This weekend</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-festivals"><div class="widget"><div class="widget-label">Coming up</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-season"><div class="widget"><div class="widget-label">In season</div><p class="widget-muted">Loading…</p></div></div>
+    <div class="slot" id="slot-foraging"><div class="widget"><div class="widget-label">Foraging</div><p class="widget-muted">Loading…</p></div></div>
   </div>
 
-  <p class="section-label">Manage the site</p>
-  <div class="cards">
-    <a class="card" href="/admin/photos/">
-      <h2>Photos</h2>
-      <p>Upload new photos to the Wildlife Photography gallery, or remove ones already there.</p>
-      <span class="stat" id="photoStat"></span>
-    </a>
-    <a class="card" href="/admin/recipes/">
-      <h2>Recipes</h2>
-      <p>Add a recipe, edit one, or delete it from the recipe book.</p>
-      <span class="stat" id="recipeStat"></span>
-    </a>
-    <a class="card" href="/admin/shopping/">
-      <h2>Shopping list</h2>
-      <p>The shared list. Tick things off in the shop, add by voice, or send a recipe's ingredients here.</p>
-      <span class="stat" id="shopStat"></span>
-    </a>
-    <a class="card" href="/admin/cleaning/">
-      <h2>Cleaning list</h2>
-      <p>Household jobs in categories you choose. Tick them off and say who's doing what — Ben, Jodie or both.</p>
-      <span class="stat" id="cleanStat"></span>
-    </a>
-    <a class="card" href="/admin/trips/">
-      <h2>Trip planning</h2>
-      <p>Checklists for trips away — what to book, who's sorting what, and the plan.</p>
-      <span class="stat" id="tripStat"></span>
-    </a>
-    <a class="card" href="/admin/storage/">
-      <h2>Room storage tracker</h2>
-      <p>Temperature and humidity readings for the places food is kept, with trend charts and CSV export.</p>
-      <span class="stat" id="roomStat"></span>
-    </a>
-    <a class="card" href="/admin/messages/">
-      <h2>Messages</h2>
-      <p>From the contact form.</p>
-      <span class="stat" id="msgStat"></span>
-    </a>
-  </div>
-
-  <p class="section-label">Also</p>
-  <div class="cards">
-    <a class="card" href="/admin/benicity/">
-      <h2>Benicity Cloake</h2>
-      <p>The testing kitchen — dishes researched and built here before they go into the recipe book.</p>
-    </a>
-    <a class="card" href="/admin/minigolf/">
-      <h2>Mini golf</h2>
-      <p>Scorecard for a round — strokes per hole, running totals, who's winning.</p>
-    </a>
-    <a class="card" href="/admin/cookbook/">
-      <h2>The Cookbook</h2>
-      <p>Work in progress — the recipe book as a page-turning book. Not linked anywhere public until it's ready.</p>
-    </a>
-    <a class="card" href="/admin/logstore/">
-      <h2>Log store</h2>
-      <p>Build guide for the beech log store — cut list, order of work, and the PDF to take outside.</p>
-    </a>
-    <a class="card" href="/admin/sitemap/">
-      <h2>Site map</h2>
-      <p>Every page and endpoint, with a link checker.</p>
-    </a>
-  </div>
+  <h2 class="section-label">Everything</h2>
+  <div class="dir" id="dir"></div>
 </div>
 
 <script src="/admin/admin.js"></script>
@@ -214,9 +160,9 @@
  * Farmer's Markets guide (fetch the page's HTML, lift a named const array
  * out of it — same approach as the Meal Builder and Food Storage pages), plus
  * bin day (/admin/api/bins), the shopping list, the cleaning list and the
- * storage watch. Order on the page, set by the slots in #dashGrid: bin day,
- * shopping list, this weekend's markets, then the rest. Below them are the
- * cards for everything that changes the site.
+ * storage watch. Top to bottom: quick links, "At home", "Food and markets",
+ * then every page, listed from ADMIN_MENU in /admin/nav.js — the same list
+ * the menu bar uses.
  *
  * This page is /admin/, behind the sign-in. Until December 2026 the widgets
  * were a separate page at /admin/dashboard/, which now redirects here.
@@ -341,11 +287,11 @@ function festivalsWidget(markets) {
 
 function seasonWidget(items, month, monthName, hashTarget, label) {
   const inSeason = items.filter((p) => isInSeasonForMonth(p, month));
-  const shown = inSeason.slice(0, 14);
+  const shown = inSeason.slice(0, 9);
   const body = inSeason.length
     ? '<div class="produce-list">' + shown.map((p) => '<span class="produce-chip">' + p.icon + ' ' + escapeHtml(p.name) + '</span>').join('') + (inSeason.length > shown.length ? '<span class="produce-chip">+' + (inSeason.length - shown.length) + ' more</span>' : '') + '</div>'
     : '<p class="widget-muted">Nothing listed for ' + monthName + '.</p>';
-  return widget(label, monthName, body, '<a href="/recipes/#' + hashTarget + '">See the full calendar</a>');
+  return widget(label, monthName, body, '<a href="/admin/' + hashTarget + '/">See the full calendar</a>');
 }
 
 function storageWidget(storage) {
@@ -537,7 +483,7 @@ function shoppingWidget(items) {
   if (!items) return widget('Shopping list', null, '<p class="widget-muted">Could not load the shopping list.</p>', foot);
   const toBuy = items.filter(i => !i.done);
   if (!toBuy.length) return widget('Shopping list', 'Nothing to buy', '<p class="widget-muted">The list is empty.</p>', foot);
-  const shown = toBuy.slice(0, 12);
+  const shown = toBuy.slice(0, 10);
   const body = '<div class="produce-list">'
     + shown.map(i => '<span class="produce-chip">' + escapeHtml(i.name) + (i.qty ? ' <span style="color:var(--mid-grey)">' + escapeHtml(i.qty) + '</span>' : '') + '</span>').join('')
     + (toBuy.length > shown.length ? '<span class="produce-chip">+' + (toBuy.length - shown.length) + ' more</span>' : '')
@@ -581,42 +527,28 @@ async function renderAdmin() {
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const getJson = (u) => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
 
-getJson('/admin/api/contact').then(d => {
-  if (!Array.isArray(d)) return;
-  document.getElementById('msgStat').textContent = d.length
-    ? plural(d.length, 'message') + ' · latest ' + new Date(d[0].createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-    : 'No messages yet.';
-});
-getJson('/api/gallery').then(d => {
-  if (!d || !Array.isArray(d.added)) return;
-  const bits = [];
-  if (d.added.length) bits.push(plural(d.added.length, 'photo') + ' uploaded here');
-  if (d.removed.length) bits.push(d.removed.length + ' removed');
-  document.getElementById('photoStat').textContent = bits.join(' · ');
-});
+document.getElementById('today').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+document.getElementById('dir').innerHTML = ADMIN_MENU.map(m => '<section><h3>' + m.label + '</h3>'
+  + m.items.map(([href, label]) => '<a href="' + href + '">' + label + '<span data-stat="' + href + '"></span></a>').join('') + '</section>').join('');
+
+/* A short live note beside a page's name, wherever it is listed. */
+function stat(href, text) { document.querySelectorAll('[data-stat="' + href + '"]').forEach(el => { el.textContent = text; }); }
+
+getJson('/admin/api/contact').then(d => { if (Array.isArray(d) && d.length) stat('/admin/messages/', plural(d.length, 'message')); });
 getJson('/admin/api/shopping').then(d => {
   if (!Array.isArray(d)) return;
   const n = d.filter(i => !i.done).length;
-  document.getElementById('shopStat').textContent = n ? plural(n, 'thing') + ' to buy' : 'Nothing on the list.';
+  stat('/admin/shopping/', n ? n + ' to buy' : 'Nothing to buy');
 });
 getJson('/admin/api/cleaning').then(d => {
   if (!d || !Array.isArray(d.tasks)) return;
-  const done = d.tasks.filter(t => t.doneOn).length;
-  document.getElementById('cleanStat').textContent = !d.tasks.length ? 'No jobs on the list.'
-    : done === d.tasks.length ? 'All done.' : done + ' of ' + d.tasks.length + ' done';
+  const left = d.tasks.filter(t => !t.doneOn).length;
+  stat('/admin/cleaning/', !d.tasks.length ? 'No jobs yet' : left ? left + ' to do' : 'All done');
 });
 getJson('/admin/api/trips').then(d => {
-  if (!d || !Array.isArray(d.trips)) return;
-  const t = d.trips[0];
-  document.getElementById('tripStat').textContent = !t ? 'No trips yet.'
-    : t.title + (t.total ? ' · ' + t.done + ' of ' + t.total + ' done' : '') + (d.trips.length > 1 ? ' · +' + (d.trips.length - 1) + ' more' : '');
+  if (d && Array.isArray(d.trips) && d.trips.length) stat('/admin/trips/', plural(d.trips.length, 'trip'));
 });
-getJson('/admin/api/storage-rooms').then(d => {
-  if (Array.isArray(d)) document.getElementById('roomStat').textContent = d.length ? plural(d.length, 'room') : 'No rooms yet.';
-});
-getJson('/api/recipes').then(d => {
-  if (Array.isArray(d) && d.length) document.getElementById('recipeStat').textContent = plural(d.length, 'recipe') + ' added or edited on the site';
-});
+getJson('/admin/api/storage-rooms').then(d => { if (Array.isArray(d) && d.length) stat('/admin/storage/', plural(d.length, 'room')); });
 </script>
 </body>
 </html>

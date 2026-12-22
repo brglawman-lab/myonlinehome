@@ -1,4 +1,4 @@
-/* The house bar — one list shared by /recipes/bar-stock/ (what's in) and the
+/* The house bar — one list shared by /admin/bar-stock/ (what's in) and the
  * guest menu at /recipes/cocktail-menu/ (what can be made tonight).
  *
  * STOCK: the checklist. Item ids are what /api/bar-stock stores, so don't

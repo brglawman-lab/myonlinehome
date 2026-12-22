@@ -1,28 +1,20 @@
 /* Recipe book navigation — the row of big buttons under the header on
  * /recipes/ and its sub-pages.
  *
- * Only Recipes, Drinks, Cocktail Menu and Meal Builder are listed. In December
- * 2026 the links to Bar Stock, Winter Solstice, Seasonal, Foraging, Inspiration,
- * Food Storage and the Jodie page moved to the "Food" cards on the Dashboard
- * (public/admin/index.html). Those pages kept their addresses and still show
- * this menu, with no button highlighted.
- *
- * Items marked `signedIn: true` live under /admin/ and are only drawn for a browser
- * that is signed in: on any /admin/ page that is certain; elsewhere the last
- * known answer (localStorage) is used for first paint and /api/session then
- * confirms or corrects it. Showing one by mistake is harmless — the link just
- * asks for the sign-in.
+ * Only Recipes, Drinks, Cocktail Menu and Meal Builder are listed. Everything
+ * else about food is signed in only and is reached from the Dashboard's menus
+ * (public/admin/nav.js). There is deliberately no link to the Dashboard here:
+ * the way in is the home page. On /admin/ pages this menu isn't drawn.
  *
  * Every page loads this one file, so the buttons are the same everywhere:
  * add or rename a destination here, not in the pages.
  *
- * Usage: <nav class="recipe-nav" id="recipeNav" data-current="storage"></nav>
+ * Usage: <nav class="recipe-nav" id="recipeNav" data-current="combinator"></nav>
  *        <script src="/assets/recipe-nav.js"></script>
  * The script must come straight after the <nav> so the buttons are drawn
  * before first paint. The colours come from each page's own CSS variables.
  *
- * Recipes and Drinks are tabs inside /recipes/ (so are Seasonal and Foraging,
- * reached at /recipes/#seasonal and #foraging). On /recipes/ itself a click
+ * Recipes and Drinks are tabs inside /recipes/. On /recipes/ itself a click
  * calls the page's switchToPage() instead of reloading. */
 (function () {
   const svg = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
@@ -35,13 +27,11 @@
       icon: svg('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/>') },
     { id: 'combinator', label: 'Meal Builder', href: '/recipes/combinator/',
       icon: svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>') },
-    { id: 'dashboard',  label: 'Dashboard',    href: '/admin/', signedIn: true,
-      icon: svg('<rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/>') },
   ];
 
   const css = `
   .recipe-nav { background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 2rem; }
-  .recipe-nav-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(var(--nav-cols, ${ITEMS.length}), minmax(0, 1fr)); gap: 10px; }
+  .recipe-nav-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(${ITEMS.length}, minmax(0, 1fr)); gap: 10px; }
   .recipe-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 84px; padding: 12px 6px; text-align: center; text-decoration: none; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-lg); font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 500; line-height: 1.2; transition: background 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s; }
   .recipe-nav a svg { width: 26px; height: 26px; color: var(--accent); flex-shrink: 0; }
   .recipe-nav a:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(20,16,12,0.08); border-color: var(--accent); }
@@ -50,7 +40,7 @@
   .recipe-nav a.active svg { color: #fff; }
   @media (max-width: 720px) {
     .recipe-nav { padding: 10px 1rem; }
-    .recipe-nav-inner { grid-template-columns: repeat(var(--nav-cols-phone, 3), minmax(0, 1fr)); gap: 6px; }
+    .recipe-nav-inner { gap: 6px; }
     .recipe-nav a { min-height: 68px; padding: 8px 4px; font-size: 12px; gap: 5px; }
     .recipe-nav a svg { width: 22px; height: 22px; }
   }
@@ -64,19 +54,6 @@
   if (!nav) return;
   nav.setAttribute('aria-label', 'Recipe book');
 
-  const HINT = 'mohome.signedIn.v1';
-  const onAdmin = /^\/admin(\/|$)/.test(location.pathname);
-  let hint = false;
-  try { hint = localStorage.getItem(HINT) === '1'; } catch (e) {}
-
-  function draw(signedIn) {
-    const items = ITEMS.filter(it => signedIn || !it.signedIn);
-    nav.innerHTML = '<div class="recipe-nav-inner" style="--nav-cols:' + items.length + ';--nav-cols-phone:' + (items.length === 4 ? 4 : 3) + '">' + items.map(it =>
-      '<a href="' + it.href + '" data-id="' + it.id + '"' + (it.tab ? ' data-tab="1"' : '') + '>' + it.icon + '<span>' + it.label + '</span></a>'
-    ).join('') + '</div>';
-    setCurrent(nav.dataset.current);
-  }
-
   function setCurrent(id) {
     nav.querySelectorAll('a').forEach(a => {
       const on = a.dataset.id === id;
@@ -84,25 +61,13 @@
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
-  let shown = onAdmin || hint;
-  draw(shown);
   window.setRecipeNavCurrent = setCurrent;
+  if (/^\/admin(\/|$)/.test(location.pathname)) { nav.hidden = true; return; }
 
-  if (!onAdmin) {
-    fetch('/api/session', { cache: 'no-store' })
-      .then(r => r.ok ? r.json() : null)
-      .then(s => {
-        const yes = Boolean(s && s.signedIn);
-        try { if (yes) localStorage.setItem(HINT, '1'); else localStorage.removeItem(HINT); } catch (e) {}
-        if (yes !== shown) {
-          const current = nav.querySelector('a.active');
-          shown = yes;
-          draw(yes);
-          if (current) setCurrent(current.dataset.id);
-        }
-      })
-      .catch(() => {});
-  }
+  nav.innerHTML = '<div class="recipe-nav-inner">' + ITEMS.map(it =>
+    '<a href="' + it.href + '" data-id="' + it.id + '"' + (it.tab ? ' data-tab="1"' : '') + '>' + it.icon + '<span>' + it.label + '</span></a>'
+  ).join('') + '</div>';
+  setCurrent(nav.dataset.current);
 
   // On /recipes/ the tab buttons switch in place rather than reloading.
   nav.addEventListener('click', (e) => {
