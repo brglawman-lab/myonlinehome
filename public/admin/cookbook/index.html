@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>The Cookbook — My Online Home</title>
-<meta name="description" content="Ben Lawman's recipe book as a cookbook you can flick through — chapters, photographs, notes and an index.">
+<meta name="description" content="A cookbook you can flick through — chapters, photographs, notes and an index.">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -339,18 +339,18 @@
 const BOOK = {
   title: 'Cooked at Home',
   subtitle: 'Big flavours, no fuss, and enough for two or three',
-  author: 'Ben Lawman',
+  author: 'Wilf Harker',
   // A photo of the cook for the "About the cook" page. Leave null for the monogram.
   cookPhoto: null,
   // The cover's round photo. null = use the first recipe that has one.
   coverPhoto: '/recipes/photos/crispy-tofu-khao-soi-1.jpg',
   intro: [
     'Food should taste of something. Lime squeezed over at the last second. Chilli that creeps up on you. Meat left alone in a hot pan until it has a crust worth fighting over. That is what this book is about.',
-    'It began as a list of things that had worked and were worth doing again. The list became a website, and the website became this. Nearly everything here was made the same way: cooked once, talked through with Claude, taken apart, and cooked again until it was right.',
+    'It began as a list of things that had worked and were worth doing again. The list became a website, and the website became this. Nearly everything here was made the same way: cooked once, picked apart, and cooked again until it was right.',
     'Some of it is borrowed, and says so. There is a burger from Thomas Straker, carnitas after Thomasina Miers, arepas from Felicity Cloake, and a lemon drizzle from Mary Berry that nobody in their right mind would change. Where a dish has a home, I have tried to say where, and to give it its proper name. Khao soi belongs to Chiang Mai. Carnitas belong to Michoacán. You can cook them in Leeds, but it is good manners to know.',
     'Most of it feeds two or three. Very little of it is difficult. Read the note at the end of each recipe, because that is usually where the thing that matters is hiding. Then put the book down, get the pan hot, and trust your nose.',
   ],
-  about: 'Ben cooks at home in Leeds, shops at the farmers’ markets when he can, and grows his own herbs. The rest of the time he is outdoors with a camera, somewhere between the coast and the nearest reedbed. The wildlife photographs in this book are his.',
+  about: 'Wilf cooks at home in Leeds, shops at the farmers’ markets when he can, and grows his own herbs. The rest of the time he is outdoors with a camera, somewhere between the coast and the nearest reedbed. The wildlife photographs in this book are his.',
   beforeYouStart: [
     ['Salt', 'Fine salt for cooking, flakes for finishing. Season as you go and taste every time. Stock, cheese, capers and curry paste all bring their own, so hold back until they are in.'],
     ['Heat', 'Get the pan properly hot, then leave the food alone. Colour is flavour. If something sticks, it is usually not ready to be turned.'],
@@ -730,7 +730,7 @@ function typeset(data) {
   newPage('endpaper', { folio: false, label: 'Endpaper', inner: '' });
   newPage('title-page', { folio: false, label: 'Title page', inner:
     '<div class="center-col"><h1>' + esc(BOOK.title) + '</h1><div class="sub">' + esc(BOOK.subtitle) + '</div><div class="by">' + esc(BOOK.author) + '</div>'
-    + '<div class="imprint">' + total + ' recipes · typeset ' + new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' from myonlinehome.co.uk</div></div>' });
+    + '<div class="imprint">' + total + ' recipes · ' + new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</div></div>' });
 
   // Contents — page numbers are filled in once everything is set.
   const chapterList = BOOK.chapters.filter(ch => ch.interlude || chapterRecipes(data, ch).length || ch.cocktails && data.drinks.length);

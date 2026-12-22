@@ -1,5 +1,8 @@
 # The Cookbook — ways to make it better
 
+**Author:** the book is published under the pen name Wilf Harker. Nothing on its
+pages, or in its page source, should name Ben or mention AI or Claude.
+
 `/admin/cookbook/` (sign-in only until it's ready to show) is built live from the recipe book, so it improves on its own as
 recipes and photos are added. These are the things that need Ben (or a
 decision from him) rather than more code. Roughly in order of how much
