@@ -79,16 +79,6 @@
   .section-header h2 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 400; color: var(--text); }
   .section-count { font-size: 12px; color: var(--text-faint); letter-spacing: 0.04em; }
   .recipe-list { display: flex; flex-direction: column; }
-  .row-photo { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; display: block; background: var(--surface2); }
-  /* The dishes with photographs, along the top of the unfiltered list. */
-  .strip { margin-bottom: 2.4rem; }
-  .strip-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: rgba(0,0,0,.22) transparent; }
-  .strip-row a { flex: 0 0 190px; scroll-snap-align: start; color: var(--text); text-decoration: none; }
-  .strip-row img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-lg); display: block; background: var(--surface2); }
-  .strip-row b { display: block; margin-top: 8px; font-weight: 500; font-size: 14.5px; line-height: 1.3; }
-  .strip-row a:hover b { color: var(--accent); }
-  @media (max-width: 720px) { .strip-row { margin-right: -1rem; padding-right: 1rem; } .strip-row a { flex-basis: 150px; } }
-  @media print { .strip { display: none; } }
   .recipe-row { border-bottom: 1px solid var(--border); transition: background 0.12s; }
   .recipe-row:hover { background: var(--surface); }
   .recipe-row.expanded { background: var(--surface); }
@@ -988,28 +978,13 @@ function render() {
       : 'Could not load the recipe book — check your connection and refresh.';
     empty.style.display = 'block';
   }
-  else { empty.style.display = 'none'; grid.innerHTML = (filtering ? '' : renderStrip()) + html; }
+  else { empty.style.display = 'none'; grid.innerHTML = html; }
   document.getElementById('countBar').textContent = !recipes.length && seedState === 'loading' ? '' : foodCount + ' recipes · ' + totalShown + ' shown';
   if (!activeSection || !visibleSectionIds.has(activeSection)) { activeSection = visibleSectionIds.values().next().value || null; }
   renderNav(visibleSectionIds);
 }
 
-/* Committed photos have a 480px copy in photos/thumb/ (docs/UPDATING.md).
- * One without falls back to the full photo. */
-function thumbImg(src, cls) {
-  const t = src.replace(/^\/recipes\/photos\/([^/]+)$/, '/recipes/photos/thumb/$1');
-  return '<img' + (cls ? ' class="' + cls + '"' : '') + ' loading="lazy" alt="" src="' + escapeHtml(t) + '" data-full="' + escapeHtml(src) + '" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=\'\'}">';
-}
-function mainPhoto(r) { const p = recipePhotos(r)[0]; return p ? p.src : ''; }
-function renderStrip() {
-  const seen = new Set();
-  const list = recipes.filter(r => { const p = mainPhoto(r); if (!p || r.noRecipe || isDrinkRecipe(r) || seen.has(p)) return false; seen.add(p); return true; });
-  if (list.length < 3) return '';
-  return '<div class="strip"><div class="section-header"><h2>Start here</h2></div><div class="strip-row">'
-    + list.map(r => '<a href="#recipe-' + encodeURIComponent(r.id) + '" onclick="event.preventDefault();openDetail(\'' + r.id + '\')">' + thumbImg(mainPhoto(r)) + '<b>' + escapeHtml(r.title) + '</b></a>').join('') + '</div></div>';
-}
 function renderRow(r) {
-  const rowPhoto = mainPhoto(r);
   const meta = buildMeta(r);
   const isExpanded = expanded.has(r.id);
   const noRecipe = !!r.noRecipe;
@@ -1041,7 +1016,7 @@ function renderRow(r) {
     + (desc ? '<div class="recipe-desc">' + desc + '</div>' : '')
     + '</div>'
     + '<div class="recipe-meta">' + meta + '</div>'
-    + '<div class="row-actions">' + (rowPhoto ? thumbImg(rowPhoto, 'row-photo') : '')
+    + '<div class="row-actions">'
     + '<button class="icon-btn" title="View full recipe" onclick="event.stopPropagation();openDetail(\'' + r.id + '\')" aria-label="View full recipe">' + openSvg + '</button>'
     + '<button class="icon-btn owner-only" title="Edit recipe" onclick="event.stopPropagation();openAddModal(\'' + r.id + '\')" aria-label="Edit recipe">' + editSvg + '</button>'
     + (isPendingDelete

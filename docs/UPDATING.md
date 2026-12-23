@@ -189,11 +189,12 @@ New recipes are unaffected. This only bites on ones already touched.
 
 ## Photos: the small copies
 
-Lists load small copies, so a page of photos stays quick.
+Pages that show several photos load small copies, so they stay quick. The recipe
+list itself shows no photos; the recipe links on `/markets/` use the small copies.
 
 - **Recipe photos.** For each `public/recipes/photos/<name>.jpg`, save a copy 480px
-  wide (JPEG, quality about 78) as `public/recipes/photos/thumb/<name>.jpg`. If it
-  is missing the page falls back to the full photo, so nothing breaks.
+  wide (JPEG, quality about 78) as `public/recipes/photos/thumb/<name>.jpg`. The
+  `/markets/` page names these files directly, so do not delete them.
 - **Gallery photos.** For each `public/gallery/photos/<name>.jpg`, save a copy 1200px
   wide (900px for a portrait) as `public/gallery/photos/small/<name>.jpg`. A missing
   one falls back to the full photo.

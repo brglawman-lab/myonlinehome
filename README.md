@@ -179,8 +179,8 @@ book supports `#recipe-<id>` and `#drinks` in its URL
 so other pages can link straight to a recipe or tab.
 
 Recipes can carry several photos: `photos: [{src, caption}]`, the first being
-the main photo used as the thumbnail in the list, on the dashboard and in the
-cookbook. Photo files are committed under `public/recipes/photos/` (about
+the main photo. The recipe list shows no photos; they appear when a recipe is
+opened, and in the cookbook. Photo files are committed under `public/recipes/photos/` (about
 1600px on the long edge, JPEG ~82). In the database they are stored as a JSON
 array in the existing `image` column, so no migration was needed; a database
 row with no photos of its own keeps the photos listed in the file.
