@@ -42,8 +42,8 @@ import { shareRecipe } from "./recipe-share.js";
 const MOVED = {
   "/private": "/admin/",
   "/private/messages": "/admin/messages/",
-  "/private/cookbook": "/cookbook/",
-  "/admin/cookbook": "/cookbook/",          // public since December 2026
+  "/private/cookbook": "/admin/cookbook/",
+  "/cookbook": "/admin/cookbook/",         // public for a few hours in December 2026; signed in only
   "/private/sitemap": "/admin/sitemap/",
   "/recipes/benicity": "/admin/benicity/", // moved behind the sign-in, October 2026
   "/dashboard": "/admin/",                 // moved behind the sign-in, November 2026; merged into /admin/, December 2026

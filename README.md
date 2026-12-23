@@ -31,7 +31,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. A launchpad: one button per page, with a live note where there is one (things to buy, next bin, what's in season). Bin day opens a panel on the page. Buttons and the menu bar both come from `MENU` in `public/admin/nav.js`, which leaves out anything the public pages already link to. The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
 | `/privacy/` | Privacy notice. Update it if the site starts collecting anything new or loads a new third-party service | authored here |
 | `/admin/trips/` | Trip planning — checklists for trips away. `/admin/trips/` lists them; `/admin/trips/?t=<trip>` opens one: sections, to-dos (tick, note, "Who?") and reference notes. Everything is in D1 (`trip_items`); no trip's details are in this repository. Behind the sign-in | authored here |
-| `/cookbook/` | The Cookbook — the recipe book typeset as a page-turning book, built live from `/recipes/`. Public, linked from the Dashboard | authored here |
+| `/admin/cookbook/` | The Cookbook — the recipe book typeset as a page-turning book, built live from `/recipes/`. Signed in only, reached from the Dashboard | authored here |
 | `/admin/benicity/` | Benicity Cloake — the testing kitchen: each dish researched (how other cooks do it), then a recipe builder with effort presets; "Add to the recipe book" writes the chosen version to the database. Behind the sign-in; it was public at `/recipes/benicity/` until October 2026, which now redirects here. Add a dish by appending to `DISHES` | authored here |
 | `/recipes/` | Recipe Book — 65+ recipes, with photos in `public/recipes/photos/`. The row of big buttons under the header on it and its sub-pages comes from `public/assets/recipe-nav.js` — change destinations there, not in the pages | from `Desktop\Claude\Chef Claude` (canonical copy) |
 | `/recipes/r/<id>` | Shareable link to one recipe, handed out by the recipe's **Share link** button. Link-preview crawlers (WhatsApp, iMessage, Slack…) get a page with the recipe's title, description and main photo as Open Graph tags; everyone else is redirected to `/recipes/#recipe-<id>`. Unknown or deleted recipes go to `/recipes/`. `src/recipe-share.js`; listed in `run_worker_first` | authored here |
@@ -156,8 +156,8 @@ site. It follows the same offline-first pattern as the recipes.
 
 The home page (`/`) is deliberately just a few words: Food goes straight to the
 recipe book and Photos straight to the gallery. (A fuller version was tried in
-December 2026 and undone.) The Cookbook and UK Food Markets are public but
-linked from the Dashboard. The footer's Dashboard link goes to `/admin/`, and is the only public link to it. The recipe nav lists
+December 2026 and undone.) UK Food Markets is public but linked only from
+the Dashboard; the Cookbook is signed in only. The footer's Dashboard link goes to `/admin/`, and is the only public link to it. The recipe nav lists
 Recipes, Drinks, Cocktail Menu and Meal Builder and nothing else. The other food
 pages are signed in only: Jodie, Inspiration, Seasonal, Foraging, Food Storage
 and Bar Stock are under `/admin/`, and old addresses redirect there. Winter
@@ -165,7 +165,7 @@ Solstice stays public because it is sent to guests. Seasonal and Foraging are
 still tabs of `public/recipes/index.html`: the Worker serves that page at
 `/admin/seasonal/` and `/admin/foraging/`, so their data is in its public source.
 
-Every `/admin/` page starts with the menu bar from
+Every `/admin/` page except the Cookbook starts with the menu bar from
 `public/admin/nav.js`. Its `MENU` list also draws the Dashboard's buttons,
 so a new page is added there once (and to `/admin/sitemap/`).
 The Dashboard's live notes are
@@ -247,7 +247,7 @@ shown) to `/admin/api/shopping/add`, which folds duplicates together. The
 tables are created on first use. `/assets/shopping.webmanifest` lets the page
 be added to a phone's home screen, with an "Add by voice" shortcut.
 
-The Cookbook (`/cookbook/`) reads the same recipes, drinks, seasonal and
+The Cookbook (`/admin/cookbook/`) reads the same recipes, drinks, seasonal and
 foraging lists (and gallery photographs for the interludes) and typesets them
 into pages: cover, contents, introduction, chapter openers, recipe pages,
 interludes and an index. The words that only exist in the book — intro,

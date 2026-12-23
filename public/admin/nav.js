@@ -1,4 +1,5 @@
-/* The menu bar on every /admin/ page: menus that open on a tap, plus the Dashboard link.
+/* The menu bar on every /admin/ page (except the Cookbook, which fills the
+ * screen): menus that open on a tap, plus the Dashboard link.
  *
  * MENU is the one list of what is where: the Dashboard (public/admin/index.html)
  * draws its buttons from it too. Each entry is [address, name, short note, icon].
@@ -11,7 +12,7 @@
 (function () {
   const MENU = window.ADMIN_MENU = [
     { id: 'food', label: 'Food', items: [
-      ['/cookbook/', 'The Cookbook', 'Open the book', '<path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z"/><path d="M12 6.5v13"/>'],
+      ['/admin/cookbook/', 'The Cookbook', 'Open the book', '<path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z"/><path d="M12 6.5v13"/>'],
       ['/admin/jodie/', 'What does Jodie want?', 'Pick a mood', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/>'],
       ['/admin/benicity/', 'Benicity Cloake', 'The testing kitchen', '<path d="M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M3 11h18"/><path d="M9 4v3M12 3v4M15 4v3"/>'],
       ['/admin/inspiration/', 'Inspiration', 'New recipes online', '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/>'],
