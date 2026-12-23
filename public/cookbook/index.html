@@ -2,10 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>The Cookbook — My Online Home</title>
-<meta name="description" content="A cookbook you can flick through — chapters, photographs, notes and an index.">
+<title>Cooked at Home, by Wolfe Harker — My Online Home</title>
+<meta name="description" content="A cookbook to flick through: khao soi, carnitas, sticky pork belly, flatbreads and plenty more, with photographs, notes and an index.">
+<link rel="canonical" href="https://myonlinehome.co.uk/cookbook/">
+<meta property="og:type" content="book">
+<meta property="og:site_name" content="My Online Home">
+<meta property="og:title" content="Cooked at Home, by Wolfe Harker">
+<meta property="og:description" content="A cookbook to flick through: khao soi, carnitas, sticky pork belly, flatbreads and plenty more, with photographs, notes and an index.">
+<meta property="og:url" content="https://myonlinehome.co.uk/cookbook/">
+<meta property="og:image" content="https://myonlinehome.co.uk/assets/og/cookbook.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -196,6 +205,8 @@
   .back-cover { justify-content: flex-end; padding: 40px; }
   .back-cover .blurb { font: 800 27px/1.12 var(--sans); letter-spacing: -0.025em; text-wrap: balance; }
   .back-cover .author { margin-top: 34px; }
+  .hint .touch { display: none; }
+  @media (hover: none) and (pointer: coarse) { .hint .fine { display: none; } .hint .touch { display: inline; } }
   .endpaper { background: #c8321f; }
 
   /* title / front matter */
@@ -303,7 +314,7 @@
 
 <div class="topbar">
   <div class="grp">
-    <a class="chip" href="/admin/">&#8592; Dashboard</a>
+    <a class="chip" href="/">&#8592; Home</a>
     <a class="chip" href="/recipes/">Recipes</a>
   </div>
   <div class="where" id="where"></div>
@@ -315,7 +326,7 @@
 
 <div id="stage"><div id="clip"><div id="book"><div class="shifter" id="shifter"></div></div></div></div>
 <div id="loading">Opening the book…</div>
-<div class="hint" id="hint">Click the page edges, swipe, or use the arrow keys to turn the pages</div>
+<div class="hint" id="hint"><span class="fine">Click the page edges, swipe, or use the arrow keys to turn the pages</span><span class="touch">Swipe to turn the pages</span></div>
 
 <div class="bottombar">
   <button class="navbtn" id="prevBtn" aria-label="Previous page" onclick="Book.prev()"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg></button>
@@ -329,7 +340,7 @@
 
 <div id="measure"></div>
 
-<script src="/admin/cookbook/headnotes.js"></script>
+<script src="/cookbook/headnotes.js"></script>
 <script>
 /* ===========================================================================
  * Content that only exists in the cookbook — the words around the recipes.
@@ -728,7 +739,7 @@ function typeset(data) {
   newPage('cover', { folio: false, label: 'Cover', anchor: 'cover', inner:
     (coverSrc ? '<div class="cv-photo"><img src="' + esc(coverSrc) + '" alt=""></div>' : '')
     + '<div class="cv-text"><h1>' + esc(BOOK.title) + '</h1><div class="sub">' + esc(BOOK.subtitle) + '</div><div class="author">' + esc(BOOK.author) + '</div></div>' });
-  newPage('endpaper', { folio: false, label: 'Endpaper', inner: '' });
+  if (MODE === 'spread') newPage('endpaper', { folio: false, label: 'Endpaper', inner: '' });
   newPage('title-page', { folio: false, label: 'Title page', inner:
     '<div class="center-col"><h1>' + esc(BOOK.title) + '</h1><div class="sub">' + esc(BOOK.subtitle) + '</div><div class="by">' + esc(BOOK.author) + '</div>'
     + '<div class="imprint">' + total + ' recipes · ' + new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</div></div>' });
@@ -824,7 +835,7 @@ function typeset(data) {
   // Back endpaper and cover: the endpaper on the front of the last leaf,
   // the back cover on its back.
   if (MODE === 'spread' && nextIndex() % 2 === 1) newPage('', { folio: false, label: 'Notes', inner: '' });
-  newPage('endpaper', { folio: false, label: 'Endpaper', inner: '' });
+  if (MODE === 'spread') newPage('endpaper', { folio: false, label: 'Endpaper', inner: '' });
   newPage('cover back-cover', { folio: false, label: 'Back cover', inner:
     '<p class="blurb">' + total + ' recipes. Hot pans, sharp limes, slow pork and good butter. Everything in here has earned its place at the table.</p>'
     + '<div class="author">myonlinehome.co.uk</div>' });
