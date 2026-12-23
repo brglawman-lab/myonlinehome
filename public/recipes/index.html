@@ -142,6 +142,8 @@
   .steps li { counter-increment: steps; padding: 8px 0 8px 2.25rem; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.65; position: relative; }
   .steps li:last-child { border-bottom: none; }
   .steps li::before { content: counter(steps); position: absolute; left: 0; top: 10px; font-size: 11px; font-weight: 500; color: var(--text-faint); width: 1.5rem; font-family: 'DM Sans', sans-serif; }
+  .hidden-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .hidden-link:hover, .hidden-link:focus-visible { color: var(--accent); }
   .notes-box { background: var(--surface2); border-left: 3px solid var(--border-strong); padding: 0.75rem 1rem; font-size: 13px; color: var(--text-muted); line-height: 1.65; border-radius: 0 var(--radius) var(--radius) 0; }
   .storage-box { background: var(--blue-light); border-left: 3px solid var(--blue); padding: 0.75rem 1rem; font-size: 13px; color: var(--text); line-height: 1.65; border-radius: 0 var(--radius) var(--radius) 0; display: flex; flex-direction: column; gap: 6px; }
   .storage-box strong { color: var(--blue); font-weight: 500; }
@@ -1034,6 +1036,20 @@ function toggleExpand(id) {
   if (row) row.classList.toggle('expanded'); else render();
 }
 
+/* Hidden links: a phrase in one recipe's method that opens another page. Keyed
+ * by recipe id here, not stored on the recipe, so saving the recipe through the
+ * site's edit form keeps the link as long as the phrase is still in the text. */
+const HIDDEN_LINKS = {
+  'pinewood-therapy-rhubarb-crumble': { text: 'The garden office door is open.', url: 'https://claude.ai/artifact/XcdNYHqyn1wLkPaMRUfjzx' },
+};
+function stepHtml(r, step) {
+  const html = escapeHtml(step);
+  const link = HIDDEN_LINKS[r.id];
+  if (!link) return html;
+  const text = escapeHtml(link.text);
+  return html.replace(text, () => '<a class="hidden-link" href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener">' + text + '</a>');
+}
+
 function openDetail(id, fromLink) {
   const r = recipes.find(x => x.id === id);
   if (!r) return;
@@ -1054,7 +1070,7 @@ function openDetail(id, fromLink) {
       ? '<div class="scale-row">Servings <button class="scale-btn" id="scaleMinus" onclick="adjustServes(-1)">−</button><span class="scale-value" id="scaleValue">' + formatScaledNumber(scaleBaseServes) + '</span><button class="scale-btn" onclick="adjustServes(1)">+</button></div>'
       : '';
     const ingHtml = (r.ingredients||[]).map(i => '<li><span class="amt">' + escapeHtml(i.amount) + '</span>' + escapeHtml(i.item) + '</li>').join('');
-    const stepsHtml = (r.steps||[]).map(s => '<li>' + escapeHtml(s) + '</li>').join('');
+    const stepsHtml = (r.steps||[]).map(s => '<li>' + stepHtml(r, s) + '</li>').join('');
     const notesHtml = r.notes ? '<p class="section-label">Notes</p><div class="notes-box">' + escapeHtml(r.notes) + '</div>' : '';
     const storageHtml = storageSectionHtml(r);
     const printSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
