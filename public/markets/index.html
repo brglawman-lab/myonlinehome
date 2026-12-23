@@ -108,6 +108,28 @@ header .header-blurb {
     z-index: 2;
     filter: drop-shadow(0 6px 14px rgba(0,0,0,0.18));
 }
+  /* Photo header */
+  header { background: #2a1c14 url('/assets/market-header.jpg') center 45% / cover no-repeat; color: #fff; padding: 5.5rem 1.5rem 2.2rem; }
+  header::before { background: linear-gradient(180deg, rgba(20,14,10,0.25) 0%, rgba(20,14,10,0.45) 45%, rgba(20,14,10,0.85) 100%); }
+  header .site-logo-text { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,0.5); }
+  header .header-blurb { color: #fff; text-transform: none; letter-spacing: 0; margin-top: 0.6rem; }
+
+  /* COOK WHAT YOU BRING HOME */
+  .cook { max-width: 680px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+  .cook-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.9rem; }
+  .cook h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--forest); }
+  .cook-head a { color: #a44a1c; font-size: 0.88rem; }
+  .cook-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .cook-grid a { color: var(--charcoal); text-decoration: none; font-size: 0.88rem; line-height: 1.35; }
+  .cook-grid a:hover { text-decoration: underline; }
+  .cook-grid img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 6px; }
+  @media (max-width: 560px) { .cook-grid { grid-template-columns: 1fr 1fr; } }
+  @media print { .cook { display: none; } }
+
+  .dates-note { font-size: 0.84rem; line-height: 1.5; color: #5d5a54; margin-bottom: 1.2rem; }
+  .dates-note summary { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  .dates-note p { margin-top: 0.5rem; }
+
   /* LOCATION BAR */
   .location-bar {
     background: var(--warm-white);
@@ -652,9 +674,10 @@ transition:background .15s ease,color .15s ease}
 
 <!-- ======= UPCOMING ======= -->
 <div id="tab-upcoming" class="tab-panel active">
-  <div class="data-note">
-    <strong>Data confidence:</strong> Some markets' dates are checked against organisers' own websites. For the rest, dates are worked out from each market's usual pattern (say, "2nd Saturday"), so always tap "Check dates" before travelling.
-  </div>
+  <details class="dates-note">
+    <summary>Check dates with the organiser before you travel</summary>
+    <p>Some markets' dates are checked against the organisers' own websites. The rest are worked out from each market's usual pattern, such as the second Saturday of the month. "Check dates" on any market takes you to the organiser.</p>
+  </details>
   <div id="upcoming-list"></div>
 </div>
 
@@ -702,6 +725,16 @@ transition:background .15s ease,color .15s ease}
 </div>
 
 </div><!-- /content -->
+
+<section class="cook">
+  <div class="cook-head"><h2>Cook what you bring home</h2><a href="/recipes/">All the recipes</a></div>
+  <div class="cook-grid">
+    <a href="/recipes/#recipe-wild-salmon-beetroot-labneh"><img src="/recipes/photos/thumb/wild-salmon-beetroot-labneh-1.jpg" alt="" loading="lazy" width="480" height="480">Wild salmon with beetroot salad and labneh</a>
+    <a href="/recipes/#recipe-baked-camembert-chorizo-tomatoes"><img src="/recipes/photos/thumb/baked-camembert-chorizo-tomatoes-1.jpg" alt="" loading="lazy" width="480" height="480">Baked camembert with chorizo and cherry tomatoes</a>
+    <a href="/recipes/#recipe-marinated-pork-tomahawk-charred-hispi-apple-sage-sauce"><img src="/recipes/photos/thumb/marinated-pork-tomahawk-1.jpg" alt="" loading="lazy" width="480" height="480">Pork tomahawk with charred hispi and apple</a>
+    <a href="/recipes/#recipe-five-spice-roast-pork-belly"><img src="/recipes/photos/thumb/five-spice-roast-pork-belly-2.jpg" alt="" loading="lazy" width="480" height="480">Five-spice roast pork belly</a>
+  </div>
+</section>
 
 
 <script>

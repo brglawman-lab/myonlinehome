@@ -127,6 +127,22 @@
     z-index: 1; color: var(--text-dim); opacity: 0.75;
     animation: bob 2.2s ease-in-out infinite;
   }
+  /* Words in the bottom corner, clear of the bird. */
+  @media (min-width: 721px) {
+    .hero { justify-content: flex-end; align-items: flex-start; text-align: left; padding: 2rem 4rem 4.5rem; }
+    .hero::after { background: linear-gradient(180deg, rgba(6,6,5,0.2) 0%, rgba(6,6,5,0) 30%, rgba(6,6,5,0.15) 55%, rgba(6,6,5,0.9) 100%); }
+    .hero h1 { font-size: clamp(2.8rem, 5.6vw, 5rem); }
+    .hero-role { color: #e4e0d6; font-weight: 400; }
+  }
+  /* On a phone the photo fills the top and the words sit on the dark below it,
+     so nothing covers the bird. */
+  @media (max-width: 720px) {
+    .hero { min-height: 100svh; justify-content: flex-end; text-align: left; align-items: flex-start; padding: 1.5rem 1.25rem 5rem; background: #0b0b0a; }
+    .hero-bg { bottom: 34%; }
+    .hero::after { background: linear-gradient(180deg, rgba(11,11,10,0.3) 0%, rgba(11,11,10,0) 18%, rgba(11,11,10,0) 42%, #0b0b0a 66%); }
+    .hero h1 { font-size: clamp(2.6rem, 12vw, 3.6rem); }
+    .hero-role { color: #d9d5cb; font-weight: 400; letter-spacing: 0.02em; }
+  }
   @keyframes bob { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,8px); } }
 
   /* ---------- filter bar ---------- */
@@ -391,6 +407,17 @@ function setTag(t) { activeTag = t; renderFilterBar(); renderGrid(); }
 
 function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
+/* Photos in /gallery/photos/ have a smaller copy in /gallery/photos/small/ for
+ * the grid; wide tiles on a big screen, and the opened photo, use the full one.
+ * Photos uploaded on the site have no small copy, and a missing one falls back
+ * to the full photo. */
+function tileSrc(p) {
+  const full = escapeHtml(p.src);
+  const m = /^\/gallery\/photos\/([^\/]+\.jpg)$/.exec(p.src || '');
+  if (!m || (p.size === 'wide' && window.innerWidth > 960)) return 'src="' + full + '"';
+  return 'src="/gallery/photos/small/' + escapeHtml(m[1]) + '" data-full="' + full + '" onerror="this.onerror=null;this.src=this.dataset.full"';
+}
+
 function renderGrid() {
   const list = filteredPhotos();
   const grid = document.getElementById('grid');
@@ -401,7 +428,7 @@ function renderGrid() {
   grid.innerHTML = list.map(p => {
     const idx = GALLERY.indexOf(p);
     return '<div class="tile' + (p.size === 'wide' ? ' wide' : '') + '" onclick="openLightbox(' + idx + ')">'
-      + '<img src="' + escapeHtml(p.src) + '" alt="' + escapeHtml(p.title) + (p.species ? ' — ' + escapeHtml(p.species) : '') + '" loading="lazy" data-focus="' + escapeHtml(p.focus || '') + '" onload="placeFocus(this)">'
+      + '<img ' + tileSrc(p) + ' alt="' + escapeHtml(p.title) + (p.species ? ' — ' + escapeHtml(p.species) : '') + '" loading="lazy" data-focus="' + escapeHtml(p.focus || '') + '" onload="placeFocus(this)">'
       + '<div class="tile-veil"></div>'
       + '<div class="tile-caption"><div class="tile-title">' + escapeHtml(p.title) + '</div><div class="tile-species">' + escapeHtml(p.species) + '</div></div>'
       + '</div>';

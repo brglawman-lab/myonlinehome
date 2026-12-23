@@ -194,7 +194,15 @@ Lists and the home page load small copies, so a page of photos stays quick.
 - **Recipe photos.** For each `public/recipes/photos/<name>.jpg`, save a copy 480px
   wide (JPEG, quality about 78) as `public/recipes/photos/thumb/<name>.jpg`. If it
   is missing the page falls back to the full photo, so nothing breaks.
+- **Gallery photos.** For each `public/gallery/photos/<name>.jpg`, save a copy 1200px
+  wide (900px for a portrait) as `public/gallery/photos/small/<name>.jpg`. A missing
+  one falls back to the full photo.
 - **Home page.** The daily photograph comes from `HEROES` in `public/index.html`,
   with 1800px and 1000px copies in `public/assets/home/`.
 - **Link previews.** Each public page names a 1200 × 630 picture in
   `public/assets/og/` (`og:image`). A shared recipe uses its own photo.
+
+## Search engines
+
+`public/sitemap.xml` lists the public pages; add any new one. `public/robots.txt`
+points to it.
