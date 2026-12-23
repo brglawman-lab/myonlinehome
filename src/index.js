@@ -53,6 +53,7 @@ const MOVED = {
   "/recipes/inspiration": "/admin/inspiration/", // these three moved behind the sign-in, December 2026
   "/recipes/storage": "/admin/food-storage/",
   "/recipes/bar-stock": "/admin/bar-stock/",
+  "/gallery/home": "/admin/home-gallery/", // moved behind the sign-in, December 2026
   "/wyfood": "/markets/",                  // WY Farmer's Markets became UK Food Markets, November 2026
   "/wyfood/index.html": "/markets/",
   "/food": "/admin/",                      // the old food dashboard; the page there was a redirect until December 2026

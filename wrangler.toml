@@ -30,7 +30,7 @@ not_found_handling = "404-page"
 # /wyfood and /wyfood/* are listed only so the Worker can redirect the old
 # market guide address to /markets/, /food and /food/* likewise to /admin/,
 # and /photos and /photos/* to /gallery/.
-run_worker_first = ["/admin/*", "/api/*", "/private/*", "/recipes/benicity", "/recipes/benicity/*", "/dashboard", "/dashboard/*", "/recipes/jodie", "/recipes/jodie/*", "/recipes/inspiration", "/recipes/inspiration/*", "/recipes/storage", "/recipes/storage/*", "/recipes/bar-stock", "/recipes/bar-stock/*", "/recipes/r/*", "/wyfood", "/wyfood/*", "/food", "/food/*", "/photos", "/photos/*"]
+run_worker_first = ["/admin/*", "/api/*", "/private/*", "/recipes/benicity", "/recipes/benicity/*", "/dashboard", "/dashboard/*", "/recipes/jodie", "/recipes/jodie/*", "/recipes/inspiration", "/recipes/inspiration/*", "/recipes/storage", "/recipes/storage/*", "/recipes/bar-stock", "/recipes/bar-stock/*", "/recipes/r/*", "/wyfood", "/wyfood/*", "/food", "/food/*", "/photos", "/photos/*", "/gallery/home", "/gallery/home/*"]
 
 # Everything else is served straight from ./public.
 
