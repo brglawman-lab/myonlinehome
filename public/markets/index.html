@@ -1530,12 +1530,12 @@ function haversineMiles(a, b) {
 // The localStorage keys keep their old wyfood: names so a postcode saved on
 // the old /wyfood/ page still applies here (same origin).
 const WEST_YORKS_DISTRICTS = ['Leeds', 'Bradford', 'Wakefield', 'Kirklees', 'Calderdale'];
-// A district, not a full postcode: this file is public, so it must not point
+// The city centre, not a district or postcode: this file is public, so it must not point
 // at anyone's front door.
 const DEFAULT_LOCATION = {
-  label: 'North Leeds (LS16)',
+  label: 'Leeds',
   postcode: '',
-  coords: { lat: 53.87, lng: -1.60 },
+  coords: { lat: 53.797, lng: -1.543 },
   inWestYorks: true
 };
 const LS_KEY = 'wyfood:userLocation:v2';
