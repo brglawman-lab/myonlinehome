@@ -122,28 +122,11 @@ function extractArray(html, marker) {
   try { return (new Function('return ' + html.slice(open, close + 2) + ';'))(); }
   catch (e) { console.warn('Could not parse ' + marker, e); return null; }
 }
-function fmtISODate(d) {
-  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), da = String(d.getDate()).padStart(2, '0');
-  return y + '-' + m + '-' + da;
-}
 function isInSeasonForMonth(p, month) {
   if (p.startMonth <= p.endMonth) return month >= p.startMonth && month <= p.endMonth;
   return month >= p.startMonth || month <= p.endMonth;
 }
-function allDates(market) {
-  const out = [];
-  for (const k in market) { if (/^dates\d{4}$/.test(k) && Array.isArray(market[k])) out.push(...market[k]); }
-  return out;
-}
 /* ---- data loaders ---- */
-async function loadMarkets() {
-  try {
-    const res = await fetch('/markets/', { cache: 'no-cache' });
-    if (!res.ok) return null;
-    const html = await res.text();
-    return extractArray(html, 'const MARKETS = [');
-  } catch (e) { return null; }
-}
 async function loadRecipeData() {
   try {
     const res = await fetch('/recipes/', { cache: 'no-cache' });
@@ -373,15 +356,6 @@ loadRecipeData().then(d => {
   const now = (list) => list.filter(p => isInSeasonForMonth(p, month)).length;
   if (d.seasonal.length) stat('/admin/seasonal/', now(d.seasonal) + ' in season now');
   if (d.foraging.length) stat('/admin/foraging/', now(d.foraging) ? now(d.foraging) + ' to find now' : 'Nothing this month');
-});
-loadMarkets().then(markets => {
-  if (!markets) return;
-  const sat = new Date(), day = sat.getDay();
-  sat.setDate(sat.getDate() + (day === 0 ? -1 : 6 - day));
-  const sun = new Date(sat); sun.setDate(sun.getDate() + 1);
-  const days = [fmtISODate(sat), fmtISODate(sun)];
-  const n = markets.filter(m => allDates(m).some(d => days.includes(d))).length;
-  stat('/markets/', n ? n + ' this weekend' : 'None this weekend');
 });
 </script>
 </body>

@@ -1,8 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recipe Book</title>
-<meta name="description" content="Chef Wolfe's recipe book: everyday dinners, starters, sides, bakes and drinks, plus what's in season and what to forage.">
+<title>Recipe Book — Chef Wolfe</title>
+<meta name="description" content="Everyday dinners, small plates, sides, bakes and drinks from Chef Wolfe.">
+<link rel="canonical" href="https://myonlinehome.co.uk/recipes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Online Home">
+<meta property="og:title" content="Recipe Book — Chef Wolfe">
+<meta property="og:description" content="Everyday dinners, small plates, sides, bakes and drinks from Chef Wolfe.">
+<meta property="og:url" content="https://myonlinehome.co.uk/recipes/">
+<meta property="og:image" content="https://myonlinehome.co.uk/assets/og/recipes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
@@ -25,7 +35,7 @@
   body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 15px; line-height: 1.6; }
   .site-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; position: sticky; top: 0; z-index: 50; }
   .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: var(--header-h); gap: 1.5rem; }
-  .logo { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); white-space: nowrap; flex-shrink: 0; }
+  .logo { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 20px; color: var(--text); white-space: nowrap; flex-shrink: 0; }
   .logo span { color: var(--accent); font-style: italic; }
   .header-controls { display: flex; gap: 10px; align-items: center; flex: 1; max-width: 560px; }
   .search-wrap { flex: 1; position: relative; }
@@ -69,6 +79,16 @@
   .section-header h2 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 400; color: var(--text); }
   .section-count { font-size: 12px; color: var(--text-faint); letter-spacing: 0.04em; }
   .recipe-list { display: flex; flex-direction: column; }
+  .row-photo { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; display: block; background: var(--surface2); }
+  /* The dishes with photographs, along the top of the unfiltered list. */
+  .strip { margin-bottom: 2.4rem; }
+  .strip-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; }
+  .strip-row a { flex: 0 0 190px; scroll-snap-align: start; color: var(--text); text-decoration: none; }
+  .strip-row img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-lg); display: block; background: var(--surface2); }
+  .strip-row b { display: block; margin-top: 8px; font-weight: 500; font-size: 14.5px; line-height: 1.3; }
+  .strip-row a:hover b { color: var(--accent); }
+  @media (max-width: 720px) { .strip-row { margin-right: -1rem; padding-right: 1rem; } .strip-row a { flex-basis: 150px; } }
+  @media print { .strip { display: none; } }
   .recipe-row { border-bottom: 1px solid var(--border); transition: background 0.12s; }
   .recipe-row:hover { background: var(--surface); }
   .recipe-row.expanded { background: var(--surface); }
@@ -214,7 +234,9 @@
     .main { padding: 1.25rem 1rem 3rem; }
     .header-inner { flex-wrap: wrap; height: auto; padding: 0.75rem 0; gap: 8px; }
     .logo { flex: 1; }
-    .header-controls { max-width: 100%; }
+    .header-controls { flex: 1 0 100%; max-width: none; margin-left: -5rem; width: calc(100% + 5rem); }   /* its own row, clear of the Home button above */
+    .section-nav { top: 104px; }
+    .section-block { scroll-margin-top: 160px; }
     .form-row, .form-row.three { grid-template-columns: 1fr; }
     .recipe-head { grid-template-columns: 1fr auto; gap: 8px; padding: 12px 4px; }
     .recipe-head .tag-wrap { display: none; }
@@ -294,7 +316,7 @@ transition:background .15s ease,color .15s ease}
 
 <header class="site-header">
   <div class="header-inner">
-    <div class="logo">Recipe <span>Book</span></div>
+    <h1 class="logo">Recipe <span>Book</span></h1>
     <div class="header-controls">
       <div class="search-wrap">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="6.5" r="5"></circle><path d="M11 11l3 3"></path></svg>
@@ -923,7 +945,7 @@ function render() {
   }
   if (currentPage === 'drinks') {
     const soft = softDrinksShown(q);
-    grid.innerHTML = renderSolsticeSection(q) + renderCocktailSection(q) + renderSoftDrinksSection(soft);
+    grid.innerHTML = renderCocktailSection(q) + renderSoftDrinksSection(soft) + renderSolsticeSection(q);
     empty.style.display = 'none';
     const shown = drinks.filter(d => !isSolstice(d) && spiritMatches(d) && drinkQueryMatches(d, q)).length;
     document.getElementById('countBar').textContent = shown + ' cocktail' + (shown !== 1 ? 's' : '')
@@ -966,13 +988,28 @@ function render() {
       : 'Could not load the recipe book — check your connection and refresh.';
     empty.style.display = 'block';
   }
-  else { empty.style.display = 'none'; grid.innerHTML = html; }
+  else { empty.style.display = 'none'; grid.innerHTML = (filtering ? '' : renderStrip()) + html; }
   document.getElementById('countBar').textContent = !recipes.length && seedState === 'loading' ? '' : foodCount + ' recipes · ' + totalShown + ' shown';
   if (!activeSection || !visibleSectionIds.has(activeSection)) { activeSection = visibleSectionIds.values().next().value || null; }
   renderNav(visibleSectionIds);
 }
 
+/* Committed photos have a 480px copy in photos/thumb/ (docs/UPDATING.md).
+ * One without falls back to the full photo. */
+function thumbImg(src, cls) {
+  const t = src.replace(/^\/recipes\/photos\/([^/]+)$/, '/recipes/photos/thumb/$1');
+  return '<img' + (cls ? ' class="' + cls + '"' : '') + ' loading="lazy" alt="" src="' + escapeHtml(t) + '" data-full="' + escapeHtml(src) + '" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=\'\'}">';
+}
+function mainPhoto(r) { const p = recipePhotos(r)[0]; return p ? p.src : ''; }
+function renderStrip() {
+  const seen = new Set();
+  const list = recipes.filter(r => { const p = mainPhoto(r); if (!p || r.noRecipe || isDrinkRecipe(r) || seen.has(p)) return false; seen.add(p); return true; });
+  if (list.length < 3) return '';
+  return '<div class="strip"><div class="section-header"><h2>Start here</h2></div><div class="strip-row">'
+    + list.map(r => '<a href="#recipe-' + encodeURIComponent(r.id) + '" onclick="event.preventDefault();openDetail(\'' + r.id + '\')">' + thumbImg(mainPhoto(r)) + '<b>' + escapeHtml(r.title) + '</b></a>').join('') + '</div></div>';
+}
 function renderRow(r) {
+  const rowPhoto = mainPhoto(r);
   const meta = buildMeta(r);
   const isExpanded = expanded.has(r.id);
   const noRecipe = !!r.noRecipe;
@@ -1004,7 +1041,7 @@ function renderRow(r) {
     + (desc ? '<div class="recipe-desc">' + desc + '</div>' : '')
     + '</div>'
     + '<div class="recipe-meta">' + meta + '</div>'
-    + '<div class="row-actions">'
+    + '<div class="row-actions">' + (rowPhoto ? thumbImg(rowPhoto, 'row-photo') : '')
     + '<button class="icon-btn" title="View full recipe" onclick="event.stopPropagation();openDetail(\'' + r.id + '\')" aria-label="View full recipe">' + openSvg + '</button>'
     + '<button class="icon-btn owner-only" title="Edit recipe" onclick="event.stopPropagation();openAddModal(\'' + r.id + '\')" aria-label="Edit recipe">' + editSvg + '</button>'
     + (isPendingDelete
@@ -1500,7 +1537,7 @@ const drinks = [
 /* Winter Solstice: the batch cocktails behind the guest menu at
  * /recipes/winter-solstice/ (which shows names and ingredients only). They come
  * from /assets/winter-solstice-drinks.js, are added to `drinks` so the cocktail
- * modal can open them, and are shown in their own section above Cocktails. */
+ * modal can open them, and are shown in their own section below the others. */
 const SOLSTICE_SPIRITS = { cider: ['other'], espresso: ['vodka'], penicillin: ['other'] };
 const SOLSTICE_LABEL = { cider: 'Batch \u00b7 warm', espresso: 'Batch \u00b7 shaken', penicillin: 'Made to order' };
 (function addSolstice() {
@@ -1621,7 +1658,7 @@ function renderCocktailSection(q) {
     + emptyMsg + '</div>';
 }
 
-/* Winter Solstice section: the menu's drinks in menu order, above Cocktails.
+/* Winter Solstice section: the menu's drinks in menu order, last on the page.
  * Follows the spirit filter and the search like the cocktails do. */
 function renderSolsticeSection(q) {
   const list = drinks.filter(d => isSolstice(d) && spiritMatches(d) && drinkQueryMatches(d, q));

@@ -24,7 +24,7 @@ prefix has to be added there or it will just get the 404 page.
 
 | Path | What it is | Source |
 |---|---|---|
-| `/` | Landing page — "Food" (→ `/recipes/`) and "Photos" (→ `/gallery/`); Contact, Privacy and Dashboard (→ `/admin/`, which asks for the sign-in first) in the footer | authored here |
+| `/` | Home page: a daily wildlife photograph with Food, Photos and Markets, then a weekly recipe, what is in season, markets this week and some of the gallery. Contact, Privacy and Dashboard in the footer | authored here |
 | `/contact/` | Contact form. Messages are stored in D1 (`contact_messages`) and read at `/admin/messages/` — no email address is published | authored here |
 | `/admin/sitemap/` | Site map — every page and endpoint grouped by who can reach it, with a link checker. Signed in only (it was public at `/sitemap/` until October 2026). **Add new pages to its list** | authored here |
 | `/signin/` | Sign-in for the owner. A normal username/password form so Chrome's password manager saves it, plus the Credential Management API so Chrome signs straight in next time. Goes to `/admin/` | authored here |
@@ -154,9 +154,9 @@ named rooms (pantry, garage store, …) with logged temperature/humidity
 readings, trend charts per room, and a CSV export for analysis outside the
 site. It follows the same offline-first pattern as the recipes.
 
-The home page (`/`) is deliberately just a few words: Food goes straight
-to the recipe book and Photos straight to the gallery; the footer's Dashboard
-link goes to `/admin/`, and is the only public link to it. The recipe nav lists
+The home page (`/`) leads with Food, Photos and Markets over a wildlife
+photograph that changes daily; below, everything is drawn from the pages' own
+data, and a section that can't load stays hidden. The footer's Dashboard link goes to `/admin/`, and is the only public link to it. The recipe nav lists
 Recipes, Drinks, Cocktail Menu and Meal Builder and nothing else. The other food
 pages are signed in only: Jodie, Inspiration, Seasonal, Foraging, Food Storage
 and Bar Stock are under `/admin/`, and old addresses redirect there. Winter

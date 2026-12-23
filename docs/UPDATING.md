@@ -186,3 +186,15 @@ New recipes are unaffected. This only bites on ones already touched.
 - Do not add a recipe that already exists — check the title first. If a
   `noRecipe: true` placeholder exists, replace it rather than adding a second
   entry.
+
+## Photos: the small copies
+
+Lists and the home page load small copies, so a page of photos stays quick.
+
+- **Recipe photos.** For each `public/recipes/photos/<name>.jpg`, save a copy 480px
+  wide (JPEG, quality about 78) as `public/recipes/photos/thumb/<name>.jpg`. If it
+  is missing the page falls back to the full photo, so nothing breaks.
+- **Home page.** The daily photograph comes from `HEROES` in `public/index.html`,
+  with 1800px and 1000px copies in `public/assets/home/`.
+- **Link previews.** Each public page names a 1200 × 630 picture in
+  `public/assets/og/` (`og:image`). A shared recipe uses its own photo.

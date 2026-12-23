@@ -135,6 +135,8 @@ export async function shareRecipe(request, env, id) {
       imageUrl = null;
     }
   }
+  // A recipe with no photo of its own previews with the recipe book's picture.
+  if (!imageUrl) imageUrl = new URL("/assets/og/recipes.jpg", url).toString();
   const html = previewPage(r, shareUrl, bookUrl, imageUrl);
   return new Response(method === "HEAD" ? null : html, {
     status: 200,

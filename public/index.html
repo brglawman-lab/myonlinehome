@@ -1,80 +1,261 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Online Home</title>
-<meta name="description" content="Recipes and photos.">
+<meta name="description" content="Home cooking, wildlife photographs and a guide to food markets across the UK.">
+<link rel="canonical" href="https://myonlinehome.co.uk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="My Online Home">
+<meta property="og:title" content="My Online Home">
+<meta property="og:description" content="Home cooking, wildlife photographs and a guide to food markets across the UK.">
+<meta property="og:url" content="https://myonlinehome.co.uk/">
+<meta property="og:image" content="https://myonlinehome.co.uk/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --cream: #f5f0e8;
-    --forest: #2d4a3e;
-    --sage: #7a9e8e;
-    --rust: #c4622d;
-    --mid-grey: #7a7a7a;
-    --light-border: rgba(45,74,62,0.15);
-  }
+  :root { --cream: #f5f0e8; --paper: #faf8f4; --forest: #2d4a3e; --sage: #5f8474; --rust: #b9562a; --ink: #2a2a2a; --soft: #66645f; --line: rgba(45,74,62,0.18); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body {
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--cream);
-    color: var(--forest);
-    -webkit-font-smoothing: antialiased;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 2rem 1.5rem;
-  }
+  body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--cream); color: var(--ink); line-height: 1.55; -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-decoration: none; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+  :focus-visible { outline: 3px solid #e0a83c; outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
 
-  .wordmark {
-    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.2em;
-    color: var(--sage); font-weight: 500; margin-bottom: 3rem;
-  }
-  .choices { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
-  .choice {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(3rem, 12vw, 5.5rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    padding: 0.15em 0.3em;
-    border-radius: 10px;
-    transition: color 0.18s ease, transform 0.18s ease;
-  }
-  .choice:hover, .choice:focus-visible { transform: translateY(-2px); outline: none; }
-  .choice.food:hover, .choice.food:focus-visible { color: var(--rust); }
-  .choice.photos:hover, .choice.photos:focus-visible { color: var(--sage); }
+  /* ---------- the photograph, and the three ways in ---------- */
+  .hero { position: relative; min-height: 88vh; min-height: 88svh; display: flex; flex-direction: column; justify-content: flex-end; background: #26302a center / cover; color: #fff; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,20,16,0.88), rgba(14,20,16,0.45) 42%, rgba(14,20,16,0) 72%); }
+  .hero .wrap { position: relative; z-index: 1; width: 100%; padding-top: 45vh; padding-bottom: 2rem; }
+  .hero h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.1; }
+  .hero .what { max-width: 34rem; margin-top: 0.4rem; font-size: 1.05rem; color: rgba(255,255,255,0.9); }
+  .ways { display: flex; flex-wrap: wrap; gap: 0 clamp(1.6rem, 5vw, 3.6rem); margin: 1.1rem 0 1.2rem; }
+  .ways a { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(2.7rem, 10vw, 5.2rem); line-height: 1.18; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; text-decoration-color: rgba(255,255,255,0.35); transition: text-decoration-color .2s; }
+  .ways a:hover { text-decoration-color: #fff; }
+  .credit { font-size: 0.82rem; color: rgba(255,255,255,0.8); }
 
-  footer {
-    margin-top: 4rem;
-    text-align: center; font-size: 0.78rem; color: var(--mid-grey);
-  }
-  footer a { color: var(--forest); border-bottom: 1px solid var(--light-border); }
+  section { padding: clamp(2.8rem, 7vw, 4.8rem) 0 0; }
+  section[hidden] { display: none; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.2rem 1.5rem; margin-bottom: 1.2rem; }
+  .head h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; color: var(--forest); }
+  .more { font-weight: 500; color: var(--rust); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .more:hover { text-decoration-thickness: 2px; }
 
-  @media (max-width: 480px) {
-    .wordmark { margin-bottom: 2rem; }
-    .choices { gap: 0.75rem; }
+  /* ---------- a recipe for this week ---------- */
+  .feature { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--paper); border-radius: 6px; overflow: hidden; }
+  .feature .pic { aspect-ratio: 4 / 3; overflow: hidden; }
+  .feature .txt { padding: clamp(1.4rem, 3.5vw, 2.6rem); align-self: center; }
+  .feature h3 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.12; color: var(--forest); }
+  .feature .meta { margin: 0.6rem 0 0.9rem; font-size: 0.9rem; color: var(--soft); }
+  .feature .go { display: inline-block; margin-top: 1.2rem; }
+  .dishes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem; }
+  .dishes a .pic { aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: #e6dfd1; }
+  .dishes b { display: block; margin-top: 0.55rem; font-weight: 500; line-height: 1.3; }
+  .pic img { transition: transform .5s; }
+  a:hover .pic img, a.pic:hover img { transform: scale(1.03); }
+
+  /* ---------- in season ---------- */
+  .season { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem clamp(1.5rem, 5vw, 4rem); }
+  .produce { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.25rem, 2.6vw, 1.65rem); line-height: 1.5; color: var(--forest); }
+  .season h3 { font-family: 'DM Sans', sans-serif; font-size: 1rem; letter-spacing: 0; margin-bottom: 0.3rem; }
+  .season li { list-style: none; border-top: 1px solid var(--line); }
+  .season li a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; }
+  .season li a:hover b { color: var(--rust); }
+  .season li b { font-weight: 500; }
+  .season li span { color: var(--soft); font-size: 0.88rem; text-align: right; flex-shrink: 0; }
+
+  /* ---------- markets ---------- */
+  .markets { margin-top: clamp(2.8rem, 7vw, 4.8rem); padding: clamp(2.2rem, 5vw, 3.4rem) 0; background: var(--rust); color: #fff; }
+  .markets h2, .markets .more { color: #fff; }
+  .markets li { list-style: none; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1.5rem; padding: 0.8rem 0; border-top: 1px solid rgba(255,255,255,0.35); }
+  .markets li b { font-weight: 700; font-size: 1.08rem; }
+  .markets p { margin-top: 1rem; font-size: 0.92rem; }
+
+  /* ---------- wildlife ---------- */
+  .wild { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 0.6rem; height: clamp(380px, 48vw, 560px); }
+  .wild a { position: relative; overflow: hidden; border-radius: 6px; }
+  .wild a:nth-child(1) { grid-row: span 2; }
+  .wild a:nth-child(2) { grid-column: span 2; }
+  .wild .pic { height: 100%; }
+  .wild span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 0.9rem 0.7rem; font-size: 0.9rem; font-weight: 500; color: #fff; background: linear-gradient(to top, rgba(0,0,0,0.72), transparent); }
+
+  footer { margin-top: clamp(3rem, 8vw, 5rem); padding: 1.6rem 0 2.2rem; border-top: 1px solid var(--line); font-size: 0.92rem; color: var(--soft); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; }
+  footer a { color: var(--forest); padding: 0.35rem 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 1.15rem; }
+    /* On a tall screen the photograph fills the top and the words sit on the dark below it. */
+    .hero { background-color: #0f1512; background-size: auto 76%; background-position-y: top !important; background-repeat: no-repeat; }
+    .hero::after { background: linear-gradient(to top, #0f1512 25%, rgba(15,21,18,0.6) 40%, rgba(15,21,18,0) 58%); }
+    .ways { gap: 0 1.15rem; }
+    .ways a { font-size: min(8.8vw, 3.4rem); }
+    .feature, .season { grid-template-columns: 1fr; }
+    .dishes { grid-template-columns: 1fr 1fr; }
+    .wild { height: auto; grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+    .wild a { aspect-ratio: 1; }
+    .wild a:nth-child(1), .wild a:nth-child(2) { grid-column: span 2; grid-row: auto; aspect-ratio: 3 / 2; }
   }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 
-<p class="wordmark">My Online Home</p>
+<header class="hero" id="hero">
+  <div class="wrap">
+    <h1>My Online Home</h1>
+    <p class="what">Home cooking, wildlife photographs, and a guide to food markets across the UK.</p>
+    <nav class="ways" aria-label="Main">
+      <a href="/recipes/">Food</a>
+      <a href="/gallery/">Photos</a>
+      <a href="/markets/">Markets</a>
+    </nav>
+    <p class="credit" id="credit"></p>
+  </div>
+</header>
 
-<div class="choices">
-  <a class="choice food" href="/recipes/">Food</a>
-  <a class="choice photos" href="/gallery/">Photos</a>
-</div>
+<main>
+  <section id="cook" hidden>
+    <div class="wrap">
+      <div class="head"><h2>Cook this week</h2><a class="more" href="/recipes/">All the recipes</a></div>
+      <div id="cookBody"></div>
+    </div>
+  </section>
+
+  <section id="season" hidden>
+    <div class="wrap">
+      <div class="head"><h2 id="seasonTitle"></h2></div>
+      <div class="season" id="seasonBody"></div>
+    </div>
+  </section>
+
+  <div class="markets" id="markets" hidden>
+    <div class="wrap">
+      <div class="head"><h2 id="marketsTitle"></h2><a class="more" href="/markets/">Find markets near you</a></div>
+      <ul id="marketsList"></ul>
+      <p>These are around Leeds. The guide covers the whole UK. Check with the organiser before you travel.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="head"><h2>Wildlife</h2><a class="more" href="/gallery/">All the photographs</a></div>
+      <div class="wild">
+        <a href="/gallery/"><div class="pic"><img loading="lazy" src="/assets/home/puffin-bempton-daisies-700.jpg" alt="A puffin among sea mayweed" style="object-position:55% 55%"></div><span>Puffin, Bempton Cliffs</span></a>
+        <a href="/gallery/"><div class="pic"><img loading="lazy" src="/assets/home/magnificent-frigatebirds-700.jpg" alt="Two frigatebirds in a mangrove" style="object-position:50% 45%"></div><span>Frigatebirds, Mexico</span></a>
+        <a href="/gallery/"><div class="pic"><img loading="lazy" src="/assets/home/mandarin-drake-700.jpg" alt="A male mandarin duck on grass" style="object-position:45% 52%"></div><span>Mandarin duck</span></a>
+        <a href="/gallery/"><div class="pic"><img loading="lazy" src="/assets/home/gannets-bempton-700.jpg" alt="Two gannets on a clifftop" style="object-position:70% 55%"></div><span>Gannets, Bempton Cliffs</span></a>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer>
-  <a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/admin/">Dashboard</a>
+  <div class="wrap"><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/admin/">Dashboard</a></div>
 </footer>
 
+<script>
+/* The home page. The photograph changes daily and the recipe weekly. Recipes
+ * come from the recipe book's own data, the seasonal list and the markets from
+ * the pages that hold them (fetch the page, lift a named array out of it, as
+ * the Dashboard does). A section that can't load simply stays hidden. */
+const DAY = Math.floor(Date.now() / 86400000);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+
+const HEROES = [
+  ['grey-wagtail', '62% 55%', 'Grey wagtail on a mossy rock, April 2023'],
+  ['kestrel-birch-perch', '41% 40%', 'Kestrel on a young birch, March 2023'],
+  ['reed-bunting-song', '46% 30%', 'Reed bunting singing from a willow, March 2023'],
+  ['yellowhammer', '48% 55%', 'Yellowhammer on bare earth, March 2020'],
+];
+(function hero() {
+  const [name, pos, text] = HEROES[DAY % HEROES.length];
+  const size = Math.max(innerWidth, innerHeight * 0.9) * Math.min(devicePixelRatio || 1, 2) > 1300 ? 1800 : 1000;
+  $('hero').style.backgroundImage = 'url(/assets/home/' + name + '-' + size + '.jpg)';
+  $('hero').style.backgroundPosition = pos;
+  $('credit').textContent = text;
+})();
+
+const photo = (r) => { const p = Array.isArray(r.photos) ? r.photos.find(x => x && x.src) : null; return p ? p.src : r.image || ''; };
+/* A 480px copy of each committed photo is kept in photos/thumb/. */
+const thumb = (src) => src.replace(/^\/recipes\/photos\/([^/]+)$/, '/recipes/photos/thumb/$1');
+const small = (src) => '<img loading="lazy" src="' + esc(thumb(src)) + '" data-full="' + esc(src) + '" onerror="if(this.dataset.full){this.src=this.dataset.full;this.dataset.full=\'\'}" alt="">';
+const link = (r) => '/recipes/#recipe-' + encodeURIComponent(r.id);
+const json = (u) => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+
+async function loadRecipes() {
+  const [seed, db, gone] = await Promise.all([json('/recipes/recipes.json'), json('/api/recipes'), json('/api/recipes/deleted')]);
+  if (!Array.isArray(seed)) return [];
+  const map = new Map(seed.map(r => [r.id, r]));
+  if (Array.isArray(db)) db.forEach(r => map.set(r.id, photo(r) || !map.has(r.id) ? r : Object.assign({}, r, { photos: map.get(r.id).photos })));
+  if (Array.isArray(gone)) gone.forEach(id => map.delete(id));
+  return [...map.values()].filter(r => !r.noRecipe && r.title);
+}
+async function lift(url, marker) {
+  try {
+    const html = await (await fetch(url)).text();
+    const at = html.indexOf(marker), open = at + marker.length - 1, close = html.indexOf('\n];', open);
+    return at < 0 || close < 0 ? [] : (new Function('return ' + html.slice(open, close + 2) + ';'))();
+  } catch (e) { return []; }
+}
+
+const recipesReady = loadRecipes();
+
+recipesReady.then(all => {
+  const seen = new Set();
+  const list = all.filter(r => { const p = photo(r); if (!p || seen.has(p)) return false; seen.add(p); return true; });
+  if (!list.length) return;
+  const at = (n) => list[(Math.floor((DAY + 3) / 7) * 5 + n) % list.length];   // a new set every Monday
+  const f = at(0);
+  const meta = [f.serves && f.serves !== '—' ? 'Serves ' + f.serves : '', f.time && f.time !== '—' ? f.time : ''].filter(Boolean).join(', ');
+  $('cookBody').innerHTML = '<a class="feature" href="' + link(f) + '"><div class="pic"><img src="' + esc(photo(f)) + '" alt=""></div><div class="txt"><h3>' + esc(f.title) + '</h3>'
+    + (meta ? '<p class="meta">' + esc(meta) + '</p>' : '') + '<p>' + esc(f.description || '') + '</p><span class="more go">Get the recipe</span></div></a>'
+    + '<div class="dishes">' + [1, 2, 3, 4].filter(n => n < list.length).map(at).map(r => '<a href="' + link(r) + '"><div class="pic">' + small(photo(r)) + '</div><b>' + esc(r.title) + '</b></a>').join('') + '</div>';
+  $('cook').hidden = false;
+});
+
+(async function season() {
+  const [produce, all] = await Promise.all([lift('/recipes/', 'const SEASONAL_PRODUCE = ['), recipesReady]);
+  const now = new Date(), m = now.getMonth() + 1;
+  const inNow = produce.map(p => Object.assign({}, p, { name: p.name.replace(/ \(.*\)$/, '') })).filter(p => p.startMonth <= p.endMonth ? m >= p.startMonth && m <= p.endMonth : m >= p.startMonth || m <= p.endMonth);
+  if (!inNow.length) return;
+  // Recipes that use something in season, one for each thing where possible.
+  const used = new Set(), picks = [];
+  const start = DAY % inNow.length;
+  for (let i = 0; i < inNow.length && picks.length < 5; i++) {
+    const p = inNow[(start + i) % inNow.length];
+    const words = (p.match || [p.name]).map(w => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'));
+    const r = all.find(r => !used.has(r.id) && words.some(w => w.test(r.title + ' ' + (r.ingredients || []).map(x => x.item).join(' '))));
+    if (r) { used.add(r.id); picks.push([r, p.name]); }
+  }
+  $('seasonTitle').textContent = 'In season in ' + now.toLocaleDateString('en-GB', { month: 'long' });
+  const names = inNow.map((p, i) => i ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name).map(n => n.replace(/^jerusalem|^brussels/, w => w.charAt(0).toUpperCase() + w.slice(1)));
+  $('seasonBody').innerHTML = '<p class="produce">' + esc(names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + '.</p>'
+    + (picks.length ? '<div><h3>Use them in</h3><ul>' + picks.map(([r, n]) => '<li><a href="' + link(r) + '"><b>' + esc(r.title) + '</b><span>' + esc(n) + '</span></a></li>').join('') + '</ul></div>' : '');
+  $('season').hidden = false;
+})();
+
+(async function markets() {
+  const list = await lift('/markets/', 'const MARKETS = [');
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const end = new Date(today); end.setDate(end.getDate() + (7 - today.getDay()) % 7);   // this Sunday
+  const events = [];
+  list.forEach(m => Object.keys(m).filter(k => /^dates\d{4}$/.test(k)).forEach(k => m[k].forEach(d => { if (d >= iso(today)) events.push([d, m]); })));
+  events.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const week = events.filter(e => e[0] <= iso(end));
+  const show = (week.length ? week : events).slice(0, 5);
+  if (!show.length) return;
+  $('marketsTitle').textContent = week.length ? 'Food markets this week' : 'Next food markets';
+  $('marketsList').innerHTML = show.map(([d, m]) => '<li><b>' + esc(m.name) + '</b><span>' + new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (m.times ? ', ' + esc(m.times) : '') + '</span></li>').join('');
+  $('markets').hidden = false;
+})();
+</script>
 </body>
 </html>

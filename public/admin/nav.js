@@ -5,7 +5,7 @@
  * draws its buttons from it too. Each entry is [address, name, short note, icon].
  * Add or rename a page here and both change; then add it to /admin/sitemap/.
  * Leave out anything the public pages already link to (the recipe book, Drinks,
- * Cocktail Menu, Meal Builder, Winter Solstice, the photo gallery).
+ * Cocktail Menu, Meal Builder, Winter Solstice, UK Food Markets, the gallery).
  *
  * Usage: <script src="/admin/nav.js"></script> as the first thing in <body>.
  * It hides each page's own "← Dashboard" link and Sign out, which it replaces. */
@@ -20,7 +20,6 @@
       ['/admin/foraging/', 'Foraging', 'What to pick, and when', '<path d="M4 12a8 5 0 0 1 16 0Z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/>'],
       ['/admin/food-storage/', 'Food Storage', 'How to keep things', '<path d="M4 4h16v4H4z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/>'],
       ['/admin/bar-stock/', 'Bar Stock', 'What\'s in', '<path d="M10 2h4v4l1.5 2.5V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z"/><path d="M8.5 13h7"/>'],
-      ['/markets/', 'UK Food Markets', 'Markets and festivals', '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/>'],
     ] },
     { id: 'household', label: 'Household', items: [
       ['/admin/shopping/', 'Shopping list', 'The shared list', '<path d="M3 4h2l2.4 11h10.2L20 7.5H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>'],
