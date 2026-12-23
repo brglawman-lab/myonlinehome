@@ -3,14 +3,15 @@
  * MENU is the one list of what is where: the Dashboard (public/admin/index.html)
  * draws its buttons from it too. Each entry is [address, name, short note, icon].
  * Add or rename a page here and both change; then add it to /admin/sitemap/.
- * Leave out anything the public pages already link to (the Cookbook, the recipe book, Drinks,
- * Cocktail Menu, Meal Builder, Winter Solstice, UK Food Markets, the gallery).
+ * Leave out anything the public pages already link to (the recipe book, Drinks,
+ * Cocktail Menu, Meal Builder, Winter Solstice, the gallery).
  *
  * Usage: <script src="/admin/nav.js"></script> as the first thing in <body>.
  * It hides each page's own "← Dashboard" link and Sign out, which it replaces. */
 (function () {
   const MENU = window.ADMIN_MENU = [
     { id: 'food', label: 'Food', items: [
+      ['/cookbook/', 'The Cookbook', 'Open the book', '<path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z"/><path d="M12 6.5v13"/>'],
       ['/admin/jodie/', 'What does Jodie want?', 'Pick a mood', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><path d="M12 17h.01"/>'],
       ['/admin/benicity/', 'Benicity Cloake', 'The testing kitchen', '<path d="M5 11h14v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M3 11h18"/><path d="M9 4v3M12 3v4M15 4v3"/>'],
       ['/admin/inspiration/', 'Inspiration', 'New recipes online', '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z"/>'],
@@ -18,6 +19,7 @@
       ['/admin/foraging/', 'Foraging', 'What to pick, and when', '<path d="M4 12a8 5 0 0 1 16 0Z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/>'],
       ['/admin/food-storage/', 'Food Storage', 'How to keep things', '<path d="M4 4h16v4H4z"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M9 12h6"/>'],
       ['/admin/bar-stock/', 'Bar Stock', 'What\'s in', '<path d="M10 2h4v4l1.5 2.5V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V8.5L10 6z"/><path d="M8.5 13h7"/>'],
+      ['/markets/', 'UK Food Markets', 'Markets and festivals', '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/>'],
     ] },
     { id: 'household', label: 'Household', items: [
       ['/admin/shopping/', 'Shopping list', 'The shared list', '<path d="M3 4h2l2.4 11h10.2L20 7.5H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/>'],
