@@ -848,7 +848,7 @@ function renderScaledIngredients() {
   const r = recipes.find(x => x.id === scaleRecipeId);
   if (!r) return;
   const factor = scaleCurrentServes / scaleBaseServes;
-  const ingHtml = (r.ingredients || []).map(i => '<li><span class="amt">' + escapeHtml(scaleAmountString(i.amount, factor)) + '</span>' + recipeRefHtml(r, i.item) + '</li>').join('');
+  const ingHtml = (r.ingredients || []).map(i => '<li><span class="amt">' + escapeHtml(scaleAmountString(i.amount, factor)) + '</span>' + '<span>' + recipeRefHtml(r, i.item) + '</span></li>').join('');
   const list = document.getElementById('ingList');
   if (list) list.innerHTML = ingHtml;
   const valEl = document.getElementById('scaleValue');
@@ -1133,7 +1133,7 @@ function openDetail(id, fromLink) {
     const scaleHtml = scaleBaseServes
       ? '<div class="scale-row">Servings <button class="scale-btn" id="scaleMinus" onclick="adjustServes(-1)">−</button><span class="scale-value" id="scaleValue">' + formatScaledNumber(scaleBaseServes) + '</span><button class="scale-btn" onclick="adjustServes(1)">+</button></div>'
       : '';
-    const ingHtml = (r.ingredients||[]).map(i => '<li><span class="amt">' + escapeHtml(i.amount) + '</span>' + recipeRefHtml(r, i.item) + '</li>').join('');
+    const ingHtml = (r.ingredients||[]).map(i => '<li><span class="amt">' + escapeHtml(i.amount) + '</span>' + '<span>' + recipeRefHtml(r, i.item) + '</span></li>').join('');
     const stepsHtml = (r.steps||[]).map(s => '<li>' + stepHtml(r, s) + '</li>').join('');
     const notesHtml = r.notes ? '<p class="section-label">Notes</p><div class="notes-box">' + recipeRefHtml(r, r.notes) + '</div>' : '';
     const storageHtml = storageSectionHtml(r);
