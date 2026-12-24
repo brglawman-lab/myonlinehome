@@ -108,6 +108,7 @@
   .expand-ingredients li .amt { color: var(--text-muted); min-width: 70px; flex-shrink: 0; }
   .expand-actions { margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
   .text-btn { background: none; border: 1px solid var(--border-strong); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 12.5px; padding: 6px 12px; border-radius: var(--radius); cursor: pointer; transition: background 0.15s; }
+  .recipe-ref { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .text-btn:hover { background: var(--surface2); }
   .expand-empty { font-size: 13px; color: var(--text-muted); font-style: italic; }
   .empty { text-align: center; padding: 4rem 1rem; color: var(--text-muted); }
@@ -847,7 +848,7 @@ function renderScaledIngredients() {
   const r = recipes.find(x => x.id === scaleRecipeId);
   if (!r) return;
   const factor = scaleCurrentServes / scaleBaseServes;
-  const ingHtml = (r.ingredients || []).map(i => '<li><span class="amt">' + escapeHtml(scaleAmountString(i.amount, factor)) + '</span>' + escapeHtml(i.item) + '</li>').join('');
+  const ingHtml = (r.ingredients || []).map(i => '<li><span class="amt">' + escapeHtml(scaleAmountString(i.amount, factor)) + '</span>' + recipeRefHtml(r, i.item) + '</li>').join('');
   const list = document.getElementById('ingList');
   if (list) list.innerHTML = ingHtml;
   const valEl = document.getElementById('scaleValue');
@@ -1058,8 +1059,23 @@ const HIDDEN_LINKS = {
     data: 'eZDKOb0OSunlTXFdmoyegesjimi0yaM1XoGv0iYpoMEKftApBKYo6LqcM6Zeyv73iBVL8ZN8K0oemfso9cuOD+I=',
   },
 };
+/* An ingredient with recipe:'<id>' is another recipe in the book. Wherever that
+ * recipe's title appears in the ingredients, steps or notes it becomes a link. */
+function recipeRefHtml(r, text) {
+  let html = escapeHtml(text);
+  (r.ingredients || []).forEach(i => {
+    const ref = i.recipe && i.recipe !== r.id && recipes.find(x => x.id === i.recipe);
+    if (!ref) return;
+    const title = escapeHtml(ref.title);
+    const at = html.toLowerCase().indexOf(title.toLowerCase());
+    if (at < 0) return;
+    html = html.slice(0, at) + '<a class="recipe-ref" href="#recipe-' + encodeURIComponent(ref.id) + '" onclick="event.preventDefault();openDetail(\'' + ref.id + '\')">'
+      + html.slice(at, at + title.length) + '</a>' + html.slice(at + title.length);
+  });
+  return html;
+}
 function stepHtml(r, step) {
-  const html = escapeHtml(step);
+  const html = recipeRefHtml(r, step);
   const link = HIDDEN_LINKS[r.id];
   if (!link) return html;
   const text = escapeHtml(link.text);
@@ -1117,9 +1133,9 @@ function openDetail(id, fromLink) {
     const scaleHtml = scaleBaseServes
       ? '<div class="scale-row">Servings <button class="scale-btn" id="scaleMinus" onclick="adjustServes(-1)">−</button><span class="scale-value" id="scaleValue">' + formatScaledNumber(scaleBaseServes) + '</span><button class="scale-btn" onclick="adjustServes(1)">+</button></div>'
       : '';
-    const ingHtml = (r.ingredients||[]).map(i => '<li><span class="amt">' + escapeHtml(i.amount) + '</span>' + escapeHtml(i.item) + '</li>').join('');
+    const ingHtml = (r.ingredients||[]).map(i => '<li><span class="amt">' + escapeHtml(i.amount) + '</span>' + recipeRefHtml(r, i.item) + '</li>').join('');
     const stepsHtml = (r.steps||[]).map(s => '<li>' + stepHtml(r, s) + '</li>').join('');
-    const notesHtml = r.notes ? '<p class="section-label">Notes</p><div class="notes-box">' + escapeHtml(r.notes) + '</div>' : '';
+    const notesHtml = r.notes ? '<p class="section-label">Notes</p><div class="notes-box">' + recipeRefHtml(r, r.notes) + '</div>' : '';
     const storageHtml = storageSectionHtml(r);
     const printSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
     const shareSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
@@ -1141,6 +1157,7 @@ function openDetail(id, fromLink) {
       + '<div class="shop-picker owner-only" id="shopPicker" hidden></div>';
   }
   document.getElementById('detailOverlay').classList.add('open');
+  m.scrollTop = document.getElementById('detailOverlay').scrollTop = 0;
   setRecipeHash(r.id, r.title, fromLink);
 }
 
@@ -1162,6 +1179,7 @@ function shopCandidatesFor(r) {
     else out.set(key, { name, qty: qty || null, ticked });
   };
   (r.ingredients || []).forEach(i => {
+    if (i.recipe) return;   // another recipe, not something to buy
     const amt = String(i.amount || '').trim();
     if (/^to serve$/i.test(amt) || /^optional/i.test(amt)) {
       String(i.item || '').split(/\s*,\s*/).forEach(n => put(n, null, true));
