@@ -35,7 +35,6 @@
       ['/admin/recipes/', 'Edit recipes', 'Add, change or delete', '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="m13.5 7 3.5 3.5"/>'],
       ['/admin/photos/', 'Photos', 'Add to the gallery', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 3 3-2.5L20 17"/>'],
       ['/admin/messages/', 'Messages', 'From the contact form', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'],
-      ['/admin/pinewood/', 'Pinewood Therapy', 'Who\'s playing', '<path d="M12 3 6.5 11h3L5 18h14l-4.5-7h3z"/><path d="M12 18v3"/>'],
       ['/admin/sitemap/', 'Site map', 'Every page and link', '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>'],
     ] },
   ];

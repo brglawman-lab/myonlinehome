@@ -232,24 +232,3 @@ CREATE TABLE IF NOT EXISTS trip_items (
   deleted_at  TEXT,
   PRIMARY KEY (trip, id)
 );
-
--- The game at /pinewood/ (src/pinewood.js). Also created by the Worker on first
--- use. game_page holds one row: the whole page as gzip in base64.
-CREATE TABLE IF NOT EXISTS game_page (
-  id      INTEGER PRIMARY KEY CHECK (id = 1),
-  version INTEGER NOT NULL,             -- when it was added, in milliseconds
-  body    TEXT NOT NULL
-);
-
--- Players who said yes to sharing how they're getting on. One row per saved
--- game. lines: JSON array of short sentences. Deleted when they change their
--- mind, or 90 days after the last update.
-CREATE TABLE IF NOT EXISTS game_progress (
-  id          TEXT PRIMARY KEY,         -- random, made on the player's device
-  name        TEXT,
-  day         INTEGER NOT NULL,
-  lines       TEXT NOT NULL,
-  sender_hash TEXT,
-  created_at  TEXT NOT NULL,
-  updated_at  TEXT NOT NULL
-);

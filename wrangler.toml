@@ -27,11 +27,10 @@ not_found_handling = "404-page"
 # /recipes/storage and /recipes/bar-stock are listed only so the
 # Worker can redirect those old public addresses into /admin/.
 # /recipes/r/* is the shareable recipe link (src/recipe-share.js).
-# /pinewood/ is the game, which is kept in D1 (src/pinewood.js).
 # /wyfood and /wyfood/* are listed only so the Worker can redirect the old
 # market guide address to /markets/, /food and /food/* likewise to /admin/,
 # and /photos and /photos/* to /gallery/.
-run_worker_first = ["/admin/*", "/api/*", "/private/*", "/recipes/benicity", "/recipes/benicity/*", "/dashboard", "/dashboard/*", "/recipes/jodie", "/recipes/jodie/*", "/recipes/inspiration", "/recipes/inspiration/*", "/recipes/storage", "/recipes/storage/*", "/recipes/bar-stock", "/recipes/bar-stock/*", "/recipes/r/*", "/pinewood", "/pinewood/", "/wyfood", "/wyfood/*", "/food", "/food/*", "/photos", "/photos/*", "/gallery/home", "/gallery/home/*", "/cookbook", "/cookbook/*"]
+run_worker_first = ["/admin/*", "/api/*", "/private/*", "/recipes/benicity", "/recipes/benicity/*", "/dashboard", "/dashboard/*", "/recipes/jodie", "/recipes/jodie/*", "/recipes/inspiration", "/recipes/inspiration/*", "/recipes/storage", "/recipes/storage/*", "/recipes/bar-stock", "/recipes/bar-stock/*", "/recipes/r/*", "/wyfood", "/wyfood/*", "/food", "/food/*", "/photos", "/photos/*", "/gallery/home", "/gallery/home/*", "/cookbook", "/cookbook/*"]
 
 # Everything else is served straight from ./public.
 
