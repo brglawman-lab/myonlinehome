@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Pinewood Therapy — Admin</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --cream:#f5f0e8; --warm-white:#faf8f4; --forest:#2d4a3e; --sage:#7a9e8e;
+          --rust:#c4622d; --charcoal:#2a2a2a; --mid-grey:#7a7a7a; --border:rgba(45,74,62,0.15); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'DM Sans',-apple-system,sans-serif; background:var(--cream);
+         color:var(--charcoal); line-height:1.6; padding:3rem 1.25rem; }
+  .wrap { max-width:680px; margin:0 auto; }
+  h1 { font-family:'Playfair Display',Georgia,serif; font-size:2.2rem; color:var(--forest);
+       margin-bottom:0.4rem; letter-spacing:-0.02em; }
+  .sub { color:var(--mid-grey); margin-bottom:2rem; }
+  .msg { background:var(--warm-white); border:1px solid var(--border); border-radius:14px;
+         padding:1.25rem 1.5rem; margin-bottom:1rem; }
+  .msg-head { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:0.6rem; }
+  .who { font-weight:500; color:var(--forest); }
+  .who a { color:var(--rust); font-weight:400; }
+  .when { font-size:0.82rem; color:var(--mid-grey); }
+  .body { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .from { font-size:0.78rem; color:var(--mid-grey); margin-top:0.6rem; overflow-wrap:anywhere; }
+  .actions { margin-top:0.9rem; display:flex; gap:0.6rem; }
+  .actions a, .actions button { font:inherit; font-size:0.85rem; border-radius:999px; padding:0.35rem 1rem;
+         border:1px solid var(--forest); background:none; color:var(--forest); cursor:pointer; text-decoration:none; }
+  .actions a { background:var(--forest); color:var(--cream); }
+  .note { color:var(--mid-grey); }
+  a.home { display:inline-block; margin-top:2rem; color:var(--rust); text-decoration:none; font-size:0.9rem; }
+</style>
+</head>
+<body>
+<script src="/admin/nav.js"></script>
+<div class="wrap">
+  <h1>Pinewood Therapy</h1>
+  <p class="sub">Who's playing <a href="/pinewood/">the game</a>. Only players who said you can see how they're getting on. Each one goes 90 days after they last played.</p>
+  <div id="list"><p class="note">Loading…</p></div>
+  <div class="msg">
+    <div class="who">Add a new version</div>
+    <p class="note" id="version"></p>
+    <div class="actions"><button id="add" onclick="document.getElementById('file').click()">Choose the game file</button></div>
+    <input type="file" id="file" accept=".html,text/html" hidden>
+  </div>
+  <a class="home" href="/admin/">&larr; Dashboard</a>
+</div>
+
+<script>
+// Names and summaries come from other people's browsers, so they are only ever set as text.
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const when = t => new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const list = document.getElementById('list'), version = document.getElementById('version');
+const note = text => list.replaceChildren(el('p', 'note', text));
+
+async function load() {
+  let data;
+  try {
+    const res = await fetch('/admin/api/pinewood', { cache: 'no-store' });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'HTTP ' + res.status);
+    data = await res.json();
+  } catch (e) { return note('Could not load the games: ' + e.message); }
+  version.textContent = data.page ? 'The one on the site was added on ' + when(data.page) + '.' : 'There isn\'t one on the site yet.';
+  if (!data.games.length) return note('Nobody yet.');
+  list.replaceChildren(...data.games.map(g => {
+    const card = el('div', 'msg'), head = el('div', 'msg-head'), acts = el('div', 'actions'), del = el('button', '', 'Remove');
+    head.append(el('div', 'who', (g.name || 'Somebody') + ', day ' + g.day), el('div', 'when', 'Last played ' + when(g.updatedAt)));
+    del.onclick = async () => {
+      if (!confirm('Remove this from the list? It comes back if they play again.')) return;
+      const res = await fetch('/admin/api/pinewood/' + encodeURIComponent(g.id), { method: 'DELETE' });
+      if (res.ok) load(); else alert('Could not remove it — try again.');
+    };
+    acts.append(del);
+    card.append(head, el('div', 'body', g.lines.join('\n')), el('div', 'from', 'First seen ' + when(g.startedAt)), acts);
+    return card;
+  }));
+}
+
+document.getElementById('file').onchange = async e => {
+  const file = e.target.files[0], add = document.getElementById('add'); e.target.value = '';
+  if (!file) return;
+  add.disabled = true; version.textContent = 'Adding it…';
+  try {
+    if (!(await file.slice(0, 2000).text()).includes('<title>Pinewood Therapy</title>')) throw new Error('that isn\'t the game file');
+    const gz = new Uint8Array(await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+    let raw = ''; for (let i = 0; i < gz.length; i += 8192) raw += String.fromCharCode(...gz.subarray(i, i + 8192));
+    const res = await fetch('/admin/api/pinewood/page', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: btoa(raw) }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'HTTP ' + res.status);
+    await load(); version.textContent = 'Done. It\'s on the site now.';
+  } catch (err) { version.textContent = 'Could not add it: ' + err.message; }
+  add.disabled = false;
+};
+
+load();
+</script>
+</body>
+</html>

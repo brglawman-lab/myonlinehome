@@ -26,6 +26,7 @@ prefix has to be added there or it will just get the 404 page.
 |---|---|---|
 | `/` | Landing page — "Food" (→ `/recipes/`) and "Photos" (→ `/gallery/`); Contact, Privacy and Dashboard in the footer | authored here |
 | `/contact/` | Contact form. Messages are stored in D1 (`contact_messages`) and read at `/admin/messages/` — no email address is published | authored here |
+| `/pinewood/` | Pinewood Therapy, a game. The page is kept in D1 (`game_page`), not in this repository. Add a new version at `/admin/pinewood/`. Not linked, and `noindex`. Players are asked first if their progress can be shared; if they say yes it shows at `/admin/pinewood/` too | `src/pinewood.js` |
 | `/admin/sitemap/` | Site map — every page and endpoint grouped by who can reach it, with a link checker. Signed in only (it was public at `/sitemap/` until October 2026). **Add new pages to its list** | authored here |
 | `/signin/` | Sign-in for the owner. A normal username/password form so Chrome's password manager saves it, plus the Credential Management API so Chrome signs straight in next time. Goes to `/admin/` | authored here |
 | `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. A launchpad: one button per page, with a live note where there is one (things to buy, next bin, what's in season). Bin day opens a panel on the page. Buttons and the menu bar both come from `MENU` in `public/admin/nav.js`, which leaves out anything the public pages already link to. The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
@@ -81,6 +82,10 @@ as-is.
     GET  /api/shopping/voice             voice key — read the list out (plain text)
     POST /api/shopping/voice             voice key — add what was said (plain text reply)
     DEL  /admin/api/contact/:id          signed in
+    POST /api/pinewood/progress          public — a player who said yes, sharing progress
+    GET  /admin/api/pinewood             signed in — who's playing
+    POST /admin/api/pinewood/page        signed in — replaces the game at /pinewood/
+    DEL  /admin/api/pinewood/:id         signed in
     POST /admin/api/recipes              signed in
     DEL  /admin/api/recipes/:id          signed in
     GET  /admin/api/storage-rooms        signed in
