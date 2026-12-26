@@ -81,6 +81,7 @@ const GROUPS = [
     ['/signin/', 'Sign in', 'For the site owner — the footer\'s Dashboard link comes here when signed out'],
   ]},
   { title: 'Public — not linked from anywhere', note: 'Anyone with the address can open these, but nothing on the site points to them.', items: [
+    ['/pinewood/', 'Pinewood Therapy', 'The game. Kept in the database, not the repository. Hidden from search engines'],
     ['/recipes/recipes.json', 'Recipe data', 'The seed recipes the recipe pages load'],
   ]},
   { title: 'Owner only — after signing in', note: 'Everything under /admin/ sends you to the sign-in page first.', items: [
@@ -92,6 +93,7 @@ const GROUPS = [
     ['/admin/trips/', 'Trip planning', 'Checklists for trips away — sections, to-dos with notes and who, reference notes; a trip opens at ?t=<trip>'],
     ['/admin/storage/', 'Room storage tracker', 'Temperature and humidity readings, charts, CSV export'],
     ['/admin/messages/', 'Messages', 'Contact form messages'],
+    ['/admin/pinewood/', 'Pinewood Therapy', 'Who\'s playing the game, for players who said yes, and where a new version of it is added'],
     ['/admin/inspiration/', 'Inspiration', 'Recent recipes from the Guardian, BBC Good Food and olive'],
     ['/admin/seasonal/', 'Seasonal Produce', 'The recipe book page, opened on its Seasonal tab'],
     ['/admin/foraging/', 'Foraging', 'The recipe book page, opened on its Foraging tab'],
@@ -124,6 +126,9 @@ const GROUPS = [
     ['/admin/api/bins', 'Bin day (from Leeds City Council)', 'GET · signed in', false],
     ['/admin/api/bins/address', 'Set the bin day address', 'POST · signed in', false],
     ['/api/shopping/voice', 'Add to the shopping list by voice (Siri Shortcut)', 'GET, POST · voice key', false],
+    ['/api/pinewood/progress', 'Players sharing how they\'re getting on', 'POST · public', false],
+    ['/admin/api/pinewood', 'Who\'s playing', 'GET, DELETE · signed in', false],
+    ['/admin/api/pinewood/page', 'Add a new version of the game', 'POST · signed in', false],
     ['/admin/api/contact', 'Contact messages', 'GET, DELETE · signed in', false],
   ]},
 ];

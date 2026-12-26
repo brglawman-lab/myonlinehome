@@ -13,8 +13,8 @@ Name it **`myonlinehome`**. Copy the **Database ID** it gives you.
 
 Most tables need no setup: the site creates them the first time it uses them
 (`contact_messages`, `gallery_photos`, `signin_failures`, `shopping_items`,
-`shopping_categories`, `site_settings`, `cleaning_tasks`, `bar_stock` and
-`trip_items`).
+`shopping_categories`, `site_settings`, `cleaning_tasks`, `bar_stock`,
+`trip_items`, `game_page` and `game_progress`).
 
 The recipe and room storage tables come from [`db/schema.sql`](./schema.sql).
 Open the database → **Console** tab and run the `CREATE TABLE` statements for

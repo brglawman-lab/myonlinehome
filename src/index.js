@@ -37,6 +37,7 @@ import { getBins, findAddresses, saveAddress } from "./bins.js";
 import { listCleaning, saveCleaning } from "./cleaning.js";
 import { listTrips, getTrip, saveTrip } from "./trips.js";
 import { shareRecipe } from "./recipe-share.js";
+import { gamePage, saveGamePage, shareProgress, listProgress, deleteProgress } from "./pinewood.js";
 
 /* The old /private/ pages moved to /admin/. The site map is /admin/sitemap/ (signed in only). */
 const MOVED = {
@@ -132,6 +133,13 @@ async function route(request, env, ctx) {
   // ---- shareable recipe links: preview page for crawlers, redirect for people ----
   if (path.startsWith("/recipes/r/")) {
     return shareRecipe(request, env, tail(path, "/recipes/r/") || "");
+  }
+
+  // ---- the game: kept in the database, not in public/ (see src/pinewood.js) ----
+  if (path === "/pinewood") {
+    if (method !== "GET" && method !== "HEAD") return notAllowed(method);
+    if (!url.pathname.endsWith("/")) return Response.redirect(new URL("/pinewood/" + url.search, url).toString(), 301);
+    return gamePage(request, env);
   }
 
   if (!path.startsWith("/api/") && !path.startsWith("/admin/api/")) {
@@ -317,6 +325,26 @@ async function api(request, env, ctx, path, method) {
   // ---- inspiration (public, cached) ----
   if (path === "/api/inspiration") {
     if (method === "GET") return getInspiration(request, ctx);
+    return notAllowed(method);
+  }
+
+  // ---- the game: players sharing progress, signed-in read and upload ----
+  if (path === "/api/pinewood/progress") {
+    if (method === "POST") return shareProgress(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/pinewood") {
+    if (method === "GET") return listProgress(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/pinewood/page") {
+    if (method === "POST") return saveGamePage(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/pinewood/")) {
+    const id = tail(path, "/admin/api/pinewood/");
+    if (id === null) return notFound(path);
+    if (method === "DELETE") return deleteProgress(request, env, id);
     return notAllowed(method);
   }
 
