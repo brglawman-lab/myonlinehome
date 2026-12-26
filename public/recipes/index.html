@@ -63,6 +63,17 @@
   .pill.active:hover { background: var(--text); color: var(--bg); }
   .pill .pill-count { font-size: 11px; opacity: 0.6; margin-left: 4px; }
   .main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+  .dish-of-day { display: flex; align-items: center; gap: 1rem; width: 100%; margin-bottom: 1.5rem; padding: 1.1rem 1.25rem; text-align: left; font-family: inherit; color: var(--text); background: var(--pink-light); border: 1px solid var(--pink); border-radius: var(--radius-lg); cursor: pointer; transition: box-shadow 0.15s; }
+  .dish-of-day:hover { box-shadow: 0 2px 12px rgba(107,42,74,0.18); }
+  .dish-of-day:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+  .dish-of-day[hidden] { display: none; }
+  .dish-text { flex: 1; min-width: 0; }
+  .dish-text span { display: block; }
+  .dish-text .dish-label { width: fit-content; margin-bottom: 8px; padding: 3px 9px; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; background: var(--pink); border-radius: 2px; }
+  .dish-title { font-family: 'Playfair Display', serif; font-size: 24px; line-height: 1.2; }
+  .dish-desc { margin-top: 5px; font-size: 14px; line-height: 1.5; color: #5C5652; }
+  .dish-arrow { flex-shrink: 0; font-size: 22px; color: var(--pink); }
+  @media print { .dish-of-day { display: none; } }
   .count-bar { font-size: 12px; color: var(--text-faint); letter-spacing: 0.04em; text-transform: uppercase; }
   .list-tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; min-height: 30px; }
   .collapse-all-btn { flex-shrink: 0; }
@@ -337,6 +348,7 @@ transition:background .15s ease,color .15s ease}
 </nav>
 
 <main class="main">
+  <button type="button" class="dish-of-day" id="dishOfDay" onclick="openDetail(DISH_OF_THE_DAY)" hidden></button>
   <div class="protein-chips" id="proteinChips" role="group" aria-label="Filter by main ingredient"></div>
   <div class="list-tools">
     <div class="count-bar" id="countBar"></div>
@@ -919,8 +931,23 @@ function onPillClick(e, id) {
   document.querySelectorAll('.pill').forEach(p => { p.classList.toggle('active', p.dataset.section === id); });
 }
 
+/* The recipe featured at the top of the Recipes tab, by id. '' shows none. It
+ * steps aside while a search or filter is on. */
+const DISH_OF_THE_DAY = 'pinewood-therapy-rhubarb-crumble';
+function renderDishOfDay() {
+  const el = document.getElementById('dishOfDay');
+  const r = currentPage === 'recipes' && !isFiltering() && recipes.find(x => x.id === DISH_OF_THE_DAY);
+  el.hidden = !r;
+  if (!r) return;
+  el.innerHTML = '<span class="dish-text"><span class="dish-label">Dish of the day</span>'
+    + '<span class="dish-title">' + escapeHtml(r.title) + '</span>'
+    + (r.description ? '<span class="dish-desc">' + escapeHtml(r.description) + '</span>' : '')
+    + '</span><span class="dish-arrow" aria-hidden="true">→</span>';
+}
+
 function render() {
   updateChromeForPage();
+  renderDishOfDay();
   renderProteinChips();
   const q = document.getElementById('search').value.toLowerCase().trim();
   const maxCalRaw = document.getElementById('calFilter').value;
