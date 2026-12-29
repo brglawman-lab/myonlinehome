@@ -159,6 +159,8 @@
   .code-row { display: flex; gap: 8px; margin-top: 6px; }
   .code-row input { width: 6.5em; padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); font: inherit; font-size: 16px; letter-spacing: 0.2em; color: var(--text); background: var(--bg); }
   .code-msg { margin-top: 6px; color: var(--text-muted); }
+  .code-row a { text-decoration: none; }
+  .code-msg a { color: inherit; }
   .hidden-link:hover, .hidden-link:focus-visible { color: var(--accent); }
   .notes-box { background: var(--surface2); border-left: 3px solid var(--border-strong); padding: 0.75rem 1rem; font-size: 13px; color: var(--text-muted); line-height: 1.65; border-radius: 0 var(--radius) var(--radius) 0; }
   .storage-box { background: var(--blue-light); border-left: 3px solid var(--blue); padding: 0.75rem 1rem; font-size: 13px; color: var(--text); line-height: 1.65; border-radius: 0 var(--radius) var(--radius) 0; display: flex; flex-direction: column; gap: 6px; }
@@ -1081,9 +1083,11 @@ const HIDDEN_LINKS = {
     text: 'The garden office door is open.',
     prompt: 'Ah. It does have a keypad, though. What is the code?',
     wrong: 'Not quite. No judgement. Take a breath and try again.',
-    salt: 'wVNmsZkcNJHNlUQD2iqeCg==',
-    iv: 'gaTTPecCIAnmnhLH',
-    data: 'yz9nl3Uu49vQpmou7dfHbY+IVM4hAeZdLojOAvLlWnZtGlCst3hhKnNdHCYFBJnorEmwNjNaTySuyYSfXd02cKA=',
+    open: 'It’s open. In you go.',
+    before: 'Got a game from before it moved here? Your saved games are still at the old one.',
+    salt: 'hJ29G1nsWuxcJX59yzBdPA==',
+    iv: 'IztQdt3Ct+WoRaw7',
+    data: 'rXSyKc/OUaNwLHA0WzHHEujsPIgpNLKsAKFwZa36pAsfCvzm/bdO63freqYNESTGj5Tb0wnnvfO6BCC0G0E2E9OXtS0sKsoGpsC57EboMUPEXqfKpZHx4javlOhZPGw=',
   },
 };
 /* An ingredient with recipe:'<id>' is another recipe in the book. Wherever that
@@ -1119,24 +1123,37 @@ function showCodeForm(btn) {
   document.getElementById('codeForm').hidden = false;
   document.getElementById('codeInput').focus();
 }
-/* The hidden address, or null if the code is wrong. */
+/* What the code opens, or null if it's wrong: play is where to go, old is where
+ * games lived before they moved to this site. */
 async function unlockLink(link, code) {
   const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(link.salt), iterations: 300000 },
     base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   try {
-    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(link.iv) }, key, bytes(link.data)));
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(link.iv) }, key, bytes(link.data))));
   } catch (e) { return null; }
+}
+/* Anybody with a saved game on this site goes straight back to it. */
+function playedHere() {
+  try { return Object.keys(localStorage).some(k => /^pinewood-save-\d+$/.test(k)); } catch (e) { return false; }
 }
 async function submitCode(event, id) {
   event.preventDefault();
   const input = document.getElementById('codeInput');
   const msg = document.getElementById('codeMsg');
   msg.textContent = '';
-  const url = await unlockLink(HIDDEN_LINKS[id], input.value.trim());
+  const link = HIDDEN_LINKS[id], to = await unlockLink(link, input.value.trim());
   // Same tab: a new one opened after the wait can be stopped by a pop-up blocker.
-  if (url) { location.href = url; return; }
+  if (to && playedHere()) { location.href = to.play; return; }
+  if (to) {
+    const form = document.getElementById('codeForm');
+    form.innerHTML = '<div role="status">' + escapeHtml(link.open) + '</div>'
+      + '<div class="code-row"><a class="print-btn" href="' + escapeHtml(to.play) + '">Go in</a></div>'
+      + '<p class="code-msg">' + escapeHtml(link.before) + ' <a href="' + escapeHtml(to.old) + '">Go to the old one</a></p>';
+    form.querySelector('a').focus();
+    return;
+  }
   msg.textContent = HIDDEN_LINKS[id].wrong;
   input.select();
 }
