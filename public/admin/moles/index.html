@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mole Check — My Online Home</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/admin/moles/moles.css">
+</head>
+<body>
+<script src="/admin/nav.js"></script>
+<div class="wrap wide mc">
+  <header class="mc-head">
+    <a class="mc-name" href="#/">Mole Check</a>
+    <nav class="mc-tabs" aria-label="Mole Check">
+      <a href="#/">Overview</a><a href="#/add">Add photos</a><a href="#/photos">Photos</a><a href="#/moles">Moles</a><a href="#/report">For the doctor</a><a href="#/guide">Guide</a>
+    </nav>
+  </header>
+  <div id="demo-note" class="mc-demo" hidden>This is an example using real, anonymous patient photos. Nothing you do here is saved. <a href="/admin/moles/">Go to your own record</a></div>
+  <main id="view" tabindex="-1"><p class="note">Loading…</p></main>
+  <footer class="mc-foot">Mole Check measures and compares photos. It can’t tell you whether a mole is safe, and it can miss things. If a mole worries you, get it seen, whatever this page shows.</footer>
+</div>
+<script src="/admin/admin.js"></script>
+<script type="module" src="/admin/moles/app.js"></script>
+</body>
+</html>

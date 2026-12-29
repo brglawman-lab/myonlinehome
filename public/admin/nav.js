@@ -29,6 +29,7 @@
       ['/admin/trips/', 'Trip planning', 'Checklists', '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><path d="M8 8v12M16 8v12"/>'],
       ['/admin/storage/', 'Room storage tracker', 'Temperature and humidity', '<path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0Z"/><path d="M12 9v8"/>'],
       ['/admin/home-gallery/', 'Home Gallery', 'The framed prints', '<rect x="3" y="4" width="8" height="10" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="14" y="13" width="7" height="7" rx="1"/><path d="M5 18h4"/>'],
+      ['/admin/moles/', 'Mole Check', 'Compare skin photos', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><circle cx="10.5" cy="10.5" r="1.6"/>'],
       ['/admin/logstore/', 'Log store', 'Build guide', '<circle cx="7" cy="16" r="3.5"/><circle cx="17" cy="16" r="3.5"/><circle cx="12" cy="7.5" r="3.5"/>'],
     ] },
     { id: 'site', label: 'Site', items: [

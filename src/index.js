@@ -36,6 +36,7 @@ import { getBarStock, saveBarStock } from "./barstock.js";
 import { getBins, findAddresses, saveAddress } from "./bins.js";
 import { listCleaning, saveCleaning } from "./cleaning.js";
 import { listTrips, getTrip, saveTrip } from "./trips.js";
+import { listMoles, saveMoles, eraseMoles, uploadMolePhoto, getMolePhoto, deleteMolePhoto } from "./moles.js";
 import { shareRecipe } from "./recipe-share.js";
 
 /* The old /private/ pages moved to /admin/. The site map is /admin/sitemap/ (signed in only). */
@@ -94,6 +95,17 @@ const SECURITY_HEADERS = {
   "strict-transport-security": "max-age=31536000; includeSubDomains",
 };
 
+const MOLES_CSP = [
+  SECURITY_HEADERS["content-security-policy"],
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src https://fonts.gstatic.com",
+  "img-src 'self' blob: data:",
+  "connect-src 'self' blob:",
+  "worker-src 'self'",
+].join("; ");
+
 function withSecurityHeaders(res) {
   const out = new Response(res.body, res); // copies, so redirect/asset responses become editable
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!out.headers.has(k)) out.headers.set(k, v);
@@ -122,6 +134,14 @@ async function route(request, env, ctx) {
     const out = new Response(res.body, res);
     out.headers.set("cache-control", "private, no-store");
     out.headers.set("x-robots-tag", "noindex");
+    // Mole Check is the one page that may open the camera (for lining a new
+    // photo up with the last one). It loads nothing from anywhere else but the
+    // fonts, so photos can't be sent off the site.
+    if (path === "/admin/moles" || path.startsWith("/admin/moles/")) {
+      out.headers.set("permissions-policy", SECURITY_HEADERS["permissions-policy"].replace("camera=()", "camera=(self)"));
+      out.headers.set("content-security-policy", MOLES_CSP);
+      out.headers.set("referrer-policy", "no-referrer");
+    }
     return out;
   }
 
@@ -256,6 +276,25 @@ async function api(request, env, ctx, path, method) {
     const trip = tail(path, "/admin/api/trips/") || ""; // malformed: rejected by the handler
     if (method === "GET") return getTrip(request, env, trip);
     if (method === "POST") return saveTrip(request, env, trip);
+    return notAllowed(method);
+  }
+
+  // ---- Mole Check (signed in) ----
+  if (path === "/admin/api/moles") {
+    if (method === "GET") return listMoles(request, env);
+    if (method === "POST") return saveMoles(request, env);
+    if (method === "DELETE") return eraseMoles(request, env);
+    return notAllowed(method);
+  }
+  if (path === "/admin/api/moles/photos") {
+    if (method === "POST") return uploadMolePhoto(request, env);
+    return notAllowed(method);
+  }
+  if (path.startsWith("/admin/api/moles/photos/")) {
+    const id = tail(path, "/admin/api/moles/photos/");
+    if (id === null) return notFound(path);
+    if (method === "GET") return getMolePhoto(request, env, id);
+    if (method === "DELETE") return deleteMolePhoto(request, env, id);
     return notAllowed(method);
   }
 

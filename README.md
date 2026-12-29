@@ -31,6 +31,7 @@ prefix has to be added there or it will just get the 404 page.
 | `/admin/` | The **Dashboard** — the owner's area, behind the sign-in. A launchpad: one button per page, with a live note where there is one (things to buy, next bin, what's in season). Bin day opens a panel on the page. Buttons and the menu bar both come from `MENU` in `public/admin/nav.js`, which leaves out anything the public pages already link to. The old `/private/` addresses redirect here, and so do `/admin/dashboard/`, `/dashboard/` and `/food/` (the widgets were a separate page until December 2026) | authored here |
 | `/privacy/` | Privacy notice. Update it if the site starts collecting anything new or loads a new third-party service | authored here |
 | `/admin/trips/` | Trip planning — checklists for trips away. `/admin/trips/` lists them; `/admin/trips/?t=<trip>` opens one: sections, to-dos (tick, note, "Who?") and reference notes. Everything is in D1 (`trip_items`); no trip's details are in this repository. Behind the sign-in | authored here |
+| `/admin/moles/` | Mole Check — keep dated skin photos, line new ones up with old ones, and list what looks new or changed, with a summary to print for a dermatologist. `?demo=1` opens an example with published research photos. All photos and notes are in D1 (`mole_records`, `mole_images`); **nobody's own photos or details go in this repository**. Behind the sign-in | authored here |
 | `/admin/cookbook/` | The Cookbook — the recipe book typeset as a page-turning book, built live from `/recipes/`. Signed in only, reached from the Dashboard | authored here |
 | `/admin/benicity/` | Benicity Cloake — the testing kitchen: each dish researched (how other cooks do it), then a recipe builder with effort presets; "Add to the recipe book" writes the chosen version to the database. Behind the sign-in; it was public at `/recipes/benicity/` until October 2026, which now redirects here. Add a dish by appending to `DISHES` | authored here |
 | `/recipes/` | Recipe Book — 65+ recipes, with photos in `public/recipes/photos/`. The row of big buttons under the header on it and its sub-pages comes from `public/assets/recipe-nav.js` — change destinations there, not in the pages | from `Desktop\Claude\Chef Claude` (canonical copy) |
@@ -68,6 +69,12 @@ as-is.
     GET  /admin/api/trips                signed in — {trips}: each trip's title and progress
     GET  /admin/api/trips/:trip          signed in — {items}: one trip
     POST /admin/api/trips/:trip          signed in — save items (newest change wins)
+    GET  /admin/api/moles                signed in — {records, used, limit}: Mole Check's notes and results
+    POST /admin/api/moles                signed in — save records (newest change wins)
+    DEL  /admin/api/moles                signed in — erase everything ({confirm: "ERASE"})
+    POST /admin/api/moles/photos         signed in — add a photo (id, full, thumb)
+    GET  /admin/api/moles/photos/:id     signed in — one photo (?size=thumb)
+    DEL  /admin/api/moles/photos/:id     signed in — erase one photo
     POST /api/signin                     public (10 wrong attempts/hour per connection)
     POST /api/signout                    public
     POST /api/contact                    public (honeypot, timing check, 5/hour per connection)
@@ -202,6 +209,21 @@ list: local copy, queued changes, newest change wins. The starting jobs are
 use — adding a line there adds that job to the live list on the next deploy,
 and a job removed on the page stays removed (deletes are soft). The
 dashboard's Cleaning list widget and the `/admin/` card show progress.
+
+**Mole Check.** `/admin/moles/` (`src/moles.js`; page code in
+`public/admin/moles/`). `vision.js` is the image engine: it has no
+dependencies, runs in the page's worker on the visitor's own device, and never
+judges whether a mole is harmful — keep it, and the wording, that way. Its
+measured accuracy and limits are in `guide.html`; if you change the engine,
+bump `ENGINE`, run `node --test tests/moles/vision.test.mjs`, and don't leave the Guide's
+figures standing without testing again. The page has its own stricter
+Content-Security-Policy (no inline scripts, nothing sent off the site) and is
+the only one allowed the camera, both set in `src/index.js`. Photos are kept
+under 1.4 MB each and capped at 380 MB in all, because the database is shared
+with the rest of the site. The example photos in `demo/` are CC BY 4.0
+(University of Pittsburgh Medical Center and Hillman Cancer Center,
+https://doi.org/10.34970/630662). It is not a certified medical device: read
+the Guide's note for clinicians before offering it to anyone else.
 
 **Trip planning.** `/admin/trips/` (`src/trips.js`, D1 `trip_items`, keyed by
 trip and id). A trip is rows of four kinds: one `title`, `section` headings,

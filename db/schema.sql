@@ -232,3 +232,25 @@ CREATE TABLE IF NOT EXISTS trip_items (
   deleted_at  TEXT,
   PRIMARY KEY (trip, id)
 );
+
+-- Mole Check at /admin/moles/ (src/moles.js). Also created by the Worker on
+-- first use. mole_records: one row per photo's details, tracked mole,
+-- comparison ('check') or settings, as JSON; a deleted row's data is wiped.
+-- mole_images: the pictures, in pieces of up to 1.4 MB; deleting removes them.
+CREATE TABLE IF NOT EXISTS mole_records (
+  kind        TEXT NOT NULL,
+  id          TEXT NOT NULL,
+  data        TEXT,
+  updated_at  TEXT NOT NULL,
+  deleted_at  TEXT,
+  PRIMARY KEY (kind, id)
+);
+CREATE TABLE IF NOT EXISTS mole_images (
+  photo  TEXT NOT NULL,
+  size   TEXT NOT NULL,
+  piece  INTEGER NOT NULL,
+  mime   TEXT NOT NULL,
+  bytes  INTEGER NOT NULL,
+  data   BLOB NOT NULL,
+  PRIMARY KEY (photo, size, piece)
+);
