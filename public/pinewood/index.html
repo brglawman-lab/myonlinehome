@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Pinewood Therapy</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A small therapy practice at the bottom of a garden in Leeds.">
+<meta name="theme-color" content="#24423c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="cv" aria-label="The garden. Drag to walk, tap things to use them, or use the arrow keys and E."></canvas>
+<div id="hud" hidden>
+  <div class="bar">
+    <span id="h-day"></span><span id="h-time"></span><span id="h-money"></span><span id="h-stars"></span>
+  </div>
+  <div class="bar small"><span id="h-batt" title="Social battery"></span><span id="h-ins"></span></div>
+  <div id="h-goals"><b>Things to try</b><div id="h-body"><button id="h-goal"></button><button id="h-quest" hidden></button></div></div>
+</div>
+<div id="tools" hidden><button id="h-fold" aria-controls="h-goals" aria-label="Things to try"></button><button id="t-kit" aria-label="Gadgets"></button><button id="t-bag" aria-label="Bag"></button><button id="t-menu" aria-label="Menu"></button></div>
+<div id="pad"><div><button id="t-fast" aria-pressed="false">Speed up</button></div><button id="use">Use</button></div>
+<div id="ring" hidden><i id="dot"></i></div>
+<div id="hint" hidden><i></i>Drag anywhere to walk. Tap things to use them.</div>
+<div id="diveui" hidden>
+  <div class="bar"><span id="d-depth"></span><span id="d-ins"></span><span id="d-wor"></span></div>
+  <div class="meter"><i id="d-air"></i><b>Composure</b></div>
+  <div id="d-bits" role="img"></div><div id="d-frog" role="img" hidden></div>
+  <div id="d-zone" aria-live="polite"></div>
+  <button id="d-out" hidden>Climb out</button><button id="d-talk" hidden>Talk</button><button id="d-hop" hidden>Get on</button><button id="d-arm" hidden>Swap</button><button id="d-hum" aria-label="Hum to find things" hidden>Mm</button><button id="d-kick">Kick</button><button id="d-net">Net</button>
+  <div id="d-chat" hidden aria-live="polite"></div>
+  <div id="d-ask" hidden><h2>Do you want to go up?</h2><div class="row"><button id="up-y">Yes, take me up</button><button id="up-n" class="quiet">No, stay down</button></div></div>
+  <div id="d-stand" hidden><h2>Not yet</h2><u><i id="st-b"></i></u><button id="st-go">Breathe</button><u class="t"><i id="st-t"></i></u></div>
+</div>
+<div id="fetchui" hidden>
+  <div class="bar"><span id="f-n"></span></div>
+  <div id="f-say" aria-live="polite"></div><div id="f-x" hidden></div>
+  <div class="meter"><i id="f-joy"></i><b>Fun</b></div>
+  <button id="f-leave" class="quiet">Leave</button><button id="f-jump">Jump</button>
+</div>
+<div id="damui" hidden>
+  <div class="bar"><span id="m-n"></span></div>
+  <div class="meter"><i id="m-lvl"></i><b>Water</b></div>
+  <div id="dm-btns"><button id="dm-turn">Turn</button><button id="dm-swap" class="quiet">Swap</button><button id="dm-go" class="quiet">Leave</button></div>
+</div>
+<div id="flyui" hidden>
+  <div class="bar"><span id="fl-n"></span></div>
+  <div id="fl-say" aria-live="polite"></div><button id="fl-x" class="quiet">Land</button>
+</div>
+<div id="runui" hidden>
+  <div id="rn-say" aria-live="polite"></div><button id="rn-x" class="quiet">Stop</button>
+</div>
+<div id="eggui" hidden>
+  <div class="bar"><span id="eg-n"></span></div>
+  <div id="eg-say" aria-live="polite"></div><button id="eg-x" class="quiet">Leave</button>
+</div>
+<div id="choirui" hidden>
+  <div class="bar"><span id="ch-n"></span></div>
+  <div id="ch-say" aria-live="polite"></div><button id="ch-x" class="quiet">Leave</button>
+</div>
+<div id="scene" hidden><div id="sc-t" aria-live="polite"></div><button id="sc-skip" class="quiet">Skip</button></div>
+<div id="toast" aria-live="polite"></div>
+<div id="fade"></div>
+<section id="title">
+  <h1>Pinewood<br>Therapy</h1>
+  <p>A small practice at the bottom of a garden in Leeds</p>
+  <div id="title-btns"></div>
+</section>
+<div id="sheet" hidden></div>
+<script src="game.js"></script>
+</body></html>

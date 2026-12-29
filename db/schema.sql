@@ -254,3 +254,22 @@ CREATE TABLE IF NOT EXISTS mole_images (
   data   BLOB NOT NULL,
   PRIMARY KEY (photo, size, piece)
 );
+
+-- Saved games from the game at /pinewood/ (src/pinewood.js). Also created by the
+-- Worker on first use. pinewood_games: one row per player. id is a hash of
+-- their code, data is gzipped JSON in base64, rev goes up with every save.
+-- Deleted 400 days after the last save. pinewood_tries counts new and wrong
+-- codes for an hour, against a one-way code and never an address.
+CREATE TABLE IF NOT EXISTS pinewood_games (
+  id         TEXT PRIMARY KEY,
+  rev        INTEGER NOT NULL,
+  data       TEXT NOT NULL,
+  size       INTEGER NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS pinewood_tries (
+  sender_hash TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  created_at  TEXT NOT NULL
+);

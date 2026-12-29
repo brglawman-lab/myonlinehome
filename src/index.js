@@ -38,6 +38,7 @@ import { listCleaning, saveCleaning } from "./cleaning.js";
 import { listTrips, getTrip, saveTrip } from "./trips.js";
 import { listMoles, saveMoles, eraseMoles, uploadMolePhoto, getMolePhoto, deleteMolePhoto } from "./moles.js";
 import { shareRecipe } from "./recipe-share.js";
+import { pinewood } from "./pinewood.js";
 
 /* The old /private/ pages moved to /admin/. The site map is /admin/sitemap/ (signed in only). */
 const MOVED = {
@@ -356,6 +357,12 @@ async function api(request, env, ctx, path, method) {
   // ---- inspiration (public, cached) ----
   if (path === "/api/inspiration") {
     if (method === "GET") return getInspiration(request, ctx);
+    return notAllowed(method);
+  }
+
+  // ---- the game at /pinewood/: online backup of saved games ----
+  if (path.startsWith("/api/pinewood/")) {
+    if (method === "POST") return pinewood(request, env, path.slice("/api/pinewood/".length));
     return notAllowed(method);
   }
 
