@@ -1225,8 +1225,8 @@ const DISHES = [
   ],
   sections: [
     { h: 'The spice mix',
-      body: "<p>Everyone agrees on cumin and chilli. They disagree about how much of each. Robb Walsh's powder is nearly all ancho with a teaspoon of cumin, Vitamix goes heavy on the cumin, and Love and Lemons sits in between with twice as much cumin as coriander. In a cold, creamy dip the cumin needs to be obvious, and coriander seed adds a citrus note that suits the lime, so two to one it is.</p><p>Ancho is the chilli to use. It is mild, dark and raisiny, so the mix tastes of chilli without being hot, and anyone who wants heat can add it on top. Garlic goes in fresh at the cooking stage instead of as a powder. Salt stays out of the jar, so the dish can be salted separately.</p>",
-      verdict: 'Two parts cumin to one of coriander, black pepper, ancho, smoked paprika and oregano. No salt and no garlic powder.' },
+      body: "<p>Everyone agrees on cumin and chilli. They disagree about how much of each. Robb Walsh's powder is nearly all ancho with a teaspoon of cumin, Vitamix goes heavy on the cumin, and Love and Lemons sits in between with twice as much cumin as coriander. In a cold, creamy dip the cumin needs to be obvious, and coriander seed adds a citrus note that suits the lime, so two to one it is.</p><p>Ancho is the usual chilli: mild, dark and raisiny. Chile de árbol is a different thing, thin, bright and properly hot, so it can't be swapped in spoon for spoon. Two small ones season a whole jar, and sweet paprika fills in the colour and body that ancho would have given. Garlic goes in fresh at the cooking stage instead of as a powder. Salt stays out of the jar, so the dish can be salted separately.</p>",
+      verdict: 'Two parts cumin to one of coriander, black pepper, sweet and smoked paprika, oregano, and two chiles de árbol for warmth. No salt and no garlic powder.' },
     { h: 'The grinder',
       body: "<p>A retired coffee grinder is very good at this, within limits. If it is a burr grinder, only dry, hard seeds should go through it: cumin, coriander, peppercorns. Dried chilli is leathery and can gum up the burrs, and oregano is already fine enough, so both are added afterwards.</p><p>Toast the seeds first, then let them go completely cold. Warm seeds give off steam, and steam makes the powder clump. Start on a coarse setting and work finer with the motor running. The aim is finer than you would want for a steak rub, because there is nowhere for grit to hide in cream cheese.</p><p>Skip the popular trick of cleaning a grinder with rice. It is meant for blade grinders, and America's Test Kitchen advises against it for burrs. Run a spoonful of cheap coriander seed through instead and throw it away.</p>",
       verdict: 'Seeds only, toasted and stone cold, ground fine. Everything else is stirred in.' },
@@ -1243,19 +1243,20 @@ const DISHES = [
       body: "<p>The salad is what stops this being a bowl of flavoured cream cheese, so there should be a lot of it. Water is the enemy. Tomatoes need their seeds taken out, then salt and fifteen minutes in a sieve. In winter use cherry tomatoes, which have more flavour than the large ones. Lettuce has to be properly dry.</p><p>Little gem has more crunch than iceberg and more taste. Frozen sweetcorn, charred in a dry pan, is a good addition all year. Everything fresh goes on at the last minute.</p>",
       verdict: 'Little gem, drained cherry tomatoes, avocado, charred sweetcorn, spring onion and coriander, added just before serving.' },
   ],
-  verdictIntro: 'It opens on the version to make first: seeds ground in the old coffee grinder, ancho flakes from the supermarket, and the spice sizzled in oil. Change any choice and the ingredients and method rewrite themselves.',
+  verdictIntro: 'It opens on the version to make first: seeds ground in the old coffee grinder, a couple of chiles de árbol from the cupboard, and the spice sizzled in oil. Change any choice and the ingredients and method rewrite themselves.',
   closing: 'Is a tablespoon of spice enough, or should it be braver? And has anybody ever taken home leftovers of this?',
   baseServes: 3,
   servesChoices: [3, 6, 9],
   servesLabel: (n) => n === 3 ? '2–3' : n === 6 ? '4–6' : '8–10',
   presets: [
     { id: 'weeknight', label: 'Weeknight', sub: 'about 50 mins', values: { chilli: 'paprika', bloom: 'stir', beans: 'top', veg: 'classic' }, note: 'The seeds are still toasted and ground, because that is the point. Everything else is the short way round.' },
-    { id: 'proper', label: 'Proper', sub: 'about 1 hr 45', values: { chilli: 'flakes', bloom: 'oil', beans: 'smashed', veg: 'corn' }, note: 'Fresh-ground seeds, ancho flakes, spice sizzled in oil and a layer of smashed beans. An hour of it is chilling.' },
+    { id: 'proper', label: 'Proper', sub: 'about 1 hr 45', values: { chilli: 'arbol', bloom: 'oil', beans: 'smashed', veg: 'corn' }, note: 'Fresh-ground seeds, chile de árbol, spice sizzled in oil and a layer of smashed beans. An hour of it is chilling.' },
     { id: 'full', label: 'Full Benicity', sub: 'about 1 hr 50', values: { chilli: 'whole', bloom: 'oil', beans: 'smashed', veg: 'corn' }, note: 'As Proper, with whole ancho chillies toasted and pounded by hand.' },
   ],
   defaultPreset: 'proper',
   options: [
     { id: 'chilli', name: 'The chilli', choices: [
+      { id: 'arbol',   label: 'Chile de árbol', note: 'Hot, so two for the whole jar, with sweet paprika for body. That is about half a chilli in a dip for 2–3.' },
       { id: 'flakes',  label: 'Ancho flakes', note: 'Sold by the big supermarkets. Pound them finer in the mortar, not the grinder.' },
       { id: 'whole',   label: 'Whole anchos', note: 'Toasted until brittle, then pounded. The deepest flavour and the most work.' },
       { id: 'paprika', label: 'Paprika only', note: 'All from the cupboard. Sweeter and simpler, with no chilli heat at all.' },
@@ -1294,7 +1295,10 @@ const DISHES = [
     ing.push({ amount: '2 tbsp', item: 'cumin seeds' });
     ing.push({ amount: '1 tbsp', item: 'coriander seeds' });
     ing.push({ amount: '1 tsp', item: 'black peppercorns' });
-    if (o.chilli === 'flakes') ing.push({ amount: '2 tbsp', item: 'ancho chilli flakes' });
+    if (o.chilli === 'arbol') {
+      ing.push({ amount: '2', item: 'dried chiles de árbol' });
+      ing.push({ amount: '2 tbsp', item: 'sweet paprika' });
+    } else if (o.chilli === 'flakes') ing.push({ amount: '2 tbsp', item: 'ancho chilli flakes' });
     else if (o.chilli === 'whole') ing.push({ amount: '2', item: 'whole dried ancho chillies (about 25g)' });
     else ing.push({ amount: '2 tbsp', item: 'sweet paprika' });
     ing.push({ amount: '2 tsp', item: 'smoked paprika' });
@@ -1343,11 +1347,14 @@ const DISHES = [
     if (o.chilli === 'whole') {
       steps.push('Meanwhile pull the stems and seeds out of the anchos and open them flat. Press them into the same dry pan for 20–30 seconds a side, until fragrant and slightly puffed but not blackened. They turn brittle as they cool. Snip into small pieces and pound to a powder in a mortar with a pinch of sea salt flakes, then sieve out any tough bits.');
       mins += 10; effort += 1;
+    } else if (o.chilli === 'arbol') {
+      steps.push('Meanwhile snap the stems off the chiles de árbol and shake out the seeds. Toast them in the same dry pan over a low heat for 10–15 seconds a side, until fragrant but not dark, with the extractor on because the fumes sting. Leave to cool and turn crisp, then pound to a powder in a mortar. Wash your hands afterwards.');
+      mins += 5; effort += 0.5;
     } else if (o.chilli === 'flakes') {
       steps.push('Meanwhile pound the ancho flakes in a mortar until mostly powder.');
       mins += 5; effort += 0.5;
     }
-    steps.push('Grind the cold seeds in the coffee grinder, starting coarse and moving to fine with the motor running. Stir in the ' + (o.chilli === 'paprika' ? 'sweet paprika' : 'ancho') + ' and smoked paprika, then the oregano, rubbed between your fingers. Keep it in an airtight jar.');
+    steps.push('Grind the cold seeds in the coffee grinder, starting coarse and moving to fine with the motor running. Stir in the ' + (o.chilli === 'arbol' ? 'pounded chilli, sweet paprika' : o.chilli === 'paprika' ? 'sweet paprika' : 'ancho') + ' and smoked paprika, then the oregano, rubbed between your fingers. Keep it in an airtight jar.');
 
     if (oil) {
       steps.push('Warm the oil for the spice in a small pan over a low heat. Add ' + q.tbsp(1) + ' of the spice mix and the small grated garlic, and stir for 30 seconds, until it sizzles gently and smells toasted. Scrape it into a cold bowl at once, because it burns quickly. Leave to cool completely.');
@@ -1371,13 +1378,14 @@ const DISHES = [
     notes.push('The spice jar is best within 2–3 months. Use the rest on chicken, prawns or black beans, at about 1 tbsp per 300g, and add salt when you cook.');
     if (q.k > 2) notes.push('This size uses most of the jar.');
     notes.push('To make ahead, chill the creamy layer' + (smashed ? ' and the beans separately' : '') + ' for up to a day and add everything fresh at the last minute. Once assembled, don\'t leave it out for more than 2 hours.');
-    if (o.chilli !== 'paprika') notes.push('Ancho is mild. No ancho? Use the same amount of sweet paprika.');
+    if (o.chilli === 'arbol') notes.push('Two chiles de árbol should give the dip a gentle warmth. Leave them out of the jar for a mild dip, or use four for a hot one. Pound any extra and put it on the table as a pinch-it-yourself chilli powder.');
+    else if (o.chilli !== 'paprika') notes.push('Ancho is mild. No ancho? Use the same amount of sweet paprika.');
     notes.push('Taste the creamy layer on a chip, not a spoon. The chips bring salt of their own.');
 
     return { ing, steps, notes, mins, effort };
   },
   summary(o) {
-    const c = { flakes: 'fresh-ground spice mix with ancho flakes', whole: 'fresh-ground spice mix with whole anchos', paprika: 'fresh-ground spice mix with paprika' }[o.chilli];
+    const c = { arbol: 'fresh-ground spice mix with chile de árbol', flakes: 'fresh-ground spice mix with ancho flakes', whole: 'fresh-ground spice mix with whole anchos', paprika: 'fresh-ground spice mix with paprika' }[o.chilli];
     const b = { oil: 'sizzled in oil', stir: 'stirred in dry' }[o.bloom];
     const d = { soured: 'soured cream', yoghurt: 'Greek yoghurt' }[o.base];
     const n = { smashed: 'smashed black beans underneath', top: 'black beans on top' }[o.beans];
