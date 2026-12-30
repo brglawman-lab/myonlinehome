@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Log store — what to have in stock</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+<style>
+  .bar { position:sticky; top:0; z-index:5; background:var(--warm-white);
+          border:1px solid var(--border); border-radius:12px; padding:0.7rem 0.9rem;
+          margin-bottom:1.4rem; display:flex; align-items:center; gap:0.9rem; flex-wrap:wrap; }
+  .bar b { font-family:'Playfair Display',Georgia,serif; font-size:1.35rem; color:var(--forest); }
+  .track { flex:1; min-width:120px; height:7px; border-radius:4px; background:var(--border);
+            overflow:hidden; }
+  .track i { display:block; height:100%; width:0; background:var(--sage); transition:width .25s; }
+  .bar button { font:inherit; font-size:0.8rem; color:var(--mid-grey); background:none;
+                 border:1px solid var(--border); border-radius:8px; padding:0.3rem 0.7rem;
+                 cursor:pointer; }
+  .bar button:hover { border-color:var(--sage); color:var(--forest); }
+  .gn { font-size:0.86rem; color:var(--mid-grey); margin:0 0 0.9rem; }
+  ul.ticks { list-style:none; margin:0; padding:0; }
+  ul.ticks li { border-bottom:1px solid var(--border); }
+  ul.ticks li:last-child { border-bottom:none; }
+  ul.ticks label { display:flex; gap:0.75rem; align-items:flex-start; padding:0.65rem 0.1rem;
+                    cursor:pointer; }
+  ul.ticks input { margin-top:0.25rem; width:18px; height:18px; flex:0 0 auto;
+                    accent-color:var(--sage); cursor:pointer; }
+  .qty { flex:0 0 2.6rem; font-weight:500; color:var(--forest); font-variant-numeric:tabular-nums; }
+  .nm { flex:1; }
+  .nt { display:block; font-size:0.82rem; color:var(--mid-grey); margin-top:0.15rem; }
+  .got { font-style:normal; font-size:0.7rem; letter-spacing:0.06em; text-transform:uppercase;
+          color:var(--sage); border:1px solid var(--border); border-radius:6px;
+          padding:0.05rem 0.4rem; margin-left:0.5rem; white-space:nowrap; }
+  label:has(input:checked) .nm { text-decoration:line-through; color:var(--mid-grey); }
+  label:has(input:checked) .qty { color:var(--mid-grey); }
+  label:has(input:checked) .nt { text-decoration:none; }
+  @media print { .bar button, .actions { display:none; } }
+</style>
+</head>
+<body>
+<script src="/admin/nav.js"></script>
+<div class="wrap">
+  <div class="topbar">
+    <span class="crumbs"><a href="/admin/logstore/">&larr; Log store</a></span>
+    <button class="link-btn" onclick="signOut()">Sign out</button>
+  </div>
+  <h1>What to have in stock</h1>
+  <p class="sub">Everything the log store needs before you start — 32 lines, of which 5 you
+  already have. Ticks are saved in this browser, so you can work down it in the merchant's yard.</p>
+  <div class="actions">
+    <a class="btn" href="/admin/logstore/">Build guide</a>
+    <a class="btn" href="/admin/logstore/build-guide.pdf">PDF</a>
+  </div>
+  <div class="bar"><b><span id="done">0</span>/32</b><span class="track"><i id="fill"></i></span>
+    <button id="reset">Clear all</button></div>
+  <h2 class="h">Timber — 45 × 95 treated C24</h2>
+<div class="panel"><p class="gn">All four long rails come out of your spares. Everything new is 3.0 m or 2.4 m — no 3.6 m lengths.</p><ul class="ticks"><li><label><input type="checkbox" data-k="i1"><span class="qty">5</span><span class="nm">3.0 m length<span class="nt">Tall posts, middle posts, low posts, and some of the 606s</span></span></label></li><li><label><input type="checkbox" data-k="i2"><span class="qty">6</span><span class="nm">2.4 m length<span class="nt">End rails and the rest of the twenty-six 606 mm pieces</span></span></label></li><li><label><input type="checkbox" data-k="i3" checked><span class="qty">2</span><span class="nm">3.0 m length<em class="got">already have</em><span class="nt">Your spares — one bottom long rail plus a 606 from each</span></span></label></li><li><label><input type="checkbox" data-k="i4" checked><span class="qty">2</span><span class="nm">2.4 m length<em class="got">already have</em><span class="nt">Your spares — one sloping top rail from each, 52 mm to spare</span></span></label></li></ul></div><h2 class="h">Timber — other sections</h2>
+<div class="panel"><ul class="ticks"><li><label><input type="checkbox" data-k="i5" checked><span class="qty">1</span><span class="nm">45 × 70 treated C24, 2.4 m<em class="got">already have</em><span class="nt">Your spare E. All four braces nest out of it with 1150 mm left</span></span></label></li><li><label><input type="checkbox" data-k="i6"><span class="qty">2</span><span class="nm">25 × 50 treated batten, 4.8 m<span class="nt">Ten roof battens at 606 and six of the slats</span></span></label></li><li><label><input type="checkbox" data-k="i7"><span class="qty">1</span><span class="nm">25 × 50 treated batten, 2.4 m<span class="nt">The last three end slats</span></span></label></li></ul></div><h2 class="h">Roof</h2>
+<div class="panel"><p class="gn">The two OSB panels are used whole — there is no sheet cutting in this build.</p><ul class="ticks"><li><label><input type="checkbox" data-k="i8"><span class="qty">2</span><span class="nm">OSB3 11 × 606 × 1220 handy panel<span class="nt">Wickes, about £15.50 each. Uncut, and both fit in the car</span></span></label></li><li><label><input type="checkbox" data-k="i9"><span class="qty">18</span><span class="nm">Reclaimed roofing slate, 600 × 300<span class="nt">Fourteen laid whole, four split down the middle for the verges</span></span></label></li><li><label><input type="checkbox" data-k="i10"><span class="qty">1</span><span class="nm">Shed felt, 1 m wide roll<span class="nt">2.6 m needed. One piece up the slope, no laps</span></span></label></li><li><label><input type="checkbox" data-k="i11"><span class="qty">1</span><span class="nm">Aluminium flashing, 0.7 mm, 300 × 650<span class="nt">Folded 250 / 50 over the top edge. An offcut will do, or lead code 3</span></span></label></li></ul></div><h2 class="h">Ground</h2>
+<div class="panel"><ul class="ticks"><li><label><input type="checkbox" data-k="i12"><span class="qty">6</span><span class="nm">Adjustable screw feet, 40–140 mm lift<span class="nt">Three a side, one under each post</span></span></label></li><li><label><input type="checkbox" data-k="i13"><span class="qty">3</span><span class="nm">Paving slab<span class="nt">One under each pair of feet. The gravel sits on soil and will let them sink</span></span></label></li><li><label><input type="checkbox" data-k="i14" checked><span class="qty">—</span><span class="nm">Weed barrier and gravel<em class="got">already have</em><span class="nt">Already down. Rake the leaf litter off the strip first</span></span></label></li></ul></div><h2 class="h">Fixings</h2>
+<div class="panel"><ul class="ticks"><li><label><input type="checkbox" data-k="i15"><span class="qty">120</span><span class="nm">5.0 × 100 mm exterior screws<span class="nt">Frame joints — posts to rails</span></span></label></li><li><label><input type="checkbox" data-k="i16"><span class="qty">120</span><span class="nm">4.5 × 80 mm exterior screws<span class="nt">Braces, joists, and battens through the deck into the joists</span></span></label></li><li><label><input type="checkbox" data-k="i17"><span class="qty">80</span><span class="nm">4.0 × 50 mm exterior screws<span class="nt">Deck to joists, bearers, slats, feet</span></span></label></li><li><label><input type="checkbox" data-k="i18"><span class="qty">50</span><span class="nm">Slate nails, 38–40 mm<span class="nt">Copper or aluminium, 3 mm shank, 10 mm head. Two per slate</span></span></label></li><li><label><input type="checkbox" data-k="i19"><span class="qty">60</span><span class="nm">20 mm galvanised clout nails<span class="nt">Felt, along the edges only</span></span></label></li></ul></div><h2 class="h">Consumables</h2>
+<div class="panel"><ul class="ticks"><li><label><input type="checkbox" data-k="i20" checked><span class="qty">1</span><span class="nm">Cuprinol Clear Wood Preserver<em class="got">already have</em><span class="nt">Every cut end, before the piece goes in</span></span></label></li><li><label><input type="checkbox" data-k="i21"><span class="qty">1</span><span class="nm">Brush for the preserver</span></label></li></ul></div><h2 class="h">Tools</h2>
+<div class="panel"><p class="gn">Every timber cut in this build is within a mitre saw, and no sheet needs cutting at all.</p><ul class="ticks"><li><label><input type="checkbox" data-k="i22"><span class="qty">1</span><span class="nm">Mitre saw, plus a stop block<span class="nt">Thirty-six pieces come off one stop setting at 606 mm</span></span></label></li><li><label><input type="checkbox" data-k="i23"><span class="qty">1</span><span class="nm">Sliding bevel<span class="nt">Set to 22.5° for the sloping rails and the middle post tops</span></span></label></li><li><label><input type="checkbox" data-k="i24"><span class="qty">1</span><span class="nm">Drill / driver</span></label></li><li><label><input type="checkbox" data-k="i25"><span class="qty">1</span><span class="nm">Long spirit level<span class="nt">For levelling on the feet, and for checking the frame square</span></span></label></li><li><label><input type="checkbox" data-k="i26"><span class="qty">2</span><span class="nm">Clamps<span class="nt">Holding the frame while you screw it, lying down</span></span></label></li><li><label><input type="checkbox" data-k="i27"><span class="qty">1</span><span class="nm">Tape, pencil, combination square</span></label></li><li><label><input type="checkbox" data-k="i28"><span class="qty">1</span><span class="nm">Tin snips and a straightedge<span class="nt">To fold the flashing</span></span></label></li><li><label><input type="checkbox" data-k="i29"><span class="qty">1</span><span class="nm">Slate cutter, or an angle grinder with a stone disc<span class="nt">Four slates to split. Outdoors, with eye protection</span></span></label></li><li><label><input type="checkbox" data-k="i30"><span class="qty">1</span><span class="nm">Stanley knife<span class="nt">Felt</span></span></label></li><li><label><input type="checkbox" data-k="i31"><span class="qty">1</span><span class="nm">Hammer<span class="nt">Clout nails and slate nails</span></span></label></li><li><label><input type="checkbox" data-k="i32"><span class="qty">1</span><span class="nm">A second pair of hands<span class="nt">The frame goes together flat and gets walked upright. Not a solo job</span></span></label></li></ul></div>
+  <p class="sub" style="margin-top:1.6rem;font-size:0.85rem">Figures come from the 3D model, so the quantities match the
+  cut list in the build guide. Have the design checked by someone qualified before you build it.</p>
+</div>
+<script>
+(function () {
+  var KEY = 'logstore-stock-v2';
+  var boxes = [].slice.call(document.querySelectorAll('input[data-k]'));
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+  boxes.forEach(function (b) {
+    if (Object.prototype.hasOwnProperty.call(saved, b.dataset.k)) b.checked = !!saved[b.dataset.k];
+  });
+  function paint() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('done').textContent = n;
+    document.getElementById('fill').style.width = (100 * n / boxes.length) + '%';
+  }
+  function store() {
+    var o = {};
+    boxes.forEach(function (b) { o[b.dataset.k] = b.checked; });
+    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', function () { paint(); store(); }); });
+  document.getElementById('reset').addEventListener('click', function () {
+    boxes.forEach(function (b) { b.checked = false; }); paint(); store();
+  });
+  paint();
+})();
+</script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
