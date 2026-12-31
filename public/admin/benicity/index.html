@@ -207,6 +207,9 @@ transition:background .15s ease,color .15s ease}
  * The page lives at /admin/benicity/, behind the sign-in (it was public at
  * /recipes/benicity/ until October 2026, which now redirects here).
  *
+ * `yieldLabel` (optional) replaces the word "Serves" for things made by volume,
+ * such as a jar of chilli oil.
+ *
  * To add a dish: append to DISHES. Nothing else on the page needs changing.
  * ======================================================================== */
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -1394,6 +1397,152 @@ const DISHES = [
     return c + ', ' + b + ', in cream cheese and ' + d + ', with ' + n + ', ' + v + ' and ' + h;
   },
 },
+
+/* --------------------------------------------------------------------- */
+{
+  id: 'chilli-oil',
+  bookId: 'chile-de-arbol-chilli-oil',
+  section: 'dips',
+  category: 'dips',
+  course: 'dip',
+  protein: 'none',
+  bookTitle: 'Chile de árbol chilli oil',
+  bookDescription: 'Dried chiles de árbol, toasted, crushed and hit with hot oil. Nutty, brick red and properly hot — developed in Benicity Cloake.',
+  short: 'Chilli oil',
+  sub: 'Dried chiles de árbol, toasted and crushed, for the cupboard',
+  title: 'How to make the perfect chilli oil with chile de árbol',
+  standfirst: 'Chilli oil is only dried chillies and hot fat, so the arguments are all about degrees, often literally. Most of the good writing on it is Sichuan, and built around chillies chosen for fragrance and colour. Árbol is a Mexican chilli with a clean, nutty flavour and a great deal more heat. The method travels well. The quantities don\'t.',
+  contenders: [
+    { who: 'Saveur, Sichuan Chile Oil', url: 'https://www.saveur.com/sichuan-chile-oil-recipe', gist: 'All árbol, about 28g per 250ml of oil. Chillies and Sichuan peppercorns sizzle in the oil for five minutes, then the lot goes in a jar.' },
+    { who: 'Saveur, Hong You', url: 'https://www.saveur.com/article/Recipes/Sichuan-Red-Chile-Oil', gist: 'Árbol again, chopped, about 17 chillies per 250ml. The oil is flavoured with whole spices, garlic and ginger first, and strained a day later.' },
+    { who: 'Anson Mills', url: 'https://ansonmills.com/recipes/565/download', gist: 'Árbol toasted for a patient 8–10 minutes, ground coarsely with three kinds of peppercorn, steeped for 45 minutes and strained.' },
+    { who: 'The Mala Market', url: 'https://blog.themalamarket.com/sichuan-chili-oil-recipe/', gist: 'The purist. Five parts oil to one of ground chilli by weight, no aromatics, and three pours as the oil cools from about 185°C to 150°C to 120°C.' },
+    { who: 'The Woks of Life', url: 'https://thewoksoflife.com/how-to-make-chili-oil/', gist: 'A long, slow infusion of whole spices, then one pour. The temperature depends on the flakes: cooler for dry or dark ones, hotter for fresh red ones.' },
+    { who: 'Red House Spice', url: 'https://redhousespice.com/chinese-chilli-oil/', gist: 'Flakes for texture plus ground chilli for colour, with oil at 175°C. Half the chilli goes in first, and the rest once the bubbling calms.' },
+    { who: 'The Wok, via Makn Food', url: 'https://sfraney.github.io/recipes/sichuan-mala', gist: 'The gentle one. Mixed dried chillies, árbol among them, are toasted, pounded and cooked in oil that never goes above about 105°C.' },
+  ],
+  sections: [
+    { h: 'How much chilli',
+      body: "<p>Scaled to 250ml of oil, The Mala Market would use about 45g of chilli and Saveur's all-árbol version 28g. The first figure is for a Sichuan blend picked to be fragrant first and hot second. Árbol is mostly there for heat, so 45g of it would make something to be dared into eating.</p><p>Go too low, though, and you have warm vegetable oil. 20g is the middle ground: about 25 to 30 chillies, going by Anson Mills, who count 17 to 20 to the half ounce. <span class=\"untested\">Untested</span> — this is the first number to change after a cook.</p>",
+      verdict: '20g of árbol to 250ml of oil. Weigh them after the stems come off.' },
+    { h: 'Whole, chopped or crushed',
+      body: "<p>Whole chillies look handsome in the bottle and give up very little. Crushing exposes far more of the flesh to the oil, which is where the colour and flavour come from. Powder is a step too far, as it burns first and settles as sludge. Coarse flakes, then, with the seeds left in. Seeds bring crunch, and shaking some of them out is an easy way to calm the oil down.</p><p>Use a mortar, or a few pulses of a food processor. Keep the chillies out of the old coffee grinder, because dried chilli is leathery and can gum up burrs.</p>",
+      verdict: 'Coarse flakes made in a mortar, seeds and all.' },
+    { h: 'Toasting',
+      body: "<p>Nearly everybody who starts with whole chillies toasts them, for anything from two minutes to ten. It does two jobs. It brings out the nuttiness that árbol is good at, and it dries the chillies until they are brittle enough to crush. Árbol is thin-skinned and turns bitter quickly, so low heat and constant movement are safer than a set time.</p><p>Stop when they are a shade darker and smell of roasted nuts. A black patch is a bitter patch, so throw that chilli away. Have the extractor on and a window open, because the fumes catch in the throat.</p>",
+      verdict: 'A dry pan, low heat, 2–3 minutes, always moving.' },
+    { h: 'How hot the oil should be',
+      body: "<p>This is the real argument. Red House Spice pours at 175°C. The Wok version stays near 105°C. The Woks of Life explains why both can be right: moist, bright flakes can take a fierce pour, while dry ones want 120–135°C and very dark ones less still. Freshly toasted árbol is about as dry as a chilli gets.</p><p>The Mala Market's answer is to use more than one temperature. A hot pour brings out the toasted smell, a middling one the red colour, and a cool one protects the chilli's own flavour. Three pours is a lot of ceremony for one small jar. Two gets most of the benefit, starting at 150°C to stay on the safe side.</p>",
+      verdict: 'Two pours: half the oil at 150°C, the rest at 120°C. For one pour, 135°C.' },
+    { h: 'Colour',
+      body: "<p>Árbol makes an orange-red oil and not the deep crimson of the Sichuan jars. Red House Spice adds ground chilli for colour and names paprika as a stand-in. Sweet paprika does the job here without adding heat. It scorches faster than the flakes do, so it goes in once the fizzing has stopped.</p>",
+      verdict: 'Two teaspoons of sweet paprika, stirred in at the end.' },
+    { h: 'Garlic, ginger and soy',
+      body: "<p>All delicious, and all wet. Fresh garlic sealed under oil is a known botulism risk, and it gives no warning by smell or taste. University of Maine food-safety advice is that dried ingredients are the safest choice for flavoured oils because they lack the moisture bacteria need. So nothing fresh goes in this jar. Add garlic or soy to the dish, or to a spoonful of the oil just before eating.</p><p>Whole dried spices are fine. Star anise and cinnamon take the oil towards dumplings and noodles, but they make it less useful on pizza and eggs, so they are an option and not the default.</p>",
+      verdict: 'Dried things only. Plain first, with spices as an option.' },
+    { h: 'Keeping it',
+      body: "<p>This one is meant to live in the cupboard, and that decides what goes in it. Bacteria need moisture, so the jar has to be dry all the way through: dried chillies toasted until they snap, dried spices, oil and salt. A splash of soy or a clove of garlic would send it to the fridge.</p><p>How long it lasts is less settled. America's Test Kitchen says three weeks at room temperature, Red House Spice two months in a cool, dark cupboard, and Saveur a year. University of Maine allows up to three months for oils made with dried ingredients. The University of Georgia is far stricter. Writing about garlic and herbs, it warns that even dried ones can hide pockets of moisture, and gives untreated oils four days in the fridge. Chillies toasted until they snap and then hit with very hot oil are a drier case than that, but nobody can prove it at home, so cupboard storage is a judgement and not a guarantee. Two months is the limit here. The fridge is the safer place.</p><p>It also needs time before you judge it. Red House Spice waits 12 hours and The Mala Market 24.</p>",
+      verdict: 'A clean, bone-dry jar in a cool, dark cupboard, dated. Wait a day, and finish it within two months.' },
+  ],
+  verdictIntro: 'It opens on the version to make first: 20g of toasted árbol, two pours and the flakes left in. Change any choice and the ingredients and method rewrite themselves.',
+  closing: 'Is 20g brave enough, or already too much? And does chilli oil belong on pizza, or only on dumplings?',
+  yieldLabel: 'Makes',
+  baseServes: 250,
+  servesChoices: [250, 500],
+  servesLabel: (n) => n + 'ml',
+  presets: [
+    { id: 'weeknight', label: 'Weeknight', sub: 'about 30 mins', values: { pour: 'one', flavour: 'plain' }, note: 'Toast, crush, pour once. Still far better than the bottle on the pizzeria table.' },
+    { id: 'proper', label: 'Proper', sub: 'about 40 mins', values: { pour: 'two', flavour: 'plain' }, note: 'Two pours, one for a toasted smell and one for colour. The extra ten minutes is mostly watching oil cool.' },
+    { id: 'full', label: 'Full Benicity', sub: 'about 1 hr', values: { pour: 'two', flavour: 'spiced' }, note: 'As Proper, with the oil infused with whole spices first.' },
+  ],
+  defaultPreset: 'proper',
+  options: [
+    { id: 'heat', name: 'Heat', choices: [
+      { id: 'hot',    label: 'Hot', note: '20g of árbol, seeds in. A teaspoon should season a bowl of noodles.' },
+      { id: 'gentle', label: 'Gentler', note: '12g with the seeds shaken out, and extra paprika for colour. Still not mild.' },
+      { id: 'fierce', label: 'Fierce', note: '28g, the same strength as Saveur\'s all-árbol oil.' },
+    ]},
+    { id: 'pour', name: 'The pour', choices: [
+      { id: 'two',  label: 'Two pours', note: 'Half at 150°C, the rest at 120°C.' },
+      { id: 'one',  label: 'One pour', note: 'All of it at 135°C. Simpler, and close.' },
+      { id: 'slow', label: 'Low and slow', note: 'Flakes cooked in the pan at 100–105°C. The hardest to burn, with less toasted flavour.' },
+    ]},
+    { id: 'flavour', name: 'Flavour', choices: [
+      { id: 'plain',  label: 'Just chilli', note: 'Goes with everything: pizza, eggs, tacos, noodles.' },
+      { id: 'spiced', label: 'Star anise and cinnamon', note: 'For dumplings and noodles. The spices are lifted out before the pour.' },
+    ]},
+    { id: 'oil', name: 'The oil', choices: [
+      { id: 'veg',  label: 'Vegetable', note: 'Neutral, cheap and slow to go stale. The best choice for the cupboard.' },
+      { id: 'cold', label: 'Cold-pressed rapeseed', note: 'Golden and nutty. The nearest easy British cousin of the roasted rapeseed oil used in Sichuan. It goes stale sooner, so aim to finish it within a month.' },
+    ]},
+    { id: 'finish', name: 'The flakes', choices: [
+      { id: 'in',       label: 'Left in', note: 'Spoon from the bottom for crunch, or the top for clear oil. It gets hotter as it sits.' },
+      { id: 'strained', label: 'Strained', note: 'A clear red oil for drizzling. Needs a little extra oil, as the flakes hold on to some.' },
+    ]},
+  ],
+  build(o, q) {
+    const ing = [], steps = [], notes = [];
+    const strained = o.finish === 'strained', spiced = o.flavour === 'spiced', gentle = o.heat === 'gentle';
+    const grams = { hot: 20, gentle: 12, fierce: 28 }[o.heat];
+    const big = q.k > 1;
+    let mins = 30, effort = 1.5;
+
+    // ---- ingredients ----
+    ing.push({ group: 'Chilli oil' });
+    ing.push({ amount: Math.round(grams * q.k) + 'g', item: 'dried chiles de árbol, weighed without stems (about ' + ({ hot: big ? '50–60' : '25–30', gentle: big ? '30–35' : '15–17', fierce: big ? '70–80' : '35–40' }[o.heat]) + ' chillies)' });
+    ing.push({ amount: q.ml(strained ? 280 : 250), item: o.oil === 'cold' ? 'cold-pressed rapeseed oil' : 'vegetable oil' });
+    ing.push({ amount: q.tsp(gentle ? 3 : 2), item: 'sweet paprika' });
+    ing.push({ amount: q.tsp(0.75), item: 'fine salt' });
+    if (spiced) {
+      ing.push({ group: 'For the spiced oil' });
+      ing.push({ amount: q.n(1), item: 'star anise' });
+      ing.push({ amount: q.half(0.5), item: 'cinnamon stick' });
+      ing.push({ amount: q.n(1), item: big ? 'dried bay leaves (not fresh)' : 'dried bay leaf (not fresh)' });
+    }
+
+    // ---- method ----
+    steps.push('Turn the extractor on and open a window. Pull the stems off the chillies' + (gentle ? ', snip them in half and shake out the seeds' : '') + '. Toast them in a dry frying pan over a low heat for 2–3 minutes, stirring all the time, until they smell nutty and are a shade darker. Throw away any that blacken. Tip onto a cold plate for 10 minutes. They should snap cleanly. If any still bend, toast them for another minute, because damp chillies won\'t keep.');
+    steps.push('Pound to coarse flakes in a mortar, or pulse briefly in a food processor' + (gentle ? '' : ', seeds included') + '. Stop well before powder, and let the dust settle before you lean over it. ' + (o.pour === 'slow' ? 'Set aside.' : 'Put the flakes in a completely dry, heatproof bowl that holds at least ' + (big ? '2 litres' : '1 litre') + ', as the oil will foam up.') + ' Wash your hands well.');
+    if (spiced) {
+      steps.push('Put the oil, star anise, cinnamon and bay in a small saucepan over a low heat. Keep it at about 110°C for 20 minutes, with small, lazy bubbles around the spices. Lift them out and discard.');
+      mins += 20; effort += 1;
+    }
+    const heatOil = spiced ? 'Heat the spiced oil' : 'Heat the oil in a small saucepan';
+    if (o.pour === 'two') {
+      steps.push(heatOil + ' over a medium heat to 150°C, then take it off the heat. Stay with it the whole time. Pour half over the flakes, slowly, and stir. It should fizz hard and smell of roasted nuts.');
+      steps.push('Leave the rest of the oil in the pan until it drops to 120°C, about 5–10 minutes. Pour it in and stir.');
+      mins += 10; effort += 0.5;
+    } else if (o.pour === 'one') {
+      steps.push(heatOil + ' over a medium heat to 135°C, then take it off the heat. Stay with it the whole time. Pour about a third over the flakes, slowly, and stir. When the fizzing calms, add the rest.');
+    } else {
+      steps.push(heatOil + ' over a low heat to 100–105°C. Stir in the flakes and cook for 5–7 minutes, stirring and keeping it in that range, until the oil is red and smells nutty. Pour into a dry, heatproof bowl.');
+      mins += 5; effort += 0.5;
+    }
+    steps.push('Wait 2 minutes, then stir in the paprika and salt. Leave uncovered until completely cool.');
+    steps.push('Tip everything into a clean, completely dry jar, with the flakes under the oil. Seal and date it, and leave it in a cool, dark cupboard for 24 hours before you judge it.');
+    if (strained) {
+      steps.push('Strain through a fine sieve into another clean, dry jar, pressing the flakes gently. Seal it and put it back in the cupboard.');
+      mins += 5;
+    }
+
+    // ---- notes ----
+    if (o.pour !== 'slow') notes.push('Check that your thermometer reads to at least 150°C, as many meat thermometers stop short. Without one, drop in a single flake: it should sizzle steadily and stay red. If it darkens within a few seconds, let the oil cool before pouring.');
+    notes.push('Keep it in a cool, dark cupboard away from the hob, always use a clean, dry spoon, and finish it within 2 months. It will keep for 3 months in the fridge. This only works because everything in it is dried: don\'t add fresh garlic, ginger, herbs or anything wet to the jar, because they are a botulism risk under oil. Throw it away if water gets in or it smells stale.');
+    notes.push('If the flakes turn dark brown and smell acrid, the oil was too hot. It will be bitter and can\'t be rescued, so start again 15°C cooler.');
+    if (strained) notes.push('Save the strained flakes in the fridge, still oily, and use them within a week on eggs, noodles or beans.');
+    notes.push('Put it on the table and not in the cooking, so everyone can choose their own heat.');
+
+    return { ing, steps, notes, mins, effort };
+  },
+  summary(o) {
+    const h = { hot: 'hot', gentle: 'gentler', fierce: 'fierce' }[o.heat];
+    const p = { two: 'made with two pours of oil', one: 'made with one pour of oil', slow: 'cooked low and slow' }[o.pour];
+    const f = { plain: 'just chilli', spiced: 'star anise and cinnamon' }[o.flavour];
+    const l = { veg: 'vegetable oil', cold: 'cold-pressed rapeseed oil' }[o.oil];
+    const n = { in: 'flakes left in', strained: 'strained clear' }[o.finish];
+    return h + ' árbol oil, ' + p + ', flavoured with ' + f + ', in ' + l + ', ' + n;
+  },
+},
 ];
 /* ======================================================================== */
 
@@ -1485,7 +1634,7 @@ function renderControls(flash) {
   let h = '<p class="ctl-label">Effort</p><div class="presets">'
     + d.presets.map(p => '<button class="preset' + (p.id === active ? ' active' : '') + '" data-preset="' + p.id + '" aria-pressed="' + (p.id === active) + '"><span class="p1">' + esc(p.label) + '</span><span class="p2">' + esc(p.sub) + '</span></button>').join('')
     + '</div><p class="preset-note">' + esc(flash || (activeP ? activeP.note : 'Your own mix.')) + '</p>';
-  h += '<p class="ctl-label">Serves</p><div class="serves">'
+  h += '<p class="ctl-label">' + esc(d.yieldLabel || 'Serves') + '</p><div class="serves">'
     + '<button data-serves="-1" aria-label="Fewer"' + (st.serves === d.servesChoices[0] ? ' disabled' : '') + '>−</button>'
     + '<span>' + esc(d.servesLabel(st.serves)) + '</span>'
     + '<button data-serves="1" aria-label="More"' + (st.serves === d.servesChoices[d.servesChoices.length - 1] ? ' disabled' : '') + '>+</button></div>';
@@ -1515,7 +1664,7 @@ function renderRecipe() {
   const effort = Math.max(1, Math.min(5, Math.round(b.effort)));
   let h = '<div class="meter"><span>Time <b>' + fmtMins(b.mins) + '</b></span>'
     + '<span>Effort <span class="dots" aria-label="' + effort + ' out of 5">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= effort ? 'on' : '') + '"></i>').join('') + '</span></span>'
-    + '<span>Serves <b>' + esc(d.servesLabel(st.serves)) + '</b></span></div>'
+    + '<span>' + esc(d.yieldLabel || 'Serves') + ' <b>' + esc(d.servesLabel(st.serves)) + '</b></span></div>'
     + '<p class="version">This version: ' + esc(d.summary(st.opts)) + '.</p>';
   h += '<h4>Ingredients</h4><ul class="ings">';
   for (const i of b.ing) {
@@ -1563,7 +1712,7 @@ function bookRecipe() {
   ].filter(Boolean).join(' ');
   return {
     id: d.bookId, section: d.section, course: d.course, protein: d.protein, category: d.category, title: d.bookTitle,
-    serves: String(st.serves), time: fmtMins(b.mins), calories: '',
+    serves: d.yieldLabel ? d.servesLabel(st.serves) : String(st.serves), time: fmtMins(b.mins), calories: '',
     description: d.bookDescription,
     ingredients: flat, steps: b.steps.slice(), notes: noteText,
   };
